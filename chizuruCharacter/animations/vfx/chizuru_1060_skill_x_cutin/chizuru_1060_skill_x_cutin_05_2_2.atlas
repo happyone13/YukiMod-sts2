@@ -1,0 +1,223 @@
+
+chizuru_1060_skill_x_cutin_05_2_2.png
+size: 1898,1410
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+3_face_dot
+  rotate: false
+  xy: 658, 34
+  size: 16, 14
+  orig: 20, 20
+  offset: 2, 3
+  index: -1
+3_hair1
+  rotate: false
+  xy: 379, 50
+  size: 351, 467
+  orig: 352, 469
+  offset: 1, 1
+  index: -1
+3_hair10
+  rotate: false
+  xy: 1499, 436
+  size: 305, 329
+  orig: 306, 329
+  offset: 0, 0
+  index: -1
+3_hair11
+  rotate: false
+  xy: 2, 37
+  size: 375, 511
+  orig: 376, 513
+  offset: 0, 2
+  index: -1
+3_hair2
+  rotate: false
+  xy: 1262, 145
+  size: 235, 520
+  orig: 236, 520
+  offset: 0, 0
+  index: -1
+3_hair3
+  rotate: false
+  xy: 1005, 667
+  size: 421, 741
+  orig: 421, 741
+  offset: 0, 0
+  index: -1
+3_hair4
+  rotate: false
+  xy: 2, 550
+  size: 445, 858
+  orig: 445, 858
+  offset: 0, 0
+  index: -1
+3_hair5
+  rotate: false
+  xy: 1499, 58
+  size: 223, 376
+  orig: 224, 378
+  offset: 1, 2
+  index: -1
+3_hair6
+  rotate: false
+  xy: 732, 58
+  size: 311, 459
+  orig: 311, 459
+  offset: 0, 0
+  index: -1
+3_hair7
+  rotate: false
+  xy: 1045, 113
+  size: 215, 552
+  orig: 215, 552
+  offset: 0, 0
+  index: -1
+3_hair8
+  rotate: false
+  xy: 449, 519
+  size: 401, 235
+  orig: 402, 235
+  offset: 1, 0
+  index: -1
+3_hair9
+  rotate: false
+  xy: 1428, 767
+  size: 377, 641
+  orig: 377, 641
+  offset: 0, 0
+  index: -1
+3_hair_etc1
+  rotate: false
+  xy: 1807, 1317
+  size: 89, 91
+  orig: 91, 93
+  offset: 1, 1
+  index: -1
+3_hair_etc2
+  rotate: false
+  xy: 1807, 1223
+  size: 74, 92
+  orig: 77, 94
+  offset: 2, 1
+  index: -1
+3_hair_sha
+  rotate: false
+  xy: 1724, 66
+  size: 156, 368
+  orig: 158, 369
+  offset: 1, 1
+  index: -1
+3_head
+  rotate: false
+  xy: 449, 756
+  size: 554, 652
+  orig: 554, 652
+  offset: 0, 0
+  index: -1
+3_l_eye1
+  rotate: false
+  xy: 1045, 11
+  size: 165, 100
+  orig: 165, 100
+  offset: 0, 0
+  index: -1
+3_l_eye2
+  rotate: false
+  xy: 1424, 128
+  size: 54, 15
+  orig: 59, 21
+  offset: 3, 3
+  index: -1
+3_l_eye3
+  rotate: false
+  xy: 1212, 83
+  size: 23, 28
+  orig: 23, 29
+  offset: 0, 1
+  index: -1
+3_l_eye4
+  rotate: false
+  xy: 1807, 1146
+  size: 82, 75
+  orig: 85, 78
+  offset: 1, 2
+  index: -1
+3_l_eye5
+  rotate: false
+  xy: 852, 600
+  size: 137, 68
+  orig: 140, 73
+  offset: 1, 2
+  index: -1
+3_l_eye6
+  rotate: false
+  xy: 852, 670
+  size: 136, 84
+  orig: 138, 86
+  offset: 1, 0
+  index: -1
+3_mouth
+  rotate: false
+  xy: 1428, 741
+  size: 53, 24
+  orig: 57, 29
+  offset: 1, 2
+  index: -1
+3_nose
+  rotate: false
+  xy: 990, 735
+  size: 10, 19
+  orig: 16, 25
+  offset: 3, 3
+  index: -1
+3_r_eye1
+  rotate: false
+  xy: 379, 522
+  size: 57, 26
+  orig: 60, 30
+  offset: 2, 2
+  index: -1
+3_r_eye2
+  rotate: false
+  xy: 2, 10
+  size: 15, 25
+  orig: 21, 29
+  offset: 3, 2
+  index: -1
+3_r_eye3
+  rotate: false
+  xy: 1262, 52
+  size: 160, 91
+  orig: 163, 94
+  offset: 2, 2
+  index: -1
+3_r_eye4
+  rotate: false
+  xy: 530, 2
+  size: 126, 46
+  orig: 132, 50
+  offset: 3, 1
+  index: -1
+3_r_eye5
+  rotate: false
+  xy: 1807, 1082
+  size: 76, 62
+  orig: 80, 66
+  offset: 2, 2
+  index: -1
+3_r_eye6
+  rotate: false
+  xy: 852, 526
+  size: 132, 72
+  orig: 135, 75
+  offset: 3, 2
+  index: -1
+3_r_eyebrow
+  rotate: false
+  xy: 379, 9
+  size: 149, 39
+  orig: 154, 41
+  offset: 2, 2
+  index: -1

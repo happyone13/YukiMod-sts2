@@ -1,0 +1,41 @@
+
+chizuru_1060_skill_x_cutin_05_5_2.png
+size: 1856,1020
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+4_chizuru4
+  rotate: false
+  xy: 2, 54
+  size: 723, 963
+  orig: 723, 963
+  offset: 0, 0
+  index: -1
+4_chizuru4_3
+  rotate: true
+  xy: 1551, 2
+  size: 525, 244
+  orig: 525, 244
+  offset: 0, 0
+  index: -1
+4_chizuru4_4
+  rotate: false
+  xy: 727, 40
+  size: 392, 977
+  orig: 392, 977
+  offset: 0, 0
+  index: -1
+4_chizuru5_1
+  rotate: false
+  xy: 1121, 138
+  size: 428, 879
+  orig: 428, 879
+  offset: 0, 0
+  index: -1
+4_chizuru5_2
+  rotate: false
+  xy: 1551, 529
+  size: 300, 488
+  orig: 300, 488
+  offset: 0, 0
+  index: -1

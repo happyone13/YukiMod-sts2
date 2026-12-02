@@ -1,0 +1,314 @@
+﻿
+chizuru_1060_attack_01.png
+size: 2029,1610
+format: RGBA8888
+filter: Nearest,Nearest
+repeat: none
+aura04
+  rotate: false
+  xy: 1693, 161
+  size: 100, 177
+  orig: 100, 177
+  offset: 0, 0
+  index: -1
+aura10
+  rotate: false
+  xy: 2, 284
+  size: 393, 395
+  orig: 393, 400
+  offset: 0, 0
+  index: -1
+aura1_1
+  rotate: false
+  xy: 2, 1143
+  size: 644, 465
+  orig: 644, 465
+  offset: 0, 0
+  index: -1
+aura2_1
+  rotate: false
+  xy: 2, 681
+  size: 410, 460
+  orig: 410, 460
+  offset: 0, 0
+  index: -1
+aura3
+  rotate: false
+  xy: 397, 320
+  size: 223, 168
+  orig: 290, 199
+  offset: 26, 18
+  index: -1
+aura9_1
+  rotate: false
+  xy: 1182, 254
+  size: 145, 149
+  orig: 152, 166
+  offset: 0, 9
+  index: -1
+aura9_2
+  rotate: false
+  xy: 1060, 40
+  size: 137, 146
+  orig: 152, 166
+  offset: 2, 12
+  index: -1
+blackholl_smoke1_2
+  rotate: false
+  xy: 1199, 26
+  size: 185, 226
+  orig: 185, 226
+  offset: 0, 0
+  index: -1
+blood2_2
+  rotate: false
+  xy: 1383, 788
+  size: 300, 198
+  orig: 300, 198
+  offset: 0, 0
+  index: -1
+blood2_3
+  rotate: false
+  xy: 1363, 588
+  size: 300, 198
+  orig: 300, 198
+  offset: 0, 0
+  index: -1
+blood2_4
+  rotate: false
+  xy: 1352, 388
+  size: 300, 198
+  orig: 300, 198
+  offset: 0, 0
+  index: -1
+blood2_5
+  rotate: false
+  xy: 1665, 540
+  size: 300, 198
+  orig: 300, 198
+  offset: 0, 0
+  index: -1
+blood2_6
+  rotate: false
+  xy: 1654, 340
+  size: 300, 198
+  orig: 300, 198
+  offset: 0, 0
+  index: -1
+blood2_7
+  rotate: false
+  xy: 414, 490
+  size: 300, 198
+  orig: 300, 198
+  offset: 0, 0
+  index: -1
+blood3_2
+  rotate: false
+  xy: 716, 455
+  size: 250, 131
+  orig: 250, 131
+  offset: 0, 0
+  index: -1
+blood3_3
+  rotate: false
+  xy: 622, 322
+  size: 250, 131
+  orig: 250, 131
+  offset: 0, 0
+  index: -1
+blood3_4
+  rotate: false
+  xy: 622, 189
+  size: 250, 131
+  orig: 250, 131
+  offset: 0, 0
+  index: -1
+blood3_5
+  rotate: false
+  xy: 608, 56
+  size: 250, 131
+  orig: 250, 131
+  offset: 0, 0
+  index: -1
+blood3_6
+  rotate: false
+  xy: 1329, 255
+  size: 250, 131
+  orig: 250, 131
+  offset: 0, 0
+  index: -1
+chiz_oba_01_01
+  rotate: false
+  xy: 1685, 1316
+  size: 321, 292
+  orig: 321, 292
+  offset: 0, 0
+  index: -1
+chiz_oba_01_02
+  rotate: false
+  xy: 414, 849
+  size: 321, 292
+  orig: 321, 292
+  offset: 0, 0
+  index: -1
+chiz_oba_01_03
+  rotate: false
+  xy: 737, 870
+  size: 321, 292
+  orig: 321, 292
+  offset: 0, 0
+  index: -1
+chiz_oba_01_04
+  rotate: false
+  xy: 1060, 969
+  size: 321, 292
+  orig: 321, 292
+  offset: 0, 0
+  index: -1
+chiz_oba_01_05
+  rotate: false
+  xy: 1383, 988
+  size: 321, 292
+  orig: 321, 292
+  offset: 0, 0
+  index: -1
+chiz_oba_01_06
+  rotate: false
+  xy: 1706, 1022
+  size: 321, 292
+  orig: 321, 292
+  offset: 0, 0
+  index: -1
+chiz_oba_02_01
+  rotate: false
+  xy: 2, 2
+  size: 301, 280
+  orig: 301, 280
+  offset: 0, 0
+  index: -1
+chiz_oba_02_02
+  rotate: false
+  xy: 305, 2
+  size: 301, 280
+  orig: 301, 280
+  offset: 0, 0
+  index: -1
+chiz_oba_02_03
+  rotate: false
+  xy: 746, 588
+  size: 301, 280
+  orig: 301, 280
+  offset: 0, 0
+  index: -1
+chiz_oba_02_04
+  rotate: false
+  xy: 1060, 687
+  size: 301, 280
+  orig: 301, 280
+  offset: 0, 0
+  index: -1
+chiz_oba_02_05
+  rotate: false
+  xy: 1049, 405
+  size: 301, 280
+  orig: 301, 280
+  offset: 0, 0
+  index: -1
+chiz_oba_02_06
+  rotate: false
+  xy: 1706, 740
+  size: 301, 280
+  orig: 301, 280
+  offset: 0, 0
+  index: -1
+chiz_oba_smoke_01_01
+  rotate: false
+  xy: 1363, 1282
+  size: 320, 326
+  orig: 320, 326
+  offset: 0, 0
+  index: -1
+chiz_oba_smoke_01_02
+  rotate: false
+  xy: 997, 1263
+  size: 364, 345
+  orig: 364, 345
+  offset: 0, 0
+  index: -1
+dust_b_idle_2_8
+  rotate: false
+  xy: 968, 496
+  size: 77, 90
+  orig: 77, 90
+  offset: 0, 0
+  index: -1
+dust_b_idle_2_9_w
+  rotate: false
+  xy: 1795, 232
+  size: 147, 106
+  orig: 147, 106
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1386, 43
+  size: 210, 210
+  orig: 256, 256
+  offset: 23, 23
+  index: -1
+heal_4
+  rotate: false
+  xy: 956, 188
+  size: 224, 215
+  orig: 242, 261
+  offset: 9, 37
+  index: -1
+light_flare_rainbow
+  rotate: false
+  xy: 648, 1164
+  size: 347, 444
+  orig: 394, 452
+  offset: 13, 4
+  index: -1
+sand_10
+  rotate: false
+  xy: 860, 50
+  size: 198, 136
+  orig: 198, 136
+  offset: 0, 0
+  index: -1
+sand_14
+  rotate: false
+  xy: 414, 690
+  size: 330, 157
+  orig: 330, 157
+  offset: 0, 0
+  index: -1
+smoke3
+  rotate: false
+  xy: 874, 211
+  size: 80, 242
+  orig: 80, 242
+  offset: 0, 0
+  index: -1
+soo_fire_s2
+  rotate: false
+  xy: 608, 7
+  size: 203, 47
+  orig: 203, 47
+  offset: 0, 0
+  index: -1
+t_hit_r_1_1
+  rotate: false
+  xy: 1598, 143
+  size: 93, 195
+  orig: 93, 195
+  offset: 0, 0
+  index: -1
+t_hit_r_1_9
+  rotate: false
+  xy: 1967, 597
+  size: 30, 141
+  orig: 30, 141
+  offset: 0, 0
+  index: -1

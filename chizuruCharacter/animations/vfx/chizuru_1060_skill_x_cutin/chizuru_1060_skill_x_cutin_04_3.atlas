@@ -1,0 +1,76 @@
+
+chizuru_1060_skill_x_cutin_04_3.png
+size: 1620,540
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+chiz_glow_04_02
+  rotate: true
+  xy: 325, 271
+  size: 267, 321
+  orig: 267, 321
+  offset: 0, 0
+  index: -1
+chiz_glow_04_03
+  rotate: true
+  xy: 648, 271
+  size: 267, 321
+  orig: 267, 321
+  offset: 0, 0
+  index: -1
+chiz_glow_04_04
+  rotate: true
+  xy: 971, 271
+  size: 267, 321
+  orig: 267, 321
+  offset: 0, 0
+  index: -1
+chiz_glow_04_05
+  rotate: true
+  xy: 1294, 271
+  size: 267, 321
+  orig: 267, 321
+  offset: 0, 0
+  index: -1
+chiz_glow_04_06
+  rotate: true
+  xy: 2, 2
+  size: 267, 321
+  orig: 267, 321
+  offset: 0, 0
+  index: -1
+chiz_glow_04_07
+  rotate: true
+  xy: 325, 2
+  size: 267, 321
+  orig: 267, 321
+  offset: 0, 0
+  index: -1
+chiz_glow_04_08
+  rotate: true
+  xy: 648, 2
+  size: 267, 321
+  orig: 267, 321
+  offset: 0, 0
+  index: -1
+chiz_glow_04_09
+  rotate: true
+  xy: 971, 2
+  size: 267, 321
+  orig: 267, 321
+  offset: 0, 0
+  index: -1
+chiz_glow_04_10
+  rotate: true
+  xy: 1294, 2
+  size: 267, 321
+  orig: 267, 321
+  offset: 0, 0
+  index: -1
+chiz_glow_04_11
+  rotate: true
+  xy: 2, 271
+  size: 267, 321
+  orig: 267, 321
+  offset: 0, 0
+  index: -1

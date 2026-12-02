@@ -1,0 +1,223 @@
+
+chizuru_1060_ux_attack_03_2b1_1.png
+size: 1968,1600
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+chiz_bg_01
+  rotate: false
+  xy: 2, 926
+  size: 1188, 672
+  orig: 1188, 672
+  offset: 0, 0
+  index: -1
+chiz_bg_02
+  rotate: false
+  xy: 2, 633
+  size: 1188, 291
+  orig: 1188, 291
+  offset: 0, 0
+  index: -1
+chiz_bg_03
+  rotate: false
+  xy: 1192, 936
+  size: 769, 662
+  orig: 769, 662
+  offset: 0, 0
+  index: -1
+chiz_bg_03_1
+  rotate: true
+  xy: 542, 370
+  size: 261, 400
+  orig: 261, 400
+  offset: 0, 0
+  index: -1
+chiz_bg_03_1_1
+  rotate: false
+  xy: 275, 234
+  size: 265, 397
+  orig: 265, 397
+  offset: 0, 0
+  index: -1
+chiz_bg_03_2
+  rotate: false
+  xy: 2, 231
+  size: 271, 400
+  orig: 271, 400
+  offset: 0, 0
+  index: -1
+chiz_bg_03_2_1
+  rotate: true
+  xy: 542, 100
+  size: 268, 391
+  orig: 268, 391
+  offset: 0, 0
+  index: -1
+chiz_bg_03_3
+  rotate: false
+  xy: 1192, 272
+  size: 769, 662
+  orig: 769, 662
+  offset: 0, 0
+  index: -1
+chiz_stone_01
+  rotate: true
+  xy: 1051, 97
+  size: 63, 79
+  orig: 63, 79
+  offset: 0, 0
+  index: -1
+chiz_stone_02
+  rotate: false
+  xy: 475, 126
+  size: 64, 106
+  orig: 64, 106
+  offset: 0, 0
+  index: -1
+chiz_stone_03
+  rotate: true
+  xy: 508, 27
+  size: 71, 90
+  orig: 71, 90
+  offset: 0, 0
+  index: -1
+chiz_stone_04
+  rotate: true
+  xy: 1878, 66
+  size: 82, 80
+  orig: 82, 80
+  offset: 0, 0
+  index: -1
+chiz_stone_05
+  rotate: false
+  xy: 935, 52
+  size: 114, 108
+  orig: 114, 108
+  offset: 0, 0
+  index: -1
+chiz_stone_06
+  rotate: false
+  xy: 1754, 143
+  size: 117, 127
+  orig: 117, 127
+  offset: 0, 0
+  index: -1
+chiz_stone_07
+  rotate: false
+  xy: 1873, 150
+  size: 86, 120
+  orig: 86, 120
+  offset: 0, 0
+  index: -1
+chiz_stone_08
+  rotate: true
+  xy: 1132, 315
+  size: 53, 58
+  orig: 53, 58
+  offset: 0, 0
+  index: -1
+chiz_stone_09
+  rotate: true
+  xy: 1390, 32
+  size: 83, 153
+  orig: 83, 153
+  offset: 0, 0
+  index: -1
+chiz_stone_10
+  rotate: false
+  xy: 1589, 133
+  size: 163, 137
+  orig: 163, 137
+  offset: 0, 0
+  index: -1
+chiz_stone_11
+  rotate: false
+  xy: 1807, 46
+  size: 69, 95
+  orig: 69, 95
+  offset: 0, 0
+  index: -1
+chiz_stone_12
+  rotate: false
+  xy: 2, 18
+  size: 274, 211
+  orig: 274, 211
+  offset: 0, 0
+  index: -1
+crack_rock1
+  rotate: false
+  xy: 935, 162
+  size: 195, 206
+  orig: 195, 206
+  offset: 0, 0
+  index: -1
+crack_rock1-2
+  rotate: false
+  xy: 278, 26
+  size: 195, 206
+  orig: 195, 206
+  offset: 0, 0
+  index: -1
+crack_rock2
+  rotate: true
+  xy: 743, 31
+  size: 67, 70
+  orig: 67, 70
+  offset: 0, 0
+  index: -1
+crack_rock3
+  rotate: true
+  xy: 1589, 2
+  size: 129, 107
+  orig: 129, 107
+  offset: 0, 0
+  index: -1
+crack_rock3-2
+  rotate: true
+  xy: 1698, 2
+  size: 129, 107
+  orig: 129, 107
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1132, 14
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+heal_3
+  rotate: false
+  xy: 944, 370
+  size: 242, 261
+  orig: 242, 261
+  offset: 0, 0
+  index: -1
+light_line
+  rotate: false
+  xy: 600, 28
+  size: 70, 70
+  orig: 70, 70
+  offset: 0, 0
+  index: -1
+light_line_1
+  rotate: false
+  xy: 672, 29
+  size: 69, 69
+  orig: 69, 69
+  offset: 0, 0
+  index: -1
+part_1
+  rotate: false
+  xy: 1390, 117
+  size: 197, 153
+  orig: 197, 153
+  offset: 0, 0
+  index: -1
+rynn_pati_02
+  rotate: false
+  xy: 475, 39
+  size: 31, 85
+  orig: 31, 85
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,474 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_ux_attack/chizuru_1060_ux_attack_01_b.tres" id="1_ujliv"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_ux_attack/chizuru_1060_ux_attack_01_f.tres" id="2_51qyv"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_ux_attack/chizuru_1060_ux_attack_01_glow.tres" id="3_e21o4"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_ux_attack/chizuru_1060_ux_attack_02_b.tres" id="4_la4ca"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_ux_attack/chizuru_1060_ux_attack_02_f.tres" id="5_hoe8d"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_ux_attack/chizuru_1060_ux_attack_03_1.tres" id="6_mlyk3"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_ux_attack/chizuru_1060_ux_attack_03_2b1_1.tres" id="7_8agdm"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_ux_attack/chizuru_1060_ux_attack_03_2b1_2.tres" id="8_2fr43"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_ux_attack/chizuru_1060_ux_attack_03_2b2.tres" id="9_lnwhq"]
+[ext_resource type="PackedScene" path="res://chizuruCharacter/scenes/vfx/chizuru_1060_ux_attack/chizuru_1060_ux_attack_03_2b3.tscn" id="10_pmqox"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_ux_attack/chizuru_1060_ux_attack_03_2f.tres" id="11_tti2t"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_ux_attack/chizuru_1060_ux_attack_04.tres" id="12_pmqox"]
+
+[node name="Chizuru1060UxAttack" type="Node2D"]
+metadata/_edit_vertical_guides_ = [1921.0, 0.0]
+metadata/_edit_horizontal_guides_ = [1080.0, 2.0, -1087.0]
+
+[node name="chizuru_1060_ux_attack_01_b" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("1_ujliv")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = false
+preview_time = 0.0
+visible = false
+scale = Vector2(1.4, 1.4)
+
+[node name="chizuru_1060_ux_attack_01_f" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("2_51qyv")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = false
+preview_time = 0.0
+visible = false
+scale = Vector2(1.4, 1.4)
+
+[node name="chizuru_1060_ux_attack_01_glow" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("3_e21o4")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = false
+preview_time = 0.0
+visible = false
+modulate = Color(18.892157, 0, 18.892157, 1)
+scale = Vector2(1.4, 1.4)
+
+[node name="chizuru_1060_ux_attack_02_b" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("4_la4ca")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 0.62
+visible = false
+scale = Vector2(1.5, 1.5)
+
+[node name="chizuru_1060_ux_attack_02_f" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("5_hoe8d")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 0.37
+visible = false
+
+[node name="chizuru_1060_ux_attack_03_1" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("6_mlyk3")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 0.0
+visible = false
+scale = Vector2(1.5, 1.8)
+
+[node name="chizuru_1060_ux_attack_03_2b1_1" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("7_8agdm")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 0.33
+scale = Vector2(1.5, 1.4)
+
+[node name="chizuru_1060_ux_attack_03_2b1_2" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("8_2fr43")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = false
+preview_time = 1.5
+visible = false
+scale = Vector2(1.6, 1.5)
+
+[node name="chizuru_1060_ux_attack_03_2b2" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("9_lnwhq")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 0.0
+scale = Vector2(1.5, 1.4)
+
+[node name="chizuru_1060_ux_attack_03_2b3" parent="." instance=ExtResource("10_pmqox")]
+show_behind_parent = true
+
+[node name="Skeleton2D" parent="chizuru_1060_ux_attack_03_2b3" index="0"]
+scale = Vector2(1.5, 1.4)
+
+[node name="root" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D" index="0"]
+editor_settings/show_bone_gizmo = false
+
+[node name="pivot" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root" index="0"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bg" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot" index="0"]
+editor_settings/show_bone_gizmo = false
+
+[node name="moon" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg" index="0"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone119" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/moon" index="0"]
+editor_settings/show_bone_gizmo = false
+
+[node name="ground" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg" index="1"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone425" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/ground" index="0"]
+editor_settings/show_bone_gizmo = false
+
+[node name="aura_ground" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg" index="2"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone4" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="0"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone55" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="1"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone56" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="2"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone57" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="3"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone58" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="4"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone59" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="5"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone60" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="6"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone61" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="7"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone62" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="8"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone63" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="9"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone64" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="10"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone65" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="11"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone66" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="12"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone67" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="13"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone68" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="14"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone69" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="15"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone121" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="16"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone122" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="17"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone123" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="18"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone124" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/aura_ground" index="19"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bg_glow" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg" index="3"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone701" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/bg_glow" index="0"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone702" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/bg_glow" index="1"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone703" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/bg_glow" index="2"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone704" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/bg_glow" index="3"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone705" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/bg/bg_glow" index="4"]
+editor_settings/show_bone_gizmo = false
+
+[node name="star" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot" index="1"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone5" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/star" index="0"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone12" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/star/bone5" index="0"]
+editor_settings/show_bone_gizmo = false
+
+[node name="soo_fire_s2" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/star/bone5/bone12/soo_fire_s2" index="0"]
+polygon = PackedVector2Array(157.42, 23.5, -1.66, 23.5, -23.474627, 23.386518, -23.474627, -23.386713, -1.66, -23.5, 157.42, -23.5, 157.42, 0, -1.66, 10.91, -1.66, -10.17, -11.409094, 0)
+
+[node name="bone13" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/star/bone5" index="1"]
+editor_settings/show_bone_gizmo = false
+
+[node name="soo_fire_s2" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/star/bone5/bone13/soo_fire_s3" index="0"]
+polygon = PackedVector2Array(157.42, 23.5, -1.66, 23.5, -23.629677, 23.500021, -23.629677, -23.5, -1.66, -23.5, 157.42, -23.5, 157.42, 0, -1.66, 10.91, -1.66, -10.17, -11.56, 0)
+
+[node name="bone14" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/star/bone5" index="2"]
+editor_settings/show_bone_gizmo = false
+
+[node name="soo_fire_s2" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/star/bone5/bone14/soo_fire_s4" index="0"]
+polygon = PackedVector2Array(157.42, 23.5, -1.66, 23.5, -23.474627, 23.386518, -23.474627, -23.386713, -1.66, -23.5, 157.42, -23.5, 157.42, 0, -1.66, 10.91, -1.66, -10.17, -11.409094, 0)
+
+[node name="bone15" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/star/bone5" index="3"]
+editor_settings/show_bone_gizmo = false
+
+[node name="soo_fire_s2" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/star/bone5/bone15/soo_fire_s5" index="0"]
+polygon = PackedVector2Array(157.42, 23.5, -1.66, 23.5, -23.629677, 23.500021, -23.629677, -23.5, -1.66, -23.5, 157.42, -23.5, 157.42, 0, -1.66, 10.91, -1.66, -10.17, -11.56, 0)
+
+[node name="bone16" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/star/bone5" index="4"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone17" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/star/bone5" index="5"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone18" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/star/bone5" index="6"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone19" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/star/bone5" index="7"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone706" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/star/bone5" index="8"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone707" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/star/bone5" index="9"]
+editor_settings/show_bone_gizmo = false
+
+[node name="water" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot" index="2"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone390" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water" index="0"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone392" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water" index="1"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone396" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water" index="2"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone397" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water" index="3"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone398" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water" index="4"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone399" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water" index="5"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone400" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water" index="6"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone401" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water" index="7"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone402" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water" index="8"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone403" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water" index="9"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone404" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water" index="10"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone405" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water" index="11"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone406" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water" index="12"]
+editor_settings/show_bone_gizmo = false
+
+[node name="water_pati" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water" index="13"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone407" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="0"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone408" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="1"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone409" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="2"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone410" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="3"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone411" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="4"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone412" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="5"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone413" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="6"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone414" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="7"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone415" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="8"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone416" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="9"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone417" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="10"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone418" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="11"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone419" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="12"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone420" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="13"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone421" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="14"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone428" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="15"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone429" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="16"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone430" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="17"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone431" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="18"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone432" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="19"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone433" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="20"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone434" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="21"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone435" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="22"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone436" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="23"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone439" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="24"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone440" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="25"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone441" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="26"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone442" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="27"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone539" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="28"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone540" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="29"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone541" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="30"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone542" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="31"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone543" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="32"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone544" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="33"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone545" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="34"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone546" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="35"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone547" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="36"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone617" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="37"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone669" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water/water_pati" index="38"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone437" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water" index="14"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone438" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water" index="15"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone668" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water" index="16"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone391" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/water" index="17"]
+editor_settings/show_bone_gizmo = false
+
+[node name="wind" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot" index="3"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone379" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/wind" index="0"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone387" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/wind/bone379" index="0"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone388" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/wind/bone379" index="1"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone393" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/wind/bone379" index="2"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone395" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/wind/bone379" index="3"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone384" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/wind" index="1"]
+editor_settings/show_bone_gizmo = false
+
+[node name="bone394" parent="chizuru_1060_ux_attack_03_2b3/Skeleton2D/root/pivot/wind/bone384" index="0"]
+editor_settings/show_bone_gizmo = false
+
+[node name="chizuru_1060_ux_attack_03_2f" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("11_tti2t")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = false
+preview_time = 0.0
+visible = false
+scale = Vector2(1.2, 1.2)
+
+[node name="chizuru_1060_ux_attack_04" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("12_pmqox")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 0.38
+visible = false
+scale = Vector2(1.2, 1.2)
+
+[node name="Marker2D" type="Marker2D" parent="."]
+position = Vector2(557, 191)
+
+[editable path="chizuru_1060_ux_attack_03_2b3"]

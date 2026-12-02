@@ -1,0 +1,48 @@
+[gd_scene load_steps=8 format=3 uid="uid://e6lgvc3uoyya"]
+
+[ext_resource type="Texture2D" uid="uid://bkyibulto1tcp" path="res://chizuruCharacter/images/vfx/pati_03_h_long.png" id="pati_03_h_long"]
+[ext_resource type="Material" path="res://chizuruCharacter/themes/canvas_item_material_additive_shared.tres" id="shared_additive_mat"]
+
+[sub_resource type="Gradient" id="Gradient_ring"]
+offsets = PackedFloat32Array(0, 0.04, 0.08, 0.1, 0.12, 0.15, 0.2, 0.23, 0.26, 0.29, 0.32, 0.36, 0.39, 0.43, 0.46, 0.5, 0.53, 0.57, 0.6, 0.63, 0.66, 0.69, 0.72, 0.76, 0.8, 0.83)
+colors = PackedColorArray(1, 1, 0.94, 1, 1, 0.015686275, 0.9411765, 0.12941177, 0.9358516, 0.8549062, 1, 1, 0.9527367, 0.8025873, 1, 0.07, 0.96686035, 0.7514147, 1, 1, 0.90656686, 0.70622545, 1, 0.08, 0.90443707, 0.6308812, 1, 1, 0.88222563, 0.5785169, 1, 0.05, 0.9056336, 0.47010285, 1, 1, 0.8357336, 0.5142802, 1, 0.05, 0.8694595, 0.47876787, 1, 1, 0.78931344, 0.52536273, 1, 0.07, 0.85579807, 0.46787214, 1, 1, 0.842515, 0.46432155, 1, 0.06, 0.7773212, 0.50670755, 1, 1, 0.8067869, 0.47276312, 1, 0.07, 0.8726921, 0.40789, 1, 1, 0.8479662, 0.416703, 1, 0.1, 0.82689756, 0.42596462, 1, 0.1, 0.85008687, 0.39455882, 1, 1, 0.8955092, 0.32511488, 1, 0.08, 0.86106366, 0.36791173, 1, 0.1, 0.9410463, 0.21709907, 0.9999997, 1, 0.9042751, 0.28327486, 1, 0.1, 0.9440675, 0.21476856, 0.99999994, 1, 0.86208844, 0.35019994, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_ring"]
+gradient = SubResource("Gradient_ring")
+width = 64
+
+[sub_resource type="Curve" id="Curve_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_scale"]
+width = 64
+curve = SubResource("Curve_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ring"]
+particle_flag_disable_z = true
+emission_shape = 4
+emission_point_count = 1
+direction = Vector3(0, 1, 0)
+spread = 40.0
+initial_velocity_min = 34.079998
+initial_velocity_max = 69.79
+angular_velocity_min = 5.0
+angular_velocity_max = 25.0
+scale_max = 1.1999999
+scale_curve = SubResource("CurveTexture_scale")
+color_ramp = SubResource("GradientTexture_ring")
+
+[node name="U1AttackPlayPati1" type="Node2D"]
+
+[node name="RingParticles" type="GPUParticles2D" parent="."]
+material = ExtResource("shared_additive_mat")
+position = Vector2(0, -67)
+scale = Vector2(1.5199997, 1)
+emitting = false
+amount = 15
+texture = ExtResource("pati_03_h_long")
+lifetime = 1.3
+one_shot = true
+explosiveness = 0.8
+process_material = SubResource("ParticleProcessMaterial_ring")

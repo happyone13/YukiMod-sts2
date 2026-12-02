@@ -1,0 +1,90 @@
+
+chizuru_1060_ux_attack_03_2b1_2.png
+size: 796,1044
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+chiz_bg_06
+  rotate: false
+  xy: 2, 681
+  size: 790, 360
+  orig: 790, 360
+  offset: 0, 0
+  index: -1
+chiz_bg_07
+  rotate: false
+  xy: 2, 319
+  size: 790, 360
+  orig: 790, 360
+  offset: 0, 0
+  index: -1
+chiz_light_01_01
+  rotate: true
+  xy: 2, 46
+  size: 107, 420
+  orig: 107, 420
+  offset: 0, 0
+  index: -1
+chiz_light_01_02
+  rotate: true
+  xy: 395, 168
+  size: 149, 252
+  orig: 149, 252
+  offset: 0, 0
+  index: -1
+chiz_light_01_03
+  rotate: true
+  xy: 424, 75
+  size: 91, 250
+  orig: 91, 250
+  offset: 0, 0
+  index: -1
+chiz_light_02_01
+  rotate: true
+  xy: 2, 155
+  size: 162, 391
+  orig: 162, 391
+  offset: 0, 0
+  index: -1
+chiz_light_02_02
+  rotate: true
+  xy: 676, 109
+  size: 57, 108
+  orig: 57, 108
+  offset: 0, 0
+  index: -1
+chiz_light_02_03
+  rotate: false
+  xy: 649, 168
+  size: 119, 149
+  orig: 119, 149
+  offset: 0, 0
+  index: -1
+chiz_light_02_04
+  rotate: true
+  xy: 2, 2
+  size: 42, 104
+  orig: 42, 104
+  offset: 0, 0
+  index: -1
+fire_ptc_1
+  rotate: false
+  xy: 676, 52
+  size: 112, 55
+  orig: 112, 55
+  offset: 0, 0
+  index: -1
+fire_ptc_2
+  rotate: true
+  xy: 108, 3
+  size: 41, 69
+  orig: 41, 69
+  offset: 0, 0
+  index: -1
+light_line
+  rotate: false
+  xy: 424, 3
+  size: 70, 70
+  orig: 70, 70
+  offset: 0, 0
+  index: -1

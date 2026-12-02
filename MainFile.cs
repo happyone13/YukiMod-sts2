@@ -26,6 +26,7 @@ public static class MainFile
         YukiSkinRegistry.Initialize();
         YukiRitsuMigration.Initialize();
         lin.Entry.Initialize();
+        chizuruCharacter.ChizuruMainFile.Initialize();
         YukiTelemetryBootstrap.Initialize();
         ScriptManagerBridge.LookupScriptsInAssembly(assembly);
         GloomyEncounterSharedSettings.RegisterProvider(ModId);

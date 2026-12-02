@@ -1,0 +1,13 @@
+
+chizuru_1060_ux_attack_01_f.png
+size: 264,264
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1

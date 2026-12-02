@@ -1,0 +1,265 @@
+
+chizuru_1060_ux_attack_02_f.png
+size: 1048,540
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+chiz_water_02_01
+  rotate: false
+  xy: 403, 420
+  size: 188, 115
+  orig: 188, 115
+  offset: 0, 0
+  index: -1
+chiz_water_02_01_1
+  rotate: true
+  xy: 260, 91
+  size: 188, 115
+  orig: 188, 115
+  offset: 0, 0
+  index: -1
+chiz_water_02_02
+  rotate: false
+  xy: 403, 303
+  size: 188, 115
+  orig: 188, 115
+  offset: 0, 0
+  index: -1
+chiz_water_02_02_1
+  rotate: false
+  xy: 593, 420
+  size: 188, 115
+  orig: 188, 115
+  offset: 0, 0
+  index: -1
+chiz_water_02_03
+  rotate: false
+  xy: 593, 303
+  size: 188, 115
+  orig: 188, 115
+  offset: 0, 0
+  index: -1
+chiz_water_02_03_1
+  rotate: false
+  xy: 783, 420
+  size: 188, 115
+  orig: 188, 115
+  offset: 0, 0
+  index: -1
+chiz_water_02_04
+  rotate: false
+  xy: 783, 303
+  size: 188, 115
+  orig: 188, 115
+  offset: 0, 0
+  index: -1
+chiz_water_02_04_1
+  rotate: true
+  xy: 377, 91
+  size: 188, 115
+  orig: 188, 115
+  offset: 0, 0
+  index: -1
+chiz_water_02_05
+  rotate: false
+  xy: 494, 186
+  size: 188, 115
+  orig: 188, 115
+  offset: 0, 0
+  index: -1
+chiz_water_02_05_1
+  rotate: false
+  xy: 684, 186
+  size: 188, 115
+  orig: 188, 115
+  offset: 0, 0
+  index: -1
+chiz_water_03_01
+  rotate: true
+  xy: 923, 91
+  size: 80, 59
+  orig: 80, 59
+  offset: 0, 0
+  index: -1
+chiz_water_03_02
+  rotate: true
+  xy: 973, 341
+  size: 80, 59
+  orig: 80, 59
+  offset: 0, 0
+  index: -1
+chiz_water_03_03
+  rotate: false
+  xy: 480, 14
+  size: 80, 59
+  orig: 80, 59
+  offset: 0, 0
+  index: -1
+chiz_water_03_04
+  rotate: false
+  xy: 562, 14
+  size: 80, 59
+  orig: 80, 59
+  offset: 0, 0
+  index: -1
+chiz_water_03_05
+  rotate: false
+  xy: 644, 14
+  size: 80, 59
+  orig: 80, 59
+  offset: 0, 0
+  index: -1
+chiz_water_03_06
+  rotate: false
+  xy: 726, 14
+  size: 80, 59
+  orig: 80, 59
+  offset: 0, 0
+  index: -1
+chiz_water_03_07
+  rotate: true
+  xy: 984, 91
+  size: 80, 59
+  orig: 80, 59
+  offset: 0, 0
+  index: -1
+chiz_water_03_08
+  rotate: false
+  xy: 923, 30
+  size: 80, 59
+  orig: 80, 59
+  offset: 0, 0
+  index: -1
+chiz_water_04_01
+  rotate: false
+  xy: 973, 303
+  size: 41, 36
+  orig: 41, 36
+  offset: 0, 0
+  index: -1
+chiz_water_04_02
+  rotate: false
+  xy: 1004, 173
+  size: 41, 36
+  orig: 41, 36
+  offset: 0, 0
+  index: -1
+chiz_water_04_03
+  rotate: false
+  xy: 1005, 53
+  size: 41, 36
+  orig: 41, 36
+  offset: 0, 0
+  index: -1
+chiz_water_04_04
+  rotate: false
+  xy: 1005, 15
+  size: 41, 36
+  orig: 41, 36
+  offset: 0, 0
+  index: -1
+chiz_water_04_05
+  rotate: true
+  xy: 808, 32
+  size: 41, 36
+  orig: 41, 36
+  offset: 0, 0
+  index: -1
+chiz_water_04_06
+  rotate: false
+  xy: 846, 40
+  size: 41, 36
+  orig: 41, 36
+  offset: 0, 0
+  index: -1
+chiz_water_04_07
+  rotate: false
+  xy: 846, 2
+  size: 41, 36
+  orig: 41, 36
+  offset: 0, 0
+  index: -1
+chiz_water_05
+  rotate: true
+  xy: 260, 15
+  size: 74, 103
+  orig: 74, 103
+  offset: 0, 0
+  index: -1
+chiz_water_06
+  rotate: false
+  xy: 812, 78
+  size: 109, 93
+  orig: 109, 93
+  offset: 0, 0
+  index: -1
+chiz_water_07
+  rotate: false
+  xy: 2, 281
+  size: 399, 254
+  orig: 399, 254
+  offset: 0, 0
+  index: -1
+fire_ptc_1
+  rotate: true
+  xy: 973, 423
+  size: 112, 55
+  orig: 112, 55
+  offset: 0, 0
+  index: -1
+fire_ptc_2
+  rotate: false
+  xy: 437, 20
+  size: 41, 69
+  orig: 41, 69
+  offset: 0, 0
+  index: -1
+fire_ptc_3
+  rotate: false
+  xy: 1004, 253
+  size: 42, 48
+  orig: 42, 48
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 23
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+light_line
+  rotate: false
+  xy: 365, 19
+  size: 70, 70
+  orig: 70, 70
+  offset: 0, 0
+  index: -1
+water_1_13
+  rotate: false
+  xy: 494, 75
+  size: 157, 109
+  orig: 157, 109
+  offset: 0, 0
+  index: -1
+water_1_14
+  rotate: false
+  xy: 653, 75
+  size: 157, 109
+  orig: 157, 109
+  offset: 0, 0
+  index: -1
+waterball
+  rotate: false
+  xy: 1004, 211
+  size: 42, 40
+  orig: 42, 40
+  offset: 0, 0
+  index: -1
+z21
+  rotate: false
+  xy: 874, 173
+  size: 128, 128
+  orig: 128, 128
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,176 @@
+[gd_scene load_steps=22 format=3 uid="uid://v4u2so1qk724"]
+
+[ext_resource type="Texture2D" uid="uid://c2hnyydxpmep1" path="res://chizuruCharacter/images/vfx/mist2.png" id="mist2"]
+[ext_resource type="Texture2D" uid="uid://bwyxlpys71h61" path="res://chizuruCharacter/images/vfx/pati_03.png" id="pati_03"]
+[ext_resource type="Material" path="res://chizuruCharacter/themes/canvas_item_material_additive_shared.tres" id="shared_additive_mat"]
+[ext_resource type="Texture2D" uid="uid://b8r7vadacvtbt" path="res://chizuruCharacter/images/vfx/ticle_02.png" id="ticle_02"]
+
+[sub_resource type="Gradient" id="Gradient_mist"]
+offsets = PackedFloat32Array(0, 0.09, 0.3, 0.65)
+colors = PackedColorArray(0.649269, 0.049608506, 0.90769964, 0.2, 0.7294118, 0.23137255, 0.95686275, 0.5019608, 0.6627451, 0.015686275, 0.9137255, 0.49019608, 0.7898901, 0.44654793, 0.98499125, 0.02)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_mist"]
+gradient = SubResource("Gradient_mist")
+width = 64
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_mist"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(1, 1, 1)
+direction = Vector3(0, -1, 0)
+spread = 35.0
+initial_velocity_min = 275.0
+initial_velocity_max = 325.0
+gravity = Vector3(0, 100, 0)
+scale_min = 1.5
+scale_max = 1.75
+color = Color(1, 1, 1, 0.1254902)
+color_ramp = SubResource("GradientTexture_mist")
+
+[sub_resource type="Gradient" id="Gradient_ring1"]
+offsets = PackedFloat32Array(0, 0.06, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 0, 0.52290535, 0.070564084, 0.66603756, 0.85, 0.34710833, 0.018862875, 0.41622326, 1, 0.7938433, 0.59781796, 0.98458713, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_ring1"]
+gradient = SubResource("Gradient_ring1")
+width = 64
+
+[sub_resource type="Curve" id="Curve_ring_scale"]
+_data = [Vector2(0, 1.5), 0.0, 0.0, 0, 0, Vector2(1, 0.05), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_ring_scale"]
+width = 64
+curve = SubResource("Curve_ring_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ring1"]
+particle_flag_disable_z = true
+emission_shape = 4
+emission_point_count = 1
+direction = Vector3(0, 1, 0)
+spread = 100.0
+radial_velocity_min = 100.0
+radial_velocity_max = 100.0
+scale_min = 1.5
+scale_max = 1.85
+scale_curve = SubResource("CurveTexture_ring_scale")
+color_ramp = SubResource("GradientTexture_ring1")
+
+[sub_resource type="Gradient" id="Gradient_ring2"]
+offsets = PackedFloat32Array(0, 0.06, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 0, 0.99215686, 0.17254902, 0.9490196, 0.6313726, 0.81729674, 0.020287883, 0.96391755, 1, 0.87701523, 0.36007294, 0.9810707, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_ring2"]
+gradient = SubResource("Gradient_ring2")
+width = 64
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ring2"]
+particle_flag_disable_z = true
+emission_shape = 4
+emission_point_count = 1
+direction = Vector3(0, 1, 0)
+spread = 90.0
+initial_velocity_min = 1.0
+initial_velocity_max = 2999.0
+scale_min = 0.5
+scale_max = 0.9
+scale_curve = SubResource("CurveTexture_ring_scale")
+color_ramp = SubResource("GradientTexture_ring2")
+
+[sub_resource type="Gradient" id="Gradient_ring3"]
+offsets = PackedFloat32Array(0, 0.06, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 0, 0.89709437, 0.35132164, 1, 0.50980395, 0.8610147, 0.26597098, 0.99999994, 1, 0.87340343, 0.44787234, 1, 0.45882353)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_ring3"]
+gradient = SubResource("Gradient_ring3")
+width = 64
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ring3"]
+particle_flag_disable_z = true
+emission_shape = 4
+emission_point_count = 1
+direction = Vector3(0, 1, 0)
+spread = 70.0
+initial_velocity_max = 4500.0
+radial_velocity_min = 100.0
+radial_velocity_max = 100.0
+scale_min = 1.5
+scale_max = 1.8
+scale_curve = SubResource("CurveTexture_ring_scale")
+color_ramp = SubResource("GradientTexture_ring3")
+
+[sub_resource type="Gradient" id="Gradient_ring4"]
+offsets = PackedFloat32Array(0, 0.06, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 0, 0.74726206, 0.00087020395, 0.8200816, 0.99, 0.76017356, 0.001647997, 0.90780705, 1, 0.9843137, 0.20784314, 0.9607843, 0.49019608)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_ring4"]
+gradient = SubResource("Gradient_ring4")
+width = 64
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ring4"]
+particle_flag_disable_z = true
+emission_shape_scale = Vector3(10, 10, 1)
+emission_shape = 3
+emission_box_extents = Vector3(1, 1, 1)
+spread = 180.0
+initial_velocity_min = 501.0
+initial_velocity_max = 4499.0
+radial_velocity_min = 100.0
+radial_velocity_max = 100.0
+scale_min = 0.7
+scale_max = 1.05
+scale_curve = SubResource("CurveTexture_ring_scale")
+color_ramp = SubResource("GradientTexture_ring4")
+
+[node name="U1AttackTargetPati1" type="Node2D"]
+
+[node name="MistParticles" type="GPUParticles2D" parent="."]
+material = ExtResource("shared_additive_mat")
+amount = 15
+texture = ExtResource("mist2")
+one_shot = true
+explosiveness = 0.8
+process_material = SubResource("ParticleProcessMaterial_mist")
+
+[node name="RingParticles1" type="GPUParticles2D" parent="."]
+material = ExtResource("shared_additive_mat")
+emitting = false
+amount = 20
+texture = ExtResource("pati_03")
+lifetime = 0.4
+one_shot = true
+explosiveness = 0.8
+process_material = SubResource("ParticleProcessMaterial_ring1")
+
+[node name="RingParticles2" type="GPUParticles2D" parent="."]
+material = ExtResource("shared_additive_mat")
+position = Vector2(0, -161)
+emitting = false
+amount = 10
+texture = ExtResource("ticle_02")
+lifetime = 0.2
+one_shot = true
+explosiveness = 0.8
+process_material = SubResource("ParticleProcessMaterial_ring2")
+
+[node name="RingParticles3" type="GPUParticles2D" parent="."]
+material = ExtResource("shared_additive_mat")
+position = Vector2(2, -364)
+emitting = false
+amount = 20
+texture = ExtResource("pati_03")
+lifetime = 0.3
+one_shot = true
+explosiveness = 0.8
+process_material = SubResource("ParticleProcessMaterial_ring3")
+
+[node name="RingParticles4" type="GPUParticles2D" parent="."]
+material = ExtResource("shared_additive_mat")
+position = Vector2(1, -161)
+emitting = false
+amount = 20
+texture = ExtResource("pati_03")
+lifetime = 1.39
+one_shot = true
+explosiveness = 0.8
+process_material = SubResource("ParticleProcessMaterial_ring4")

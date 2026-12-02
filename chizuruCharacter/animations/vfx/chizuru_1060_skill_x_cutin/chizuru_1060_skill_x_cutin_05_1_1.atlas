@@ -1,0 +1,20 @@
+
+chizuru_1060_skill_x_cutin_05_1_1.png
+size: 1404,660
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+3_gear1
+  rotate: false
+  xy: 800, 40
+  size: 599, 617
+  orig: 599, 617
+  offset: 0, 0
+  index: -1
+3_gear_arm1
+  rotate: false
+  xy: 2, 2
+  size: 796, 655
+  orig: 796, 655
+  offset: 0, 0
+  index: -1

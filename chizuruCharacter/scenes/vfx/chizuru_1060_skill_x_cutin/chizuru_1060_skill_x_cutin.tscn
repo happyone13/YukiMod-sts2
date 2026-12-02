@@ -1,0 +1,194 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_04_2_2.tres" id="1_8hsup"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_01.tres" id="1_hxy05"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_02_1.tres" id="2_71rao"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_04_2.tres" id="2_868h7"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_04_3.tres" id="3_7sohv"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_02_2.tres" id="3_xc6ay"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_03_1.tres" id="4_kreda"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_03_2.tres" id="5_2tmvt"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_03_3.tres" id="6_ctvqh"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_04_1.tres" id="6_du7cx"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_05_1_1.tres" id="10_71rao"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_05_1_2.tres" id="11_chgbm"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_05_2_1.tres" id="12_ctvqh"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_05_2_2.tres" id="13_emjdw"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_05_2_3.tres" id="14_big4m"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_05_2_4.tres" id="15_hjwwr"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_05_3.tres" id="16_uah1o"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_05_4.tres" id="17_kqab3"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_05_5_1.tres" id="18_q4gvs"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_05_5_2.tres" id="19_23op5"]
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_05_5_3.tres" id="20_m7c41"]
+
+[node name="Chizuru1060SkillXCutin" type="Node2D"]
+
+[node name="chizuru_1060_skill_x_cutin_01" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("1_hxy05")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = false
+preview_time = 0.0
+visible = false
+
+[node name="chizuru_1060_skill_x_cutin_02_2" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("3_xc6ay")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 0.8
+visible = false
+
+[node name="chizuru_1060_skill_x_cutin_03_3" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("6_ctvqh")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 0.83
+visible = false
+
+[node name="chizuru_1060_skill_x_cutin_03_2" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("5_2tmvt")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 0.83
+visible = false
+
+[node name="chizuru_1060_skill_x_cutin_03_1" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("4_kreda")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 0.8
+visible = false
+
+[node name="chizuru_1060_skill_x_cutin_02_1" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("2_71rao")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 0.8
+visible = false
+
+[node name="chizuru_1060_skill_x_cutin_04_1" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("6_du7cx")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = false
+preview_time = 0.0
+position = Vector2(-295, 223)
+
+[node name="chizuru_1060_skill_x_cutin_04_2" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("2_868h7")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = false
+preview_time = 0.0
+position = Vector2(-295, 223)
+
+[node name="chizuru_1060_skill_x_cutin_04_2_2" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("1_8hsup")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = false
+preview_time = 0.0
+position = Vector2(-295, 223)
+
+[node name="chizuru_1060_skill_x_cutin_04_3" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("3_7sohv")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = false
+preview_time = 0.0
+position = Vector2(-295, 223)
+
+[node name="chizuru_1060_skill_x_cutin_05_1_2" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("11_chgbm")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 0.9
+visible = false
+
+[node name="chizuru_1060_skill_x_cutin_05_2_4" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("15_hjwwr")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 0.95
+visible = false
+
+[node name="chizuru_1060_skill_x_cutin_05_2_3" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("14_big4m")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 0.99
+visible = false
+
+[node name="chizuru_1060_skill_x_cutin_05_2_1" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("12_ctvqh")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 1.0
+visible = false
+
+[node name="chizuru_1060_skill_x_cutin_05_2_2" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("13_emjdw")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 1.0
+visible = false
+
+[node name="chizuru_1060_skill_x_cutin_05_1_1" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("10_71rao")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 0.87
+visible = false
+
+[node name="chizuru_1060_skill_x_cutin_05_3" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("16_uah1o")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = false
+preview_time = 0.0
+visible = false
+
+[node name="chizuru_1060_skill_x_cutin_05_5_1" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("18_q4gvs")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 1.1
+visible = false
+
+[node name="chizuru_1060_skill_x_cutin_05_5_2" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("19_23op5")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 1.15
+visible = false
+
+[node name="chizuru_1060_skill_x_cutin_05_4" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("17_kqab3")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 1.13
+visible = false
+show_behind_parent = true
+
+[node name="chizuru_1060_skill_x_cutin_05_5_3" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("20_m7c41")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = true
+preview_time = 1.1
+visible = false

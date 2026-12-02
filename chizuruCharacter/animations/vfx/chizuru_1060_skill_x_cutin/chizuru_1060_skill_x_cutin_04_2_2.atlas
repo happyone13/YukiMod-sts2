@@ -1,0 +1,69 @@
+
+chizuru_1060_skill_x_cutin_04_2_2.png
+size: 1880,1880
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+chii_53
+  rotate: false
+  xy: 1330, 781
+  size: 466, 315
+  orig: 466, 315
+  offset: 0, 0
+  index: -1
+chiz_glow_03_01
+  rotate: true
+  xy: 2, 1098
+  size: 778, 546
+  orig: 778, 546
+  offset: 0, 0
+  index: -1
+chiz_glow_03_02
+  rotate: false
+  xy: 2, 550
+  size: 778, 546
+  orig: 778, 546
+  offset: 0, 0
+  index: -1
+chiz_glow_03_03
+  rotate: false
+  xy: 550, 1330
+  size: 778, 546
+  orig: 778, 546
+  offset: 0, 0
+  index: -1
+chiz_glow_03_04
+  rotate: true
+  xy: 782, 550
+  size: 778, 546
+  orig: 778, 546
+  offset: 0, 0
+  index: -1
+chiz_glow_03_05
+  rotate: false
+  xy: 2, 2
+  size: 778, 546
+  orig: 778, 546
+  offset: 0, 0
+  index: -1
+chiz_glow_03_06
+  rotate: false
+  xy: 782, 2
+  size: 778, 546
+  orig: 778, 546
+  offset: 0, 0
+  index: -1
+chiz_glow_03_07
+  rotate: true
+  xy: 1330, 1098
+  size: 778, 546
+  orig: 778, 546
+  offset: 0, 0
+  index: -1
+self_shw
+  rotate: false
+  xy: 550, 1214
+  size: 225, 114
+  orig: 225, 114
+  offset: 0, 0
+  index: -1

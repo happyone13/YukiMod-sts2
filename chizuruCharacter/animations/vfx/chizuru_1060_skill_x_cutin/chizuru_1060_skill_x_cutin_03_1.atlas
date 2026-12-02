@@ -1,0 +1,160 @@
+
+chizuru_1060_skill_x_cutin_03_1.png
+size: 1656,1564
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+2_arm_belt1
+  rotate: false
+  xy: 1375, 207
+  size: 153, 145
+  orig: 153, 145
+  offset: 0, 0
+  index: -1
+2_b_pel_cloth1
+  rotate: false
+  xy: 1375, 354
+  size: 174, 134
+  orig: 174, 134
+  offset: 0, 0
+  index: -1
+2_b_pel_cloth2
+  rotate: true
+  xy: 710, 2
+  size: 155, 148
+  orig: 155, 148
+  offset: 0, 0
+  index: -1
+2_b_ribbon1
+  rotate: false
+  xy: 631, 1273
+  size: 770, 289
+  orig: 770, 289
+  offset: 0, 0
+  index: -1
+2_b_ribbon2
+  rotate: false
+  xy: 421, 544
+  size: 566, 477
+  orig: 566, 477
+  offset: 0, 0
+  index: -1
+2_b_skirt
+  rotate: false
+  xy: 1386, 938
+  size: 262, 275
+  orig: 262, 275
+  offset: 0, 0
+  index: -1
+2_chest_belt1
+  rotate: true
+  xy: 860, 49
+  size: 38, 237
+  orig: 38, 237
+  offset: 0, 0
+  index: -1
+2_chest_ribbon1
+  rotate: false
+  xy: 1551, 383
+  size: 82, 105
+  orig: 82, 105
+  offset: 0, 0
+  index: -1
+2_chest_ribbon2
+  rotate: false
+  xy: 356, 213
+  size: 50, 136
+  orig: 50, 136
+  offset: 0, 0
+  index: -1
+2_chest_ribbon3
+  rotate: true
+  xy: 1240, 1043
+  size: 228, 144
+  orig: 228, 144
+  offset: 0, 0
+  index: -1
+2_f_skirt
+  rotate: false
+  xy: 2, 1043
+  size: 627, 519
+  orig: 627, 519
+  offset: 0, 0
+  index: -1
+2_l_arm1
+  rotate: true
+  xy: 631, 1023
+  size: 248, 607
+  orig: 248, 607
+  offset: 0, 0
+  index: -1
+2_l_leg
+  rotate: true
+  xy: 905, 89
+  size: 434, 468
+  orig: 434, 468
+  offset: 0, 0
+  index: -1
+2_pel_cloth1
+  rotate: true
+  xy: 2, 351
+  size: 690, 417
+  orig: 690, 417
+  offset: 0, 0
+  index: -1
+2_pel_ribbon1
+  rotate: true
+  xy: 1403, 1215
+  size: 347, 249
+  orig: 347, 249
+  offset: 0, 0
+  index: -1
+2_pel_ribbon2
+  rotate: false
+  xy: 1383, 675
+  size: 257, 261
+  orig: 257, 261
+  offset: 0, 0
+  index: -1
+2_pel_ribbon3
+  rotate: false
+  xy: 356, 33
+  size: 352, 124
+  orig: 352, 124
+  offset: 0, 0
+  index: -1
+2_pel_ribbon4
+  rotate: false
+  xy: 989, 525
+  size: 392, 496
+  orig: 392, 496
+  offset: 0, 0
+  index: -1
+2_pel_ribbon5
+  rotate: true
+  xy: 421, 159
+  size: 383, 482
+  orig: 383, 482
+  offset: 0, 0
+  index: -1
+2_pel_ribbon_etc
+  rotate: true
+  xy: 1375, 101
+  size: 104, 148
+  orig: 104, 148
+  offset: 0, 0
+  index: -1
+2_r_hand
+  rotate: false
+  xy: 1383, 490
+  size: 226, 183
+  orig: 226, 183
+  offset: 0, 0
+  index: -1
+2_r_leg
+  rotate: false
+  xy: 2, 2
+  size: 352, 347
+  orig: 352, 347
+  offset: 0, 0
+  index: -1

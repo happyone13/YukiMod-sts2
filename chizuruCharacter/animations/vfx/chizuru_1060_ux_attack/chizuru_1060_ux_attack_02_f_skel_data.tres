@@ -1,0 +1,9 @@
+[gd_resource type="SpineSkeletonDataResource" load_steps=3 format=3 uid="uid://gj5316dcvql3"]
+
+[ext_resource type="SpineAtlasResource" uid="uid://e83wkwfw7fx0" path="res://chizuruCharacter/animations/vfx/chizuru_1060_ux_attack/chizuru_1060_ux_attack_02_f.atlas" id="1_1ankd"]
+[ext_resource type="SpineSkeletonFileResource" uid="uid://cfw1b2jbxcou5" path="res://chizuruCharacter/animations/vfx/chizuru_1060_ux_attack/chizuru_1060_ux_attack_02_f.skel" id="2_l88rm"]
+
+[resource]
+atlas_res = ExtResource("1_1ankd")
+skeleton_file_res = ExtResource("2_l88rm")
+default_mix = 0.05

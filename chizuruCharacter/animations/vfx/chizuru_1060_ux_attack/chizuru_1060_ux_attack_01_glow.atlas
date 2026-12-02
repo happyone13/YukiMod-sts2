@@ -1,0 +1,181 @@
+
+chizuru_1060_ux_attack_01_glow.png
+size: 64,472
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+chizz_glow_01_01
+  rotate: false
+  xy: 2, 182
+  size: 39, 172
+  orig: 39, 172
+  offset: 0, 0
+  index: -1
+chizz_glow_01_02
+  rotate: true
+  xy: 2, 52
+  size: 25, 28
+  orig: 25, 28
+  offset: 0, 0
+  index: -1
+chizz_glow_01_03
+  rotate: false
+  xy: 2, 356
+  size: 43, 83
+  orig: 43, 83
+  offset: 0, 0
+  index: -1
+chizz_glow_01_04
+  rotate: true
+  xy: 38, 97
+  size: 29, 23
+  orig: 29, 23
+  offset: 0, 0
+  index: -1
+chizz_glow_01_05
+  rotate: false
+  xy: 47, 404
+  size: 15, 29
+  orig: 15, 29
+  offset: 0, 0
+  index: -1
+chizz_glow_01_06
+  rotate: false
+  xy: 2, 29
+  size: 28, 21
+  orig: 28, 21
+  offset: 0, 0
+  index: -1
+chizz_glow_01_08
+  rotate: true
+  xy: 2, 156
+  size: 24, 38
+  orig: 24, 38
+  offset: 0, 0
+  index: -1
+chizz_glow_01_09
+  rotate: true
+  xy: 47, 336
+  size: 21, 12
+  orig: 21, 12
+  offset: 0, 0
+  index: -1
+chizz_glow_01_10
+  rotate: false
+  xy: 43, 325
+  size: 18, 9
+  orig: 18, 9
+  offset: 0, 0
+  index: -1
+chizz_glow_01_11
+  rotate: true
+  xy: 43, 198
+  size: 30, 16
+  orig: 30, 16
+  offset: 0, 0
+  index: -1
+chizz_glow_01_12
+  rotate: true
+  xy: 2, 131
+  size: 23, 36
+  orig: 23, 36
+  offset: 0, 0
+  index: -1
+chizz_glow_01_13
+  rotate: true
+  xy: 40, 128
+  size: 26, 22
+  orig: 26, 22
+  offset: 0, 0
+  index: -1
+chizz_glow_01_14
+  rotate: true
+  xy: 43, 156
+  size: 29, 10
+  orig: 29, 10
+  offset: 0, 0
+  index: -1
+chizz_glow_01_15
+  rotate: false
+  xy: 33, 24
+  size: 28, 71
+  orig: 28, 71
+  offset: 0, 0
+  index: -1
+chizz_glow_01_16
+  rotate: true
+  xy: 2, 109
+  size: 20, 34
+  orig: 20, 34
+  offset: 0, 0
+  index: -1
+chizz_glow_01_17
+  rotate: false
+  xy: 43, 271
+  size: 17, 24
+  orig: 17, 24
+  offset: 0, 0
+  index: -1
+chizz_glow_01_18
+  rotate: true
+  xy: 48, 435
+  size: 29, 13
+  orig: 29, 13
+  offset: 0, 0
+  index: -1
+chizz_glow_01_19
+  rotate: true
+  xy: 47, 378
+  size: 24, 15
+  orig: 24, 15
+  offset: 0, 0
+  index: -1
+chizz_glow_01_20
+  rotate: false
+  xy: 2, 2
+  size: 27, 25
+  orig: 27, 25
+  offset: 0, 0
+  index: -1
+chizz_glow_01_21
+  rotate: false
+  xy: 43, 297
+  size: 17, 26
+  orig: 17, 26
+  offset: 0, 0
+  index: -1
+chizz_glow_01_22
+  rotate: true
+  xy: 43, 187
+  size: 9, 16
+  orig: 9, 16
+  offset: 0, 0
+  index: -1
+chizz_glow_01_23
+  rotate: false
+  xy: 2, 79
+  size: 29, 28
+  orig: 29, 28
+  offset: 0, 0
+  index: -1
+chizz_glow_01_24
+  rotate: false
+  xy: 47, 359
+  size: 13, 17
+  orig: 13, 17
+  offset: 0, 0
+  index: -1
+chizz_glow_01_25
+  rotate: false
+  xy: 2, 441
+  size: 44, 23
+  orig: 44, 23
+  offset: 0, 0
+  index: -1
+chizz_glow_01_26
+  rotate: true
+  xy: 43, 230
+  size: 39, 16
+  orig: 39, 16
+  offset: 0, 0
+  index: -1

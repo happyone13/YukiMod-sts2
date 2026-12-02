@@ -1,0 +1,20 @@
+
+ui_card_spark_crosslight_01.png
+size: 1060,544
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cardA
+  rotate: true
+  xy: 2, 2
+  size: 538, 752
+  orig: 538, 752
+  offset: 0, 0
+  index: -1
+glow1
+  rotate: false
+  xy: 756, 240
+  size: 300, 300
+  orig: 300, 300
+  offset: 0, 0
+  index: -1

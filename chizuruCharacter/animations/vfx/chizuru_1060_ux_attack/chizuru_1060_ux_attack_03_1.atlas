@@ -1,0 +1,111 @@
+
+chizuru_1060_ux_attack_03_1.png
+size: 1240,1048
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+chiz_cut_01_01
+  rotate: false
+  xy: 2, 297
+  size: 753, 374
+  orig: 753, 374
+  offset: 0, 0
+  index: -1
+chiz_cut_01_02
+  rotate: true
+  xy: 757, 271
+  size: 107, 367
+  orig: 107, 367
+  offset: 0, 0
+  index: -1
+chiz_cut_01_03
+  rotate: true
+  xy: 757, 514
+  size: 136, 474
+  orig: 136, 474
+  offset: 0, 0
+  index: -1
+chiz_cut_01_04
+  rotate: true
+  xy: 686, 2
+  size: 75, 230
+  orig: 75, 230
+  offset: 0, 0
+  index: -1
+chiz_cut_01_05
+  rotate: true
+  xy: 686, 168
+  size: 101, 304
+  orig: 101, 304
+  offset: 0, 0
+  index: -1
+chiz_cut_02_01
+  rotate: false
+  xy: 808, 652
+  size: 393, 387
+  orig: 393, 387
+  offset: 0, 0
+  index: -1
+chiz_cut_02_02
+  rotate: true
+  xy: 686, 79
+  size: 87, 318
+  orig: 87, 318
+  offset: 0, 0
+  index: -1
+chiz_cut_02_03
+  rotate: true
+  xy: 757, 380
+  size: 132, 353
+  orig: 132, 353
+  offset: 0, 0
+  index: -1
+chiz_cut_02_04
+  rotate: false
+  xy: 1126, 285
+  size: 51, 155
+  orig: 51, 155
+  offset: 0, 0
+  index: -1
+chiz_cut_03_01
+  rotate: true
+  xy: 2, 14
+  size: 281, 424
+  orig: 281, 424
+  offset: 0, 0
+  index: -1
+chiz_cut_04
+  rotate: false
+  xy: 2, 673
+  size: 804, 366
+  orig: 804, 366
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 428, 39
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+light_line
+  rotate: false
+  xy: 1112, 442
+  size: 70, 70
+  orig: 70, 70
+  offset: 0, 0
+  index: -1
+slaughter_bff_cross11
+  rotate: false
+  xy: 1006, 73
+  size: 195, 196
+  orig: 195, 196
+  offset: 0, 0
+  index: -1
+soo_fire_s2
+  rotate: false
+  xy: 918, 24
+  size: 203, 47
+  orig: 203, 47
+  offset: 0, 0
+  index: -1

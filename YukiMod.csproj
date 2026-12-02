@@ -122,6 +122,7 @@
   <ItemGroup>
     <Compile Remove="YukiMod/**" />
     <Compile Remove="lin/**" />
+    <Compile Remove="chizuruCharacter/**" />
     <Compile Remove="linCode/Cards/**;linCode/Relics/**;linCode/Characters/linCharacter.cs;linCode/Characters/*Pool.cs" />
     <Compile Remove=".godot/**" />
     <Compile Remove="tmp/**" />
@@ -132,6 +133,7 @@
     <Compile Remove="images/**" />
     <EmbeddedResource Remove="YukiMod/**" />
     <EmbeddedResource Remove="lin/**" />
+    <EmbeddedResource Remove="chizuruCharacter/**" />
     <EmbeddedResource Remove=".godot/**" />
     <EmbeddedResource Remove="tmp/**" />
     <EmbeddedResource Remove="tests/**" />
@@ -149,6 +151,7 @@
     <None Include="project.godot" />
     <None Include="YukiMod/**" />
     <None Include="lin/**" />
+    <None Include="chizuruCharacter/**" />
   </ItemGroup>
 
   <ItemGroup>

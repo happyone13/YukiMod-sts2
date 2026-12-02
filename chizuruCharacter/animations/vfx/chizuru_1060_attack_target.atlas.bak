@@ -1,0 +1,412 @@
+
+chizuru_1060_attack_target.png
+size: 1984,1296
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+beam_01
+  rotate: false
+  xy: 692, 337
+  size: 300, 158
+  orig: 300, 158
+  offset: 0, 0
+  index: -1
+bld1_1
+  rotate: true
+  xy: 1409, 857
+  size: 152, 137
+  orig: 152, 137
+  offset: 0, 0
+  index: -1
+bld1_2
+  rotate: false
+  xy: 1757, 60
+  size: 120, 97
+  orig: 120, 97
+  offset: 0, 0
+  index: -1
+damage_smoke2_1
+  rotate: false
+  xy: 398, 886
+  size: 524, 76
+  orig: 524, 76
+  offset: 0, 0
+  index: -1
+damage_smoke2_2
+  rotate: false
+  xy: 398, 808
+  size: 524, 76
+  orig: 524, 76
+  offset: 0, 0
+  index: -1
+damage_smoke2_3
+  rotate: false
+  xy: 383, 730
+  size: 524, 76
+  orig: 524, 76
+  offset: 0, 0
+  index: -1
+fire_p_2_2
+  rotate: false
+  xy: 1540, 275
+  size: 151, 124
+  orig: 151, 124
+  offset: 0, 0
+  index: -1
+fire_p_4
+  rotate: false
+  xy: 1887, 161
+  size: 79, 126
+  orig: 79, 126
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1704, 1038
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+global_glow
+  rotate: false
+  xy: 1757, 159
+  size: 128, 128
+  orig: 128, 128
+  offset: 0, 0
+  index: -1
+impact10_01
+  rotate: false
+  xy: 924, 762
+  size: 161, 200
+  orig: 161, 200
+  offset: 0, 0
+  index: -1
+impact10_02
+  rotate: true
+  xy: 795, 22
+  size: 161, 200
+  orig: 161, 200
+  offset: 0, 0
+  index: -1
+impact10_03
+  rotate: false
+  xy: 1554, 401
+  size: 161, 200
+  orig: 161, 200
+  offset: 0, 0
+  index: -1
+impact8_01
+  rotate: false
+  xy: 383, 497
+  size: 300, 231
+  orig: 300, 231
+  offset: 0, 0
+  index: -1
+impact8_02
+  rotate: false
+  xy: 1100, 1063
+  size: 300, 231
+  orig: 300, 231
+  offset: 0, 0
+  index: -1
+impact8_03
+  rotate: false
+  xy: 1402, 1063
+  size: 300, 231
+  orig: 300, 231
+  offset: 0, 0
+  index: -1
+impact8_04
+  rotate: false
+  xy: 685, 497
+  size: 300, 231
+  orig: 300, 231
+  offset: 0, 0
+  index: -1
+impact9_01
+  rotate: true
+  xy: 1703, 836
+  size: 200, 249
+  orig: 200, 249
+  offset: 0, 0
+  index: -1
+impact9_02
+  rotate: false
+  xy: 1396, 606
+  size: 200, 249
+  orig: 200, 249
+  offset: 0, 0
+  index: -1
+impact9_03
+  rotate: true
+  xy: 1700, 634
+  size: 200, 249
+  orig: 200, 249
+  offset: 0, 0
+  index: -1
+impact9_04
+  rotate: true
+  xy: 1303, 404
+  size: 200, 249
+  orig: 200, 249
+  offset: 0, 0
+  index: -1
+inkstick_nw_2_14
+  rotate: false
+  xy: 398, 964
+  size: 349, 284
+  orig: 349, 284
+  offset: 0, 0
+  index: -1
+inkstick_nw_2_15
+  rotate: false
+  xy: 749, 964
+  size: 349, 284
+  orig: 349, 284
+  offset: 0, 0
+  index: -1
+inkstick_nw_2_16
+  rotate: false
+  xy: 2, 121
+  size: 349, 291
+  orig: 349, 291
+  offset: 0, 0
+  index: -1
+kr_ptc_3
+  rotate: true
+  xy: 1898, 289
+  size: 37, 60
+  orig: 37, 60
+  offset: 0, 0
+  index: -1
+light_flare_rainbow
+  rotate: false
+  xy: 2, 842
+  size: 394, 452
+  orig: 394, 452
+  offset: 0, 0
+  index: -1
+line_light
+  rotate: false
+  xy: 398, 1250
+  size: 650, 44
+  orig: 650, 44
+  offset: 0, 0
+  index: -1
+nagisa_pang_01_01
+  rotate: true
+  xy: 383, 345
+  size: 150, 307
+  orig: 150, 307
+  offset: 0, 0
+  index: -1
+nagisa_pang_01_02
+  rotate: true
+  xy: 611, 185
+  size: 150, 307
+  orig: 150, 307
+  offset: 0, 0
+  index: -1
+nagisa_pang_01_03
+  rotate: true
+  xy: 1100, 859
+  size: 150, 307
+  orig: 150, 307
+  offset: 0, 0
+  index: -1
+nagisa_pang_01_04
+  rotate: true
+  xy: 1087, 707
+  size: 150, 307
+  orig: 150, 307
+  offset: 0, 0
+  index: -1
+nagisa_pang_01_05
+  rotate: true
+  xy: 987, 555
+  size: 150, 307
+  orig: 150, 307
+  offset: 0, 0
+  index: -1
+nagisa_pang_01_06
+  rotate: true
+  xy: 994, 403
+  size: 150, 307
+  orig: 150, 307
+  offset: 0, 0
+  index: -1
+nagisa_pang_02_02
+  rotate: false
+  xy: 1598, 603
+  size: 100, 259
+  orig: 100, 259
+  offset: 0, 0
+  index: -1
+nagisa_pang_02_03
+  rotate: true
+  xy: 1717, 532
+  size: 100, 259
+  orig: 100, 259
+  offset: 0, 0
+  index: -1
+nagisa_pang_02_04
+  rotate: true
+  xy: 1717, 430
+  size: 100, 259
+  orig: 100, 259
+  offset: 0, 0
+  index: -1
+nagisa_pang_02_05
+  rotate: true
+  xy: 1717, 328
+  size: 100, 259
+  orig: 100, 259
+  offset: 0, 0
+  index: -1
+nagisa_pang_02_06
+  rotate: false
+  xy: 1553, 14
+  size: 100, 259
+  orig: 100, 259
+  offset: 0, 0
+  index: -1
+nagisa_pang_02_07
+  rotate: false
+  xy: 1655, 14
+  size: 100, 259
+  orig: 100, 259
+  offset: 0, 0
+  index: -1
+nagisa_pang_03_01
+  rotate: true
+  xy: 994, 301
+  size: 100, 271
+  orig: 100, 271
+  offset: 0, 0
+  index: -1
+nagisa_pang_03_02
+  rotate: true
+  xy: 920, 199
+  size: 100, 271
+  orig: 100, 271
+  offset: 0, 0
+  index: -1
+nagisa_pang_03_03
+  rotate: true
+  xy: 1267, 257
+  size: 100, 271
+  orig: 100, 271
+  offset: 0, 0
+  index: -1
+nagisa_pang_03_04
+  rotate: true
+  xy: 1208, 155
+  size: 100, 271
+  orig: 100, 271
+  offset: 0, 0
+  index: -1
+nagisa_pang_03_05
+  rotate: true
+  xy: 1208, 53
+  size: 100, 271
+  orig: 100, 271
+  offset: 0, 0
+  index: -1
+part_1
+  rotate: true
+  xy: 1548, 864
+  size: 197, 153
+  orig: 197, 153
+  offset: 0, 0
+  index: -1
+part_3
+  rotate: false
+  xy: 1092, 34
+  size: 114, 163
+  orig: 114, 163
+  offset: 0, 0
+  index: -1
+prismlight_01
+  rotate: false
+  xy: 353, 87
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+sb3
+  rotate: false
+  xy: 2, 414
+  size: 379, 426
+  orig: 379, 426
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 611, 2
+  size: 182, 181
+  orig: 182, 181
+  offset: 0, 0
+  index: -1
+soo_black_line_01
+  rotate: true
+  xy: 1100, 1011
+  size: 50, 417
+  orig: 50, 417
+  offset: 0, 0
+  index: -1
+soo_fire_s2
+  rotate: false
+  xy: 1235, 4
+  size: 203, 47
+  orig: 203, 47
+  offset: 0, 0
+  index: -1
+t_hit_r_1_1
+  rotate: false
+  xy: 997, 2
+  size: 93, 195
+  orig: 93, 195
+  offset: 0, 0
+  index: -1
+t_hit_r_1_2
+  rotate: true
+  xy: 300, 5
+  size: 80, 251
+  orig: 80, 251
+  offset: 0, 0
+  index: -1
+t_hit_r_1_4
+  rotate: true
+  xy: 1303, 359
+  size: 43, 231
+  orig: 43, 231
+  offset: 0, 0
+  index: -1
+t_hit_r_1_5
+  rotate: true
+  xy: 1693, 289
+  size: 37, 203
+  orig: 37, 203
+  offset: 0, 0
+  index: -1
+t_hit_r_1_6
+  rotate: false
+  xy: 1481, 28
+  size: 70, 227
+  orig: 70, 227
+  offset: 0, 0
+  index: -1
+t_hit_r_1_7
+  rotate: true
+  xy: 2, 14
+  size: 105, 296
+  orig: 105, 296
+  offset: 0, 0
+  index: -1
+t_hit_r_1_9
+  rotate: true
+  xy: 1092, 2
+  size: 30, 141
+  orig: 30, 141
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,62 @@
+
+chizuru_1060_skill_x_cutin_05_1_2.png
+size: 1960,1744
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+3_finger1
+  rotate: false
+  xy: 1245, 260
+  size: 355, 308
+  orig: 355, 308
+  offset: 0, 0
+  index: -1
+3_finger2
+  rotate: true
+  xy: 1245, 40
+  size: 218, 332
+  orig: 218, 332
+  offset: 0, 0
+  index: -1
+3_finger3
+  rotate: true
+  xy: 868, 4
+  size: 121, 166
+  orig: 121, 166
+  offset: 0, 0
+  index: -1
+3_gear_arm2
+  rotate: false
+  xy: 2, 2
+  size: 864, 566
+  orig: 864, 566
+  offset: 0, 0
+  index: -1
+3_gear_hand
+  rotate: false
+  xy: 868, 127
+  size: 375, 441
+  orig: 375, 441
+  offset: 0, 0
+  index: -1
+3_weapon1
+  rotate: true
+  xy: 1602, 196
+  size: 372, 244
+  orig: 372, 244
+  offset: 0, 0
+  index: -1
+3_weapon2
+  rotate: true
+  xy: 2, 570
+  size: 1169, 1953
+  orig: 1169, 1953
+  offset: 0, 0
+  index: -1
+3_weapon3
+  rotate: true
+  xy: 1848, 423
+  size: 145, 100
+  orig: 145, 100
+  offset: 0, 0
+  index: -1

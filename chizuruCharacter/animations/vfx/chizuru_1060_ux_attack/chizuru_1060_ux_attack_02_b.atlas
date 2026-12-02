@@ -1,0 +1,328 @@
+
+chizuru_1060_ux_attack_02_b.png
+size: 1832,792
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+chi_cutin_01_01
+  rotate: true
+  xy: 2, 7
+  size: 182, 270
+  orig: 182, 270
+  offset: 0, 0
+  index: -1
+chi_cutin_01_02
+  rotate: true
+  xy: 274, 7
+  size: 182, 270
+  orig: 182, 270
+  offset: 0, 0
+  index: -1
+chi_cutin_01_03
+  rotate: true
+  xy: 469, 202
+  size: 182, 270
+  orig: 182, 270
+  offset: 0, 0
+  index: -1
+chi_cutin_01_05
+  rotate: true
+  xy: 546, 18
+  size: 182, 270
+  orig: 182, 270
+  offset: 0, 0
+  index: -1
+chi_cutin_01_06
+  rotate: true
+  xy: 741, 202
+  size: 182, 270
+  orig: 182, 270
+  offset: 0, 0
+  index: -1
+chi_cutin_01_07
+  rotate: true
+  xy: 818, 18
+  size: 182, 270
+  orig: 182, 270
+  offset: 0, 0
+  index: -1
+chi_cutin_01_09
+  rotate: true
+  xy: 1013, 202
+  size: 182, 270
+  orig: 182, 270
+  offset: 0, 0
+  index: -1
+chi_cutin_01_10
+  rotate: true
+  xy: 1090, 18
+  size: 182, 270
+  orig: 182, 270
+  offset: 0, 0
+  index: -1
+chi_cutin_01_11
+  rotate: false
+  xy: 1194, 515
+  size: 182, 270
+  orig: 182, 270
+  offset: 0, 0
+  index: -1
+chi_cutin_01_13
+  rotate: true
+  xy: 1285, 217
+  size: 182, 270
+  orig: 182, 270
+  offset: 0, 0
+  index: -1
+chi_cutin_01_14
+  rotate: false
+  xy: 1378, 515
+  size: 182, 270
+  orig: 182, 270
+  offset: 0, 0
+  index: -1
+chiz_sea_01
+  rotate: true
+  xy: 223, 191
+  size: 594, 121
+  orig: 594, 121
+  offset: 0, 0
+  index: -1
+chiz_sea_01_1
+  rotate: true
+  xy: 346, 191
+  size: 594, 121
+  orig: 594, 121
+  offset: 0, 0
+  index: -1
+chiz_sea_01_2
+  rotate: true
+  xy: 2, 191
+  size: 594, 219
+  orig: 594, 219
+  offset: 0, 0
+  index: -1
+chiz_sword_glow_01
+  rotate: true
+  xy: 1214, 386
+  size: 127, 52
+  orig: 127, 52
+  offset: 0, 0
+  index: -1
+chiz_water_03_01
+  rotate: true
+  xy: 1056, 386
+  size: 80, 59
+  orig: 80, 59
+  offset: 0, 0
+  index: -1
+chiz_water_03_02
+  rotate: false
+  xy: 1362, 156
+  size: 80, 59
+  orig: 80, 59
+  offset: 0, 0
+  index: -1
+chiz_water_03_03
+  rotate: false
+  xy: 1444, 156
+  size: 80, 59
+  orig: 80, 59
+  offset: 0, 0
+  index: -1
+chiz_water_03_04
+  rotate: true
+  xy: 1362, 74
+  size: 80, 59
+  orig: 80, 59
+  offset: 0, 0
+  index: -1
+chiz_water_03_05
+  rotate: true
+  xy: 1423, 74
+  size: 80, 59
+  orig: 80, 59
+  offset: 0, 0
+  index: -1
+chiz_water_03_06
+  rotate: false
+  xy: 1477, 13
+  size: 80, 59
+  orig: 80, 59
+  offset: 0, 0
+  index: -1
+chiz_water_03_07
+  rotate: true
+  xy: 1484, 74
+  size: 80, 59
+  orig: 80, 59
+  offset: 0, 0
+  index: -1
+chiz_water_03_08
+  rotate: true
+  xy: 1545, 74
+  size: 80, 59
+  orig: 80, 59
+  offset: 0, 0
+  index: -1
+chiz_water_04_01
+  rotate: true
+  xy: 1526, 156
+  size: 41, 36
+  orig: 41, 36
+  offset: 0, 0
+  index: -1
+chiz_water_04_02
+  rotate: true
+  xy: 1564, 156
+  size: 41, 36
+  orig: 41, 36
+  offset: 0, 0
+  index: -1
+chiz_water_04_03
+  rotate: true
+  xy: 1602, 156
+  size: 41, 36
+  orig: 41, 36
+  offset: 0, 0
+  index: -1
+chiz_water_04_04
+  rotate: true
+  xy: 1603, 31
+  size: 41, 36
+  orig: 41, 36
+  offset: 0, 0
+  index: -1
+chiz_water_04_05
+  rotate: true
+  xy: 1606, 113
+  size: 41, 36
+  orig: 41, 36
+  offset: 0, 0
+  index: -1
+chiz_water_04_06
+  rotate: true
+  xy: 1640, 156
+  size: 41, 36
+  orig: 41, 36
+  offset: 0, 0
+  index: -1
+chiz_water_04_07
+  rotate: false
+  xy: 1606, 75
+  size: 41, 36
+  orig: 41, 36
+  offset: 0, 0
+  index: -1
+chiz_water_07
+  rotate: true
+  xy: 469, 386
+  size: 399, 254
+  orig: 399, 254
+  offset: 0, 0
+  index: -1
+chiz_water_07_1
+  rotate: true
+  xy: 725, 386
+  size: 399, 254
+  orig: 399, 254
+  offset: 0, 0
+  index: -1
+fire_ptc_1
+  rotate: true
+  xy: 1268, 401
+  size: 112, 55
+  orig: 112, 55
+  offset: 0, 0
+  index: -1
+fire_ptc_2
+  rotate: false
+  xy: 1434, 3
+  size: 41, 69
+  orig: 41, 69
+  offset: 0, 0
+  index: -1
+fire_ptc_3
+  rotate: false
+  xy: 1559, 24
+  size: 42, 48
+  orig: 42, 48
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1562, 285
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+heal_3
+  rotate: true
+  xy: 1562, 543
+  size: 242, 261
+  orig: 242, 261
+  offset: 0, 0
+  index: -1
+light_line
+  rotate: false
+  xy: 1362, 2
+  size: 70, 70
+  orig: 70, 70
+  offset: 0, 0
+  index: -1
+line_ji
+  rotate: false
+  xy: 1557, 199
+  size: 256, 84
+  orig: 256, 84
+  offset: 0, 0
+  index: -1
+rynn_pati_02
+  rotate: false
+  xy: 1181, 402
+  size: 31, 85
+  orig: 31, 85
+  offset: 0, 0
+  index: -1
+t_hit_r_1_7
+  rotate: false
+  xy: 1087, 489
+  size: 105, 296
+  orig: 105, 296
+  offset: 0, 0
+  index: -1
+t_hit_r_1_8
+  rotate: false
+  xy: 981, 468
+  size: 104, 317
+  orig: 104, 317
+  offset: 0, 0
+  index: -1
+water_1_14
+  rotate: false
+  xy: 1325, 404
+  size: 157, 109
+  orig: 157, 109
+  offset: 0, 0
+  index: -1
+water_pillar_04_1
+  rotate: false
+  xy: 1484, 431
+  size: 71, 82
+  orig: 71, 82
+  offset: 0, 0
+  index: -1
+water_pillar_05_1
+  rotate: false
+  xy: 981, 386
+  size: 73, 80
+  orig: 73, 80
+  offset: 0, 0
+  index: -1
+water_pillar_06_1
+  rotate: false
+  xy: 1117, 392
+  size: 62, 95
+  orig: 62, 95
+  offset: 0, 0
+  index: -1

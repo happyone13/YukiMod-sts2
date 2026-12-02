@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>info</key>
+    <dict />
+    <key>primitive</key>
+    <array>
+      <dict>
+        <key>source</key>
+        <string>chizuru_1060_u1_attack_ready_pati1</string>
+        <key>ani</key>
+        <string />
+        <key>x</key>
+        <string />
+        <key>y</key>
+        <string>100</string>
+        <key>z</key>
+        <string>5</string>
+        <key>opacity</key>
+        <string />
+        <key>scale</key>
+        <string />
+        <key>rotate</key>
+        <string />
+        <key>color</key>
+        <string />
+        <key>delay</key>
+        <string />
+        <key>repeat</key>
+        <string />
+        <key>format</key>
+        <string>particle</string>
+        <key>attach</key>
+        <string />
+        <key>lifeTime</key>
+        <string />
+        <key>shader</key>
+        <string />
+      </dict>
+      <dict>
+        <key>source</key>
+        <string>chizuru_1060_u1_attack_target1</string>
+        <key>z</key>
+        <string>3</string>
+        <key>format</key>
+        <string>spine</string>
+      </dict>
+    </array>
+  </dict>
+</plist>
