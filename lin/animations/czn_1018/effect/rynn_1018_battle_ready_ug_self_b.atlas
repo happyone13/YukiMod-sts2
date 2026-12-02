@@ -1,0 +1,33 @@
+rynn_1018_battle_ready_ug_self_b.png
+size: 1056, 680
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+flash
+  rotate: false
+  xy: 792, 418
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+glow02
+  rotate: false
+  xy: 792, 223
+  size: 63, 63
+  orig: 63, 63
+  offset: 0, 0
+  index: -1
+lens_flare_1
+  rotate: false
+  xy: 792, 288
+  size: 128, 128
+  orig: 128, 128
+  offset: 0, 0
+  index: -1
+sakura_01
+  rotate: true
+  xy: 2, 2
+  size: 672, 788
+  orig: 672, 788
+  offset: 0, 0
+  index: -1

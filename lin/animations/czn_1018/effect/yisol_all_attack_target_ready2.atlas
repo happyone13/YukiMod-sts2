@@ -1,0 +1,61 @@
+yisol_all_attack_target_ready2.png
+size: 316, 1016
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+beam4
+  rotate: true
+  xy: 260, 205
+  size: 402, 23
+  orig: 402, 23
+  offset: 0, 0
+  index: -1
+fire_ptc_1
+  rotate: true
+  xy: 201, 43
+  size: 112, 55
+  orig: 112, 55
+  offset: 0, 0
+  index: -1
+fire_ptc_2
+  rotate: false
+  xy: 207, 280
+  size: 41, 69
+  orig: 41, 69
+  offset: 0, 0
+  index: -1
+fire_ptc_3
+  rotate: false
+  xy: 207, 230
+  size: 42, 48
+  orig: 42, 48
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 351
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+part_1
+  rotate: false
+  xy: 2, 2
+  size: 197, 153
+  orig: 197, 153
+  offset: 0, 0
+  index: -1
+part_2
+  rotate: false
+  xy: 2, 157
+  size: 203, 192
+  orig: 203, 192
+  offset: 0, 0
+  index: -1
+septc_1
+  rotate: true
+  xy: 2, 609
+  size: 405, 310
+  orig: 405, 310
+  offset: 0, 0
+  index: -1

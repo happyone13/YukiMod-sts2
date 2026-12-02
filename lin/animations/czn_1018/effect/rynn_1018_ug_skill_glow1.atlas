@@ -1,0 +1,68 @@
+rynn_1018_ug_skill_glow1.png
+size: 1816, 1848
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+heal_3
+  rotate: false
+  xy: 1213, 432
+  size: 169, 183
+  orig: 169, 183
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_01_01
+  rotate: false
+  xy: 2, 1251
+  size: 613, 594
+  orig: 613, 594
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_01_02
+  rotate: false
+  xy: 2, 655
+  size: 613, 594
+  orig: 613, 594
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_01_03
+  rotate: false
+  xy: 2, 59
+  size: 613, 594
+  orig: 613, 594
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_01_04
+  rotate: true
+  xy: 617, 1232
+  size: 613, 594
+  orig: 613, 594
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_01_05
+  rotate: true
+  xy: 617, 617
+  size: 613, 594
+  orig: 613, 594
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_01_06
+  rotate: true
+  xy: 617, 2
+  size: 613, 594
+  orig: 613, 594
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_01_07
+  rotate: true
+  xy: 1213, 1232
+  size: 613, 594
+  orig: 613, 594
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_01_08
+  rotate: true
+  xy: 1213, 617
+  size: 613, 594
+  orig: 613, 594
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,47 @@
+yisol_job_attack_ready2.png
+size: 1404, 80
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+weapon_2
+  rotate: false
+  xy: 986, 10
+  size: 206, 67
+  orig: 206, 67
+  offset: 0, 0
+  index: -1
+weapon_3
+  rotate: false
+  xy: 1194, 10
+  size: 206, 67
+  orig: 206, 67
+  offset: 0, 0
+  index: -1
+weapon_4
+  rotate: false
+  xy: 2, 2
+  size: 252, 75
+  orig: 252, 75
+  offset: 0, 0
+  index: -1
+weapon_5
+  rotate: false
+  xy: 256, 2
+  size: 252, 75
+  orig: 252, 75
+  offset: 0, 0
+  index: -1
+weapon_7
+  rotate: false
+  xy: 510, 2
+  size: 236, 75
+  orig: 236, 75
+  offset: 0, 0
+  index: -1
+weapon_8
+  rotate: false
+  xy: 748, 2
+  size: 236, 75
+  orig: 236, 75
+  offset: 0, 0
+  index: -1

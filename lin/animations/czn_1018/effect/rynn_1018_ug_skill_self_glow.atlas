@@ -1,0 +1,187 @@
+rynn_1018_ug_skill_self_glow.png
+size: 272, 80
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+rynn_glow_28_01
+  rotate: true
+  xy: 14, 2
+  size: 7, 23
+  orig: 7, 23
+  offset: 0, 0
+  index: -1
+rynn_glow_28_02
+  rotate: false
+  xy: 98, 31
+  size: 13, 47
+  orig: 13, 47
+  offset: 0, 0
+  index: -1
+rynn_glow_28_03
+  rotate: false
+  xy: 38, 16
+  size: 11, 62
+  orig: 11, 62
+  offset: 0, 0
+  index: -1
+rynn_glow_28_04
+  rotate: false
+  xy: 104, 2
+  size: 15, 27
+  orig: 15, 27
+  offset: 0, 0
+  index: -1
+rynn_glow_28_05
+  rotate: false
+  xy: 78, 27
+  size: 18, 51
+  orig: 18, 51
+  offset: 0, 0
+  index: -1
+rynn_glow_28_06
+  rotate: false
+  xy: 176, 39
+  size: 8, 18
+  orig: 8, 18
+  offset: 0, 0
+  index: -1
+rynn_glow_28_07
+  rotate: true
+  xy: 230, 20
+  size: 11, 34
+  orig: 11, 34
+  offset: 0, 0
+  index: -1
+rynn_glow_28_08
+  rotate: false
+  xy: 51, 17
+  size: 13, 61
+  orig: 13, 61
+  offset: 0, 0
+  index: -1
+rynn_glow_28_09
+  rotate: false
+  xy: 91, 2
+  size: 11, 23
+  orig: 11, 23
+  offset: 0, 0
+  index: -1
+rynn_glow_28_11
+  rotate: false
+  xy: 121, 2
+  size: 8, 29
+  orig: 8, 29
+  offset: 0, 0
+  index: -1
+rynn_glow_28_12
+  rotate: true
+  xy: 191, 2
+  size: 7, 17
+  orig: 7, 17
+  offset: 0, 0
+  index: -1
+rynn_glow_28_14
+  rotate: true
+  xy: 176, 59
+  size: 19, 93
+  orig: 19, 93
+  offset: 0, 0
+  index: -1
+rynn_glow_28_15
+  rotate: true
+  xy: 191, 11
+  size: 20, 37
+  orig: 20, 37
+  offset: 0, 0
+  index: -1
+rynn_glow_28_16
+  rotate: false
+  xy: 129, 34
+  size: 18, 44
+  orig: 18, 44
+  offset: 0, 0
+  index: -1
+rynn_glow_28_17
+  rotate: true
+  xy: 66, 18
+  size: 60, 10
+  orig: 60, 10
+  offset: 0, 0
+  index: -1
+rynn_glow_28_18
+  rotate: true
+  xy: 39, 2
+  size: 12, 50
+  orig: 12, 50
+  offset: 0, 0
+  index: -1
+rynn_glow_28_19
+  rotate: true
+  xy: 210, 2
+  size: 7, 17
+  orig: 7, 17
+  offset: 0, 0
+  index: -1
+rynn_glow_28_20
+  rotate: false
+  xy: 250, 10
+  size: 17, 8
+  orig: 17, 8
+  offset: 0, 0
+  index: -1
+rynn_glow_28_21
+  rotate: true
+  xy: 172, 2
+  size: 34, 17
+  orig: 34, 17
+  offset: 0, 0
+  index: -1
+rynn_glow_28_22
+  rotate: false
+  xy: 2, 3
+  size: 10, 75
+  orig: 10, 75
+  offset: 0, 0
+  index: -1
+rynn_glow_28_23
+  rotate: false
+  xy: 191, 33
+  size: 78, 24
+  orig: 78, 24
+  offset: 0, 0
+  index: -1
+rynn_glow_28_24
+  rotate: false
+  xy: 113, 33
+  size: 14, 45
+  orig: 14, 45
+  offset: 0, 0
+  index: -1
+rynn_glow_28_25
+  rotate: false
+  xy: 131, 6
+  size: 39, 26
+  orig: 39, 26
+  offset: 0, 0
+  index: -1
+rynn_glow_28_26
+  rotate: true
+  xy: 149, 38
+  size: 40, 25
+  orig: 40, 25
+  offset: 0, 0
+  index: -1
+rynn_glow_28_27
+  rotate: false
+  xy: 230, 3
+  size: 18, 15
+  orig: 18, 15
+  offset: 0, 0
+  index: -1
+rynn_glow_28_28
+  rotate: false
+  xy: 14, 11
+  size: 22, 67
+  orig: 22, 67
+  offset: 0, 0
+  index: -1

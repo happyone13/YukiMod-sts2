@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using YukiMod.YukiModCode.Services;
+using YukiMod.YukiModCode.Mechanics.Skins;
 using YukiMod.YukiModCode.Mechanics.Vfx;
 using Godot;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
@@ -28,7 +29,7 @@ public static class YukiU1BuffAnim
 			return;
 		}
 
-		if (YukiReplayVisuals.ShouldSkip(owner) || !TryGetNode(owner, out NCombatRoom room, out NCreature node))
+		if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime || YukiReplayVisuals.ShouldSkip(owner) || !TryGetNode(owner, out NCombatRoom room, out NCreature node))
 		{
 			await onPlay();
 			return;

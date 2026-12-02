@@ -1,0 +1,236 @@
+yisol_attack_play2_f.png
+size: 1484, 396
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+attack_p2_obake1
+  rotate: true
+  xy: 2, 44
+  size: 350, 90
+  orig: 350, 90
+  offset: 0, 0
+  index: -1
+attack_p2_obake1_g
+  rotate: true
+  xy: 94, 44
+  size: 350, 90
+  orig: 350, 90
+  offset: 0, 0
+  index: -1
+attack_p2_obake2
+  rotate: true
+  xy: 1110, 144
+  size: 250, 83
+  orig: 250, 83
+  offset: 0, 0
+  index: -1
+attack_p2_obake2_g
+  rotate: true
+  xy: 1195, 144
+  size: 250, 83
+  orig: 250, 83
+  offset: 0, 0
+  index: -1
+beam1
+  rotate: false
+  xy: 759, 4
+  size: 150, 7
+  orig: 150, 7
+  offset: 0, 0
+  index: -1
+beam2
+  rotate: false
+  xy: 973, 32
+  size: 150, 7
+  orig: 150, 7
+  offset: 0, 0
+  index: -1
+beam3
+  rotate: false
+  xy: 973, 23
+  size: 150, 7
+  orig: 150, 7
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 319, 138
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+flow_01
+  rotate: false
+  xy: 674, 10
+  size: 83, 130
+  orig: 83, 130
+  offset: 0, 0
+  index: -1
+flow_02
+  rotate: false
+  xy: 1229, 45
+  size: 47, 97
+  orig: 47, 97
+  offset: 0, 0
+  index: -1
+flow_02_01
+  rotate: true
+  xy: 911, 9
+  size: 30, 60
+  orig: 30, 60
+  offset: 0, 0
+  index: -1
+flow_03
+  rotate: true
+  xy: 759, 13
+  size: 129, 64
+  orig: 129, 64
+  offset: 0, 0
+  index: -1
+flow_03_01
+  rotate: false
+  xy: 319, 101
+  size: 50, 35
+  orig: 50, 35
+  offset: 0, 0
+  index: -1
+lightning1_1
+  rotate: false
+  xy: 1280, 174
+  size: 200, 63
+  orig: 200, 63
+  offset: 0, 0
+  index: -1
+lightning1_2
+  rotate: false
+  xy: 1280, 116
+  size: 200, 56
+  orig: 200, 56
+  offset: 0, 0
+  index: -1
+lightning1_3
+  rotate: false
+  xy: 1278, 59
+  size: 200, 55
+  orig: 200, 55
+  offset: 0, 0
+  index: -1
+lightning1_5
+  rotate: false
+  xy: 1280, 239
+  size: 200, 65
+  orig: 200, 65
+  offset: 0, 0
+  index: -1
+lightning2_1
+  rotate: true
+  xy: 186, 94
+  size: 300, 131
+  orig: 300, 131
+  offset: 0, 0
+  index: -1
+lightning2_2
+  rotate: false
+  xy: 1280, 306
+  size: 200, 88
+  orig: 200, 88
+  offset: 0, 0
+  index: -1
+lightning2_3
+  rotate: false
+  xy: 204, 2
+  size: 200, 90
+  orig: 200, 90
+  offset: 0, 0
+  index: -1
+lightning2_4
+  rotate: false
+  xy: 1027, 45
+  size: 200, 97
+  orig: 200, 97
+  offset: 0, 0
+  index: -1
+lightning2_5
+  rotate: false
+  xy: 2, 4
+  size: 200, 38
+  orig: 200, 38
+  offset: 0, 0
+  index: -1
+lightning3_1
+  rotate: true
+  xy: 406, 5
+  size: 131, 65
+  orig: 131, 65
+  offset: 0, 0
+  index: -1
+lightning3_2
+  rotate: true
+  xy: 473, 5
+  size: 131, 65
+  orig: 131, 65
+  offset: 0, 0
+  index: -1
+lightning3_3
+  rotate: true
+  xy: 540, 5
+  size: 131, 65
+  orig: 131, 65
+  offset: 0, 0
+  index: -1
+lightning3_4
+  rotate: true
+  xy: 607, 9
+  size: 131, 65
+  orig: 131, 65
+  offset: 0, 0
+  index: -1
+lightning4_1
+  rotate: true
+  xy: 837, 144
+  size: 250, 92
+  orig: 250, 92
+  offset: 0, 0
+  index: -1
+lightning4_2
+  rotate: true
+  xy: 1024, 144
+  size: 250, 84
+  orig: 250, 84
+  offset: 0, 0
+  index: -1
+lightning4_3
+  rotate: true
+  xy: 931, 144
+  size: 250, 91
+  orig: 250, 91
+  offset: 0, 0
+  index: -1
+lightning4_4
+  rotate: true
+  xy: 731, 144
+  size: 250, 104
+  orig: 250, 104
+  offset: 0, 0
+  index: -1
+lightning4_5
+  rotate: false
+  xy: 825, 41
+  size: 200, 101
+  orig: 200, 101
+  offset: 0, 0
+  index: -1
+weapon_4
+  rotate: true
+  xy: 654, 142
+  size: 252, 75
+  orig: 252, 75
+  offset: 0, 0
+  index: -1
+weapon_5
+  rotate: true
+  xy: 577, 142
+  size: 252, 75
+  orig: 252, 75
+  offset: 0, 0
+  index: -1

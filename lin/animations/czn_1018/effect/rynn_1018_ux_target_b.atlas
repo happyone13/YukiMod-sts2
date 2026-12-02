@@ -1,0 +1,131 @@
+rynn_1018_ux_target_b.png
+size: 1616, 416
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+fire12_1
+  rotate: false
+  xy: 2, 2
+  size: 207, 88
+  orig: 207, 88
+  offset: 0, 0
+  index: -1
+fire12_2
+  rotate: false
+  xy: 211, 2
+  size: 207, 88
+  orig: 207, 88
+  offset: 0, 0
+  index: -1
+fire12_3
+  rotate: false
+  xy: 420, 2
+  size: 207, 88
+  orig: 207, 88
+  offset: 0, 0
+  index: -1
+fire12_4
+  rotate: false
+  xy: 629, 2
+  size: 207, 88
+  orig: 207, 88
+  offset: 0, 0
+  index: -1
+fire12_5
+  rotate: true
+  xy: 1522, 200
+  size: 207, 88
+  orig: 207, 88
+  offset: 0, 0
+  index: -1
+flame9_0002
+  rotate: false
+  xy: 762, 158
+  size: 150, 249
+  orig: 150, 249
+  offset: 0, 0
+  index: -1
+flame9_0003
+  rotate: true
+  xy: 838, 6
+  size: 150, 249
+  orig: 150, 249
+  offset: 0, 0
+  index: -1
+flame9_0004
+  rotate: false
+  xy: 914, 158
+  size: 150, 249
+  orig: 150, 249
+  offset: 0, 0
+  index: -1
+flame9_0005
+  rotate: false
+  xy: 1066, 158
+  size: 150, 249
+  orig: 150, 249
+  offset: 0, 0
+  index: -1
+flame9_0006
+  rotate: true
+  xy: 1089, 6
+  size: 150, 249
+  orig: 150, 249
+  offset: 0, 0
+  index: -1
+flame9_0007
+  rotate: false
+  xy: 1218, 158
+  size: 150, 249
+  orig: 150, 249
+  offset: 0, 0
+  index: -1
+flame9_0008
+  rotate: true
+  xy: 1340, 6
+  size: 150, 249
+  orig: 150, 249
+  offset: 0, 0
+  index: -1
+flame9_0009
+  rotate: false
+  xy: 1370, 158
+  size: 150, 249
+  orig: 150, 249
+  offset: 0, 0
+  index: -1
+ma_x_smoke12_0001
+  rotate: false
+  xy: 2, 92
+  size: 150, 315
+  orig: 150, 315
+  offset: 0, 0
+  index: -1
+ma_x_smoke12_0002
+  rotate: false
+  xy: 154, 92
+  size: 150, 315
+  orig: 150, 315
+  offset: 0, 0
+  index: -1
+ma_x_smoke12_0003
+  rotate: false
+  xy: 306, 92
+  size: 150, 315
+  orig: 150, 315
+  offset: 0, 0
+  index: -1
+ma_x_smoke12_0004
+  rotate: false
+  xy: 458, 92
+  size: 150, 315
+  orig: 150, 315
+  offset: 0, 0
+  index: -1
+ma_x_smoke12_0005
+  rotate: false
+  xy: 610, 92
+  size: 150, 315
+  orig: 150, 315
+  offset: 0, 0
+  index: -1

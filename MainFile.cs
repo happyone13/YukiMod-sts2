@@ -6,6 +6,7 @@ using YukiMod.YukiModCode.Infrastructure;
 using YukiMod.YukiModCode.Migration;
 using YukiMod.YukiModCode.Mechanics.Animation;
 using YukiMod.YukiModCode.Mechanics.Settings;
+using YukiMod.YukiModCode.Mechanics.Skins;
 using YukiMod.YukiModCode.Mechanics.Vfx;
 using YukiMod.YukiModCode.Telemetry;
 
@@ -22,7 +23,9 @@ public static class MainFile
     public static void Initialize()
     {
         var assembly = typeof(MainFile).Assembly;
+        YukiSkinRegistry.Initialize();
         YukiRitsuMigration.Initialize();
+        lin.Entry.Initialize();
         YukiTelemetryBootstrap.Initialize();
         ScriptManagerBridge.LookupScriptsInAssembly(assembly);
         GloomyEncounterSharedSettings.RegisterProvider(ModId);
@@ -34,6 +37,11 @@ public static class MainFile
 
     internal static void PreloadCharacterEffects()
     {
+        if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
+        {
+            YukiSkinRegistry.NotifyPreloadCombat();
+            return;
+        }
         if (_characterEffectsPreloaded || !YukiModSharedSettings.CombatEffectsEnabled)
             return;
         YukiUgPresentation.Preload();

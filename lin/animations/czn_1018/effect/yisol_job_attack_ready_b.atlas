@@ -1,0 +1,173 @@
+yisol_job_attack_ready_b.png
+size: 1992, 556
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+ring3_b1
+  rotate: false
+  xy: 1551, 354
+  size: 128, 200
+  orig: 128, 200
+  offset: 0, 0
+  index: -1
+ring3_b2
+  rotate: true
+  xy: 1681, 426
+  size: 128, 200
+  orig: 128, 200
+  offset: 0, 0
+  index: -1
+ring3_b3
+  rotate: true
+  xy: 1681, 296
+  size: 128, 200
+  orig: 128, 200
+  offset: 0, 0
+  index: -1
+ring3_b4
+  rotate: false
+  xy: 1657, 94
+  size: 128, 200
+  orig: 128, 200
+  offset: 0, 0
+  index: -1
+ring3_b5
+  rotate: true
+  xy: 1787, 166
+  size: 128, 200
+  orig: 128, 200
+  offset: 0, 0
+  index: -1
+ring3_b6
+  rotate: true
+  xy: 1787, 36
+  size: 128, 200
+  orig: 128, 200
+  offset: 0, 0
+  index: -1
+ring4_b1
+  rotate: false
+  xy: 857, 2
+  size: 158, 250
+  orig: 158, 250
+  offset: 0, 0
+  index: -1
+ring4_b2
+  rotate: false
+  xy: 1017, 2
+  size: 158, 250
+  orig: 158, 250
+  offset: 0, 0
+  index: -1
+ring4_b3
+  rotate: false
+  xy: 1177, 2
+  size: 158, 250
+  orig: 158, 250
+  offset: 0, 0
+  index: -1
+ring4_b4
+  rotate: false
+  xy: 1337, 2
+  size: 158, 250
+  orig: 158, 250
+  offset: 0, 0
+  index: -1
+ring4_b5
+  rotate: false
+  xy: 1497, 2
+  size: 158, 250
+  orig: 158, 250
+  offset: 0, 0
+  index: -1
+ring5_b1
+  rotate: false
+  xy: 626, 254
+  size: 183, 300
+  orig: 183, 300
+  offset: 0, 0
+  index: -1
+ring5_b2
+  rotate: false
+  xy: 811, 254
+  size: 183, 300
+  orig: 183, 300
+  offset: 0, 0
+  index: -1
+ring5_b3
+  rotate: false
+  xy: 996, 254
+  size: 183, 300
+  orig: 183, 300
+  offset: 0, 0
+  index: -1
+ring5_b4
+  rotate: false
+  xy: 1181, 254
+  size: 183, 300
+  orig: 183, 300
+  offset: 0, 0
+  index: -1
+ring5_b5
+  rotate: false
+  xy: 1366, 254
+  size: 183, 300
+  orig: 183, 300
+  offset: 0, 0
+  index: -1
+ring6_b1
+  rotate: false
+  xy: 2, 2
+  size: 169, 250
+  orig: 169, 250
+  offset: 0, 0
+  index: -1
+ring6_b2
+  rotate: false
+  xy: 173, 2
+  size: 169, 250
+  orig: 169, 250
+  offset: 0, 0
+  index: -1
+ring6_b3
+  rotate: false
+  xy: 344, 2
+  size: 169, 250
+  orig: 169, 250
+  offset: 0, 0
+  index: -1
+ring6_b4
+  rotate: false
+  xy: 515, 2
+  size: 169, 250
+  orig: 169, 250
+  offset: 0, 0
+  index: -1
+ring6_b5
+  rotate: false
+  xy: 686, 2
+  size: 169, 250
+  orig: 169, 250
+  offset: 0, 0
+  index: -1
+ring7_b1
+  rotate: false
+  xy: 2, 254
+  size: 206, 300
+  orig: 206, 300
+  offset: 0, 0
+  index: -1
+ring7_b2
+  rotate: false
+  xy: 210, 254
+  size: 206, 300
+  orig: 206, 300
+  offset: 0, 0
+  index: -1
+ring7_b3
+  rotate: false
+  xy: 418, 254
+  size: 206, 300
+  orig: 206, 300
+  offset: 0, 0
+  index: -1

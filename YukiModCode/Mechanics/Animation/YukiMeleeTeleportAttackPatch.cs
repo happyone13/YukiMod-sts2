@@ -21,6 +21,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
+using YukiMod.YukiModCode.Mechanics.Skins;
 using YukiMod.YukiModCode.Mechanics.Vfx;
 
 namespace YukiMod.YukiModCode.Mechanics.Animation;
@@ -296,6 +297,11 @@ public static class YukiMeleeTeleportAttackPatch
 				return true;
 			}
 
+			if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
+			{
+				return true;
+			}
+
 			if (!ShouldUseYukiMeleeVisuals(creature))
 			{
 				WarnOnce($"visuals:{RuntimeHelpers.GetHashCode(creature)}", $"[{YukiModInfo.ModId}] MeleeTeleport fallback: attacker does not use Yuki melee visuals attacker={creature}");
@@ -357,6 +363,11 @@ public static class YukiMeleeTeleportAttackPatch
 		if (profile == null)
 		{
 			return CreatureCmd.TriggerAnim(creature, triggerName, waitTime);
+		}
+
+		if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
+		{
+			return RunWithTeleportProxyGuard(() => CreatureCmd.TriggerAnim(creature, triggerName, waitTime));
 		}
 
 		if (!ShouldUseYukiMeleeVisuals(creature))

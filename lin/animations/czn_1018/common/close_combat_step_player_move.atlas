@@ -1,0 +1,125 @@
+
+close_combat_step_player_move.png
+size: 1140,1080
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+b_cloud1
+  rotate: true
+  xy: 756, 143
+  size: 218, 107
+  orig: 218, 107
+  offset: 0, 0
+  index: -1
+cl1_0001
+  rotate: true
+  xy: 948, 499
+  size: 298, 134
+  orig: 298, 134
+  offset: 0, 0
+  index: -1
+cl1_0002
+  rotate: false
+  xy: 646, 363
+  size: 298, 134
+  orig: 298, 134
+  offset: 0, 0
+  index: -1
+cl1_0003
+  rotate: false
+  xy: 646, 640
+  size: 298, 134
+  orig: 298, 134
+  offset: 0, 0
+  index: -1
+cl1_0004
+  rotate: false
+  xy: 646, 504
+  size: 298, 134
+  orig: 298, 134
+  offset: 0, 0
+  index: -1
+glow1
+  rotate: false
+  xy: 646, 776
+  size: 300, 300
+  orig: 300, 300
+  offset: 0, 0
+  index: -1
+sl6_0000
+  rotate: false
+  xy: 2, 701
+  size: 320, 375
+  orig: 320, 375
+  offset: 0, 0
+  index: -1
+sl6_0001
+  rotate: false
+  xy: 2, 324
+  size: 320, 375
+  orig: 320, 375
+  offset: 0, 0
+  index: -1
+sl6_0002
+  rotate: true
+  xy: 2, 2
+  size: 320, 375
+  orig: 320, 375
+  offset: 0, 0
+  index: -1
+sl6_0003
+  rotate: false
+  xy: 324, 701
+  size: 320, 375
+  orig: 320, 375
+  offset: 0, 0
+  index: -1
+sl6_0004
+  rotate: false
+  xy: 324, 324
+  size: 320, 375
+  orig: 320, 375
+  offset: 0, 0
+  index: -1
+sl6_0005
+  rotate: true
+  xy: 379, 2
+  size: 320, 375
+  orig: 320, 375
+  offset: 0, 0
+  index: -1
+smoke7
+  rotate: true
+  xy: 948, 799
+  size: 277, 188
+  orig: 277, 188
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 946, 316
+  size: 182, 181
+  orig: 182, 181
+  offset: 0, 0
+  index: -1
+wind1
+  rotate: false
+  xy: 925, 4
+  size: 100, 154
+  orig: 100, 154
+  offset: 0, 0
+  index: -1
+wind2
+  rotate: true
+  xy: 756, 25
+  size: 116, 167
+  orig: 116, 167
+  offset: 0, 0
+  index: -1
+wind3
+  rotate: false
+  xy: 865, 160
+  size: 120, 154
+  orig: 120, 154
+  offset: 0, 0
+  index: -1

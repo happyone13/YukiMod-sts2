@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
+using YukiMod.YukiModCode.Mechanics.Skins;
 
 namespace YukiMod.YukiModCode.Patches;
 
@@ -20,6 +21,9 @@ public static class YukiBattleAnimationSequencePatch
     [HarmonyPostfix]
     public static void GenerateAnimatorPostfix(MegaSprite controller)
     {
+        if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
+            return;
+
         MegaAnimationState? animationState = controller.GetAnimationState();
         if (animationState != null)
             RegisteredStates.GetOrCreateValue(animationState);

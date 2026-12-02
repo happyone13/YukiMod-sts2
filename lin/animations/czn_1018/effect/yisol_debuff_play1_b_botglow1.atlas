@@ -1,0 +1,40 @@
+yisol_debuff_play1_b_botglow1.png
+size: 644, 308
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+bot_linelight1
+  rotate: false
+  xy: 260, 154
+  size: 189, 150
+  orig: 189, 150
+  offset: 0, 0
+  index: -1
+bot_linelight2
+  rotate: false
+  xy: 451, 154
+  size: 189, 150
+  orig: 189, 150
+  offset: 0, 0
+  index: -1
+bot_linelight3
+  rotate: false
+  xy: 260, 2
+  size: 189, 150
+  orig: 189, 150
+  offset: 0, 0
+  index: -1
+bot_linelight4
+  rotate: false
+  xy: 451, 2
+  size: 189, 150
+  orig: 189, 150
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 48
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1

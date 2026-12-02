@@ -1,0 +1,61 @@
+yisol_job_attack_play_target.png
+size: 1328, 404
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+beam4
+  rotate: false
+  xy: 806, 377
+  size: 402, 23
+  orig: 402, 23
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 806, 119
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+hit_imp1_3
+  rotate: false
+  xy: 2, 2
+  size: 400, 398
+  orig: 400, 398
+  offset: 0, 0
+  index: -1
+hit_imp1_4
+  rotate: false
+  xy: 404, 2
+  size: 400, 398
+  orig: 400, 398
+  offset: 0, 0
+  index: -1
+selfling_1
+  rotate: false
+  xy: 1064, 246
+  size: 129, 129
+  orig: 129, 129
+  offset: 0, 0
+  index: -1
+selfling_2
+  rotate: false
+  xy: 1064, 115
+  size: 129, 129
+  orig: 129, 129
+  offset: 0, 0
+  index: -1
+selfling_3
+  rotate: false
+  xy: 1195, 246
+  size: 129, 129
+  orig: 129, 129
+  offset: 0, 0
+  index: -1
+selfling_4
+  rotate: false
+  xy: 1195, 115
+  size: 129, 129
+  orig: 129, 129
+  offset: 0, 0
+  index: -1

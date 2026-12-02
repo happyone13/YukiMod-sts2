@@ -1,0 +1,194 @@
+rynn_1018_ux_attack5_screen.png
+size: 1672, 544
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+flower_01_01
+  rotate: true
+  xy: 176, 204
+  size: 170, 278
+  orig: 170, 278
+  offset: 0, 0
+  index: -1
+light_line
+  rotate: false
+  xy: 20, 472
+  size: 70, 70
+  orig: 70, 70
+  offset: 0, 0
+  index: -1
+rect1
+  rotate: false
+  xy: 2, 526
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+rose04_0
+  rotate: false
+  xy: 456, 192
+  size: 200, 182
+  orig: 200, 182
+  offset: 0, 0
+  index: -1
+rose04_1
+  rotate: false
+  xy: 658, 192
+  size: 200, 182
+  orig: 200, 182
+  offset: 0, 0
+  index: -1
+rose04_2
+  rotate: false
+  xy: 860, 192
+  size: 200, 182
+  orig: 200, 182
+  offset: 0, 0
+  index: -1
+rose04_3
+  rotate: false
+  xy: 1062, 192
+  size: 200, 182
+  orig: 200, 182
+  offset: 0, 0
+  index: -1
+rose04_4
+  rotate: false
+  xy: 1264, 192
+  size: 200, 182
+  orig: 200, 182
+  offset: 0, 0
+  index: -1
+rose04_5
+  rotate: false
+  xy: 1466, 192
+  size: 200, 182
+  orig: 200, 182
+  offset: 0, 0
+  index: -1
+rose04_6
+  rotate: false
+  xy: 2, 20
+  size: 200, 182
+  orig: 200, 182
+  offset: 0, 0
+  index: -1
+rose04_7
+  rotate: false
+  xy: 204, 20
+  size: 200, 182
+  orig: 200, 182
+  offset: 0, 0
+  index: -1
+rose04_8
+  rotate: false
+  xy: 406, 8
+  size: 200, 182
+  orig: 200, 182
+  offset: 0, 0
+  index: -1
+rose06_0
+  rotate: false
+  xy: 608, 2
+  size: 200, 188
+  orig: 200, 188
+  offset: 0, 0
+  index: -1
+rose06_1
+  rotate: false
+  xy: 810, 2
+  size: 200, 188
+  orig: 200, 188
+  offset: 0, 0
+  index: -1
+rose06_2
+  rotate: false
+  xy: 1012, 2
+  size: 200, 188
+  orig: 200, 188
+  offset: 0, 0
+  index: -1
+rose06_3
+  rotate: false
+  xy: 1214, 2
+  size: 200, 188
+  orig: 200, 188
+  offset: 0, 0
+  index: -1
+rose06_4
+  rotate: false
+  xy: 1416, 2
+  size: 200, 188
+  orig: 200, 188
+  offset: 0, 0
+  index: -1
+rose07_0
+  rotate: false
+  xy: 92, 376
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rose07_1
+  rotate: false
+  xy: 266, 376
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rose07_2
+  rotate: false
+  xy: 440, 376
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rose07_3
+  rotate: false
+  xy: 614, 376
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rose07_4
+  rotate: false
+  xy: 788, 376
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rose07_5
+  rotate: false
+  xy: 962, 376
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rose07_6
+  rotate: false
+  xy: 1136, 376
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rose07_7
+  rotate: false
+  xy: 1310, 376
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rose07_8
+  rotate: false
+  xy: 1484, 376
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rose07_9
+  rotate: false
+  xy: 2, 208
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1

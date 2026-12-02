@@ -1,0 +1,47 @@
+yisol_debuff_play_target_f_non.png
+size: 1212, 404
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+flash
+  rotate: false
+  xy: 806, 144
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+hit_imp1_3
+  rotate: false
+  xy: 2, 2
+  size: 400, 398
+  orig: 400, 398
+  offset: 0, 0
+  index: -1
+hit_imp1_4
+  rotate: false
+  xy: 404, 2
+  size: 400, 398
+  orig: 400, 398
+  offset: 0, 0
+  index: -1
+shoot4_1
+  rotate: false
+  xy: 806, 5
+  size: 200, 137
+  orig: 200, 137
+  offset: 0, 0
+  index: -1
+shoot4_2
+  rotate: true
+  xy: 1064, 200
+  size: 200, 137
+  orig: 200, 137
+  offset: 0, 0
+  index: -1
+shoot4_3
+  rotate: false
+  xy: 1008, 5
+  size: 200, 137
+  orig: 200, 137
+  offset: 0, 0
+  index: -1

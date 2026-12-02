@@ -1,0 +1,12 @@
+rynn_1018_ux_attack5_bg.png
+size: 1744, 800
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+1018_ux_bg
+  rotate: false
+  xy: 2, 2
+  size: 1736, 791
+  orig: 1736, 791
+  offset: 0, 0
+  index: -1

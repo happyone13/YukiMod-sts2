@@ -1,0 +1,48 @@
+
+system_buff_shield_strong_b.png
+size: 1676,436
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+piece
+  rotate: false
+  xy: 1322, 13
+  size: 73, 86
+  orig: 73, 86
+  offset: 0, 0
+  index: -1
+ring6
+  rotate: true
+  xy: 2, 2
+  size: 432, 165
+  orig: 432, 165
+  offset: 0, 0
+  index: -1
+shield_b_grad
+  rotate: true
+  xy: 562, 15
+  size: 419, 378
+  orig: 419, 378
+  offset: 0, 0
+  index: -1
+shield_b_re
+  rotate: true
+  xy: 942, 15
+  size: 419, 378
+  orig: 419, 378
+  offset: 0, 0
+  index: -1
+shield_b_re_out
+  rotate: false
+  xy: 1322, 101
+  size: 350, 333
+  orig: 350, 333
+  offset: 0, 0
+  index: -1
+shield_f_in
+  rotate: true
+  xy: 169, 15
+  size: 419, 391
+  orig: 419, 391
+  offset: 0, 0
+  index: -1

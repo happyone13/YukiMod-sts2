@@ -1,0 +1,292 @@
+yisol_job_defense_play_f.png
+size: 1976, 632
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+dust_soft_2
+  rotate: false
+  xy: 409, 403
+  size: 411, 227
+  orig: 411, 227
+  offset: 0, 0
+  index: -1
+dust_soft_3
+  rotate: false
+  xy: 822, 464
+  size: 444, 166
+  orig: 444, 166
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 62
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+flow_001
+  rotate: true
+  xy: 1837, 116
+  size: 83, 130
+  orig: 83, 130
+  offset: 0, 0
+  index: -1
+flow_002
+  rotate: false
+  xy: 986, 4
+  size: 47, 97
+  orig: 47, 97
+  offset: 0, 0
+  index: -1
+flow_003
+  rotate: false
+  xy: 260, 2
+  size: 129, 64
+  orig: 129, 64
+  offset: 0, 0
+  index: -1
+flow_01
+  rotate: true
+  xy: 1837, 31
+  size: 83, 130
+  orig: 83, 130
+  offset: 0, 0
+  index: -1
+flow_02
+  rotate: true
+  xy: 1035, 13
+  size: 47, 97
+  orig: 47, 97
+  offset: 0, 0
+  index: -1
+flow_02_01
+  rotate: false
+  xy: 1228, 402
+  size: 30, 60
+  orig: 30, 60
+  offset: 0, 0
+  index: -1
+flow_03
+  rotate: false
+  xy: 1440, 29
+  size: 129, 64
+  orig: 129, 64
+  offset: 0, 0
+  index: -1
+flow_03_01
+  rotate: false
+  xy: 1134, 25
+  size: 50, 35
+  orig: 50, 35
+  offset: 0, 0
+  index: -1
+obake1
+  rotate: false
+  xy: 1065, 223
+  size: 200, 129
+  orig: 200, 129
+  offset: 0, 0
+  index: -1
+obake1g
+  rotate: false
+  xy: 1771, 201
+  size: 200, 129
+  orig: 200, 129
+  offset: 0, 0
+  index: -1
+obake2
+  rotate: false
+  xy: 1772, 482
+  size: 200, 148
+  orig: 200, 148
+  offset: 0, 0
+  index: -1
+obake2g
+  rotate: false
+  xy: 1772, 332
+  size: 200, 148
+  orig: 200, 148
+  offset: 0, 0
+  index: -1
+obake3
+  rotate: true
+  xy: 1036, 117
+  size: 104, 200
+  orig: 104, 200
+  offset: 0, 0
+  index: -1
+obake3g
+  rotate: true
+  xy: 1238, 93
+  size: 104, 200
+  orig: 104, 200
+  offset: 0, 0
+  index: -1
+septc_1
+  rotate: false
+  xy: 2, 320
+  size: 405, 310
+  orig: 405, 310
+  offset: 0, 0
+  index: -1
+wave01
+  rotate: false
+  xy: 2, 13
+  size: 250, 47
+  orig: 250, 47
+  offset: 0, 0
+  index: -1
+wave07
+  rotate: false
+  xy: 784, 4
+  size: 200, 97
+  orig: 200, 97
+  offset: 0, 0
+  index: -1
+wave09
+  rotate: false
+  xy: 1036, 62
+  size: 150, 53
+  orig: 150, 53
+  offset: 0, 0
+  index: -1
+wave10
+  rotate: false
+  xy: 661, 260
+  size: 150, 141
+  orig: 150, 141
+  offset: 0, 0
+  index: -1
+wave12
+  rotate: false
+  xy: 1076, 354
+  size: 150, 108
+  orig: 150, 108
+  offset: 0, 0
+  index: -1
+wave14
+  rotate: true
+  xy: 1440, 95
+  size: 102, 200
+  orig: 102, 200
+  offset: 0, 0
+  index: -1
+wave15
+  rotate: true
+  xy: 1642, 93
+  size: 104, 193
+  orig: 104, 193
+  offset: 0, 0
+  index: -1
+wave_c1_1
+  rotate: false
+  xy: 1268, 483
+  size: 250, 147
+  orig: 250, 147
+  offset: 0, 0
+  index: -1
+wave_c1_2
+  rotate: true
+  xy: 260, 68
+  size: 250, 147
+  orig: 250, 147
+  offset: 0, 0
+  index: -1
+wave_c1_3
+  rotate: false
+  xy: 409, 254
+  size: 250, 147
+  orig: 250, 147
+  offset: 0, 0
+  index: -1
+wave_c1_4
+  rotate: true
+  xy: 409, 2
+  size: 250, 147
+  orig: 250, 147
+  offset: 0, 0
+  index: -1
+wave_c1_5
+  rotate: true
+  xy: 558, 2
+  size: 250, 147
+  orig: 250, 147
+  offset: 0, 0
+  index: -1
+wave_c1_6
+  rotate: false
+  xy: 1520, 483
+  size: 250, 147
+  orig: 250, 147
+  offset: 0, 0
+  index: -1
+wave_s1_1
+  rotate: false
+  xy: 813, 245
+  size: 250, 140
+  orig: 250, 140
+  offset: 0, 0
+  index: -1
+wave_s1_2
+  rotate: false
+  xy: 784, 103
+  size: 250, 140
+  orig: 250, 140
+  offset: 0, 0
+  index: -1
+wave_s1_3
+  rotate: false
+  xy: 1268, 341
+  size: 250, 140
+  orig: 250, 140
+  offset: 0, 0
+  index: -1
+wave_s1_4
+  rotate: false
+  xy: 1520, 341
+  size: 250, 140
+  orig: 250, 140
+  offset: 0, 0
+  index: -1
+wave_s1_5
+  rotate: false
+  xy: 1267, 199
+  size: 250, 140
+  orig: 250, 140
+  offset: 0, 0
+  index: -1
+wave_s1_6
+  rotate: false
+  xy: 1519, 199
+  size: 250, 140
+  orig: 250, 140
+  offset: 0, 0
+  index: -1
+weapon_2
+  rotate: false
+  xy: 1188, 24
+  size: 206, 67
+  orig: 206, 67
+  offset: 0, 0
+  index: -1
+weapon_3
+  rotate: false
+  xy: 1571, 24
+  size: 206, 67
+  orig: 206, 67
+  offset: 0, 0
+  index: -1
+weapon_4
+  rotate: false
+  xy: 822, 387
+  size: 252, 75
+  orig: 252, 75
+  offset: 0, 0
+  index: -1
+weapon_5
+  rotate: true
+  xy: 707, 6
+  size: 252, 75
+  orig: 252, 75
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,19 @@
+rynn_1018_u3_attack_ready_b.png
+size: 320, 264
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+shadow5
+  rotate: true
+  xy: 260, 131
+  size: 127, 52
+  orig: 127, 52
+  offset: 0, 0
+  index: -1

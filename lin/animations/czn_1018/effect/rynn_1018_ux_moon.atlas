@@ -1,0 +1,110 @@
+rynn_1018_ux_moon.png
+size: 1864, 1536
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+flash
+  rotate: false
+  xy: 1020, 522
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+moon1
+  rotate: false
+  xy: 2, 516
+  size: 1016, 1016
+  orig: 1016, 1016
+  offset: 0, 0
+  index: -1
+moon1_b
+  rotate: false
+  xy: 880, 15
+  size: 499, 499
+  orig: 499, 499
+  offset: 0, 0
+  index: -1
+pat1_1
+  rotate: false
+  xy: 1381, 44
+  size: 282, 105
+  orig: 282, 105
+  offset: 0, 0
+  index: -1
+pat2_1
+  rotate: false
+  xy: 1020, 780
+  size: 284, 268
+  orig: 284, 268
+  offset: 0, 0
+  index: -1
+piece_large_1
+  rotate: true
+  xy: 1306, 993
+  size: 55, 67
+  orig: 55, 67
+  offset: 0, 0
+  index: -1
+piece_large_2
+  rotate: false
+  xy: 1278, 695
+  size: 74, 35
+  orig: 74, 35
+  offset: 0, 0
+  index: -1
+piece_large_3
+  rotate: false
+  xy: 1278, 732
+  size: 82, 46
+  orig: 82, 46
+  offset: 0, 0
+  index: -1
+piece_large_4
+  rotate: false
+  xy: 1306, 844
+  size: 53, 38
+  orig: 53, 38
+  offset: 0, 0
+  index: -1
+piece_large_5
+  rotate: false
+  xy: 1306, 884
+  size: 61, 42
+  orig: 61, 42
+  offset: 0, 0
+  index: -1
+rynn_x_moon1
+  rotate: true
+  xy: 1381, 151
+  size: 618, 378
+  orig: 618, 378
+  offset: 0, 0
+  index: -1
+rynn_x_moon2
+  rotate: false
+  xy: 1306, 928
+  size: 63, 63
+  orig: 63, 63
+  offset: 0, 0
+  index: -1
+rynn_x_moon3
+  rotate: false
+  xy: 2, 2
+  size: 876, 512
+  orig: 876, 512
+  offset: 0, 0
+  index: -1
+rynn_x_moon4
+  rotate: false
+  xy: 1020, 1050
+  size: 837, 482
+  orig: 837, 482
+  offset: 0, 0
+  index: -1
+rynn_x_moon5
+  rotate: false
+  xy: 1381, 771
+  size: 455, 277
+  orig: 455, 277
+  offset: 0, 0
+  index: -1

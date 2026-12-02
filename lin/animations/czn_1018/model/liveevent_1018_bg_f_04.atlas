@@ -1,0 +1,40 @@
+liveevent_1018_bg_f_04.png
+size: 1068, 628
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+food_df_01
+  rotate: false
+  xy: 763, 21
+  size: 299, 602
+  orig: 299, 602
+  offset: 0, 0
+  index: -1
+food_df_02
+  rotate: 180
+  xy: 324, 3
+  size: 98, 255
+  orig: 111, 287
+  offset: 7, 32
+  index: -1
+food_df_03
+  rotate: true
+  xy: 2, 43
+  size: 137, 293
+  orig: 159, 354
+  offset: 0, 61
+  index: -1
+food_df_06
+  rotate: false
+  xy: 2, 157
+  size: 549, 467
+  orig: 549, 645
+  offset: 0, 0
+  index: -1
+food_light
+  rotate: true
+  xy: 422, 64
+  size: 559, 339
+  orig: 559, 373
+  offset: 0, 0
+  index: -1

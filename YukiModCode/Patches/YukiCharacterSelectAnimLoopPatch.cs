@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.Bindings.MegaSpine;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect;
+using YukiMod.YukiModCode.Mechanics.Skins;
 
 namespace YukiMod.YukiModCode.Patches;
 
@@ -22,7 +23,7 @@ public static class YukiCharacterSelectAnimLoopPatch
     public static void Postfix(NCharacterSelectScreen __instance, NCharacterSelectButton charSelectButton)
     {
         CharacterModel characterModel = charSelectButton.Character;
-        if (charSelectButton.IsLocked || !IsYukiCharacter(characterModel))
+        if (charSelectButton.IsLocked || !IsYukiCharacter(characterModel) || YukiSkinRegistry.ActiveHasCustomSelectBg)
         {
             return;
         }

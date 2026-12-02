@@ -1,0 +1,285 @@
+rynn_1018_ug_all_1.png
+size: 2048, 960
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+01_b_hair_06
+  rotate: false
+  xy: 2, 685
+  size: 846, 268
+  orig: 847, 269
+  offset: 0, 0
+  index: -1
+01_b_hair_07
+  rotate: false
+  xy: 2, 566
+  size: 642, 143
+  orig: 642, 153
+  offset: 0, 5
+  index: -1
+01_b_hair_08
+  rotate: false
+  xy: 161, 505
+  size: 332, 85
+  orig: 335, 93
+  offset: 0, 4
+  index: -1
+02_b_hair_01
+  rotate: true
+  xy: 1164, 71
+  size: 200, 483
+  orig: 204, 489
+  offset: 4, 4
+  index: -1
+02_b_hair_02_1
+  rotate: false
+  xy: 1076, 370
+  size: 279, 294
+  orig: 288, 297
+  offset: 5, 0
+  index: -1
+02_b_hair_02_2
+  rotate: false
+  xy: 309, 236
+  size: 139, 172
+  orig: 149, 184
+  offset: 7, 5
+  index: -1
+02_b_hair_02_3
+  rotate: false
+  xy: 1477, 488
+  size: 174, 139
+  orig: 180, 151
+  offset: 6, 6
+  index: -1
+02_b_hair_03
+  rotate: false
+  xy: 2, 157
+  size: 232, 237
+  orig: 242, 250
+  offset: 7, 6
+  index: -1
+02_b_hair_04_1
+  rotate: false
+  xy: 1618, 219
+  size: 428, 426
+  orig: 430, 426
+  offset: 0, 0
+  index: -1
+02_b_hair_04_2
+  rotate: false
+  xy: 1010, 892
+  size: 200, 62
+  orig: 209, 73
+  offset: 4, 6
+  index: -1
+02_b_hair_05
+  rotate: 180
+  xy: 1613, 88
+  size: 434, 377
+  orig: 442, 385
+  offset: 3, 3
+  index: -1
+02_b_hair_06
+  rotate: 270
+  xy: 985, 364
+  size: 393, 704
+  orig: 393, 707
+  offset: 0, 0
+  index: -1
+02_b_hair_07
+  rotate: true
+  xy: 776, 255
+  size: 256, 676
+  orig: 267, 676
+  offset: 4, 0
+  index: -1
+02_b_hair_08
+  rotate: true
+  xy: 1392, 606
+  size: 248, 653
+  orig: 253, 653
+  offset: 0, 0
+  index: -1
+02_b_hair_09
+  rotate: true
+  xy: 581, 376
+  size: 335, 495
+  orig: 340, 495
+  offset: 4, 0
+  index: -1
+02_f_hair_08
+  rotate: false
+  xy: 457, 55
+  size: 453, 142
+  orig: 457, 143
+  offset: 4, 0
+  index: -1
+02_f_hair_09
+  rotate: true
+  xy: 714, 4
+  size: 421, 406
+  orig: 429, 410
+  offset: 4, 0
+  index: -1
+acc_01_1
+  rotate: false
+  xy: 1880, 706
+  size: 103, 247
+  orig: 117, 261
+  offset: 7, 8
+  index: -1
+acc_01_2
+  rotate: false
+  xy: 553, 873
+  size: 49, 51
+  orig: 58, 64
+  offset: 4, 6
+  index: -1
+acc_02_1
+  rotate: false
+  xy: 130, 254
+  size: 95, 215
+  orig: 100, 227
+  offset: 0, 5
+  index: -1
+acc_02_2
+  rotate: false
+  xy: 603, 878
+  size: 44, 56
+  orig: 44, 56
+  offset: 0, 0
+  index: -1
+acc_03_1
+  rotate: false
+  xy: 246, 848
+  size: 104, 106
+  orig: 114, 130
+  offset: 6, 16
+  index: -1
+acc_03_2
+  rotate: false
+  xy: 1947, 889
+  size: 90, 64
+  orig: 102, 73
+  offset: 6, 2
+  index: -1
+acc_03_3
+  rotate: false
+  xy: 351, 896
+  size: 61, 56
+  orig: 61, 56
+  offset: 0, 0
+  index: -1
+acc_04_1
+  rotate: false
+  xy: 196, 218
+  size: 126, 204
+  orig: 141, 211
+  offset: 10, 4
+  index: -1
+acc_04_2
+  rotate: false
+  xy: 1821, 901
+  size: 51, 51
+  orig: 51, 51
+  offset: 0, 0
+  index: -1
+acc_05_1
+  rotate: false
+  xy: 936, 141
+  size: 118, 231
+  orig: 122, 235
+  offset: 4, 0
+  index: -1
+acc_05_2
+  rotate: false
+  xy: 649, 871
+  size: 43, 54
+  orig: 43, 54
+  offset: 0, 0
+  index: -1
+acc_06
+  rotate: 180
+  xy: 2, 141
+  size: 630, 390
+  orig: 630, 395
+  offset: 0, 5
+  index: -1
+l_arm_01
+  rotate: false
+  xy: 56, 868
+  size: 188, 84
+  orig: 188, 84
+  offset: 0, 0
+  index: -1
+l_hand_01
+  rotate: false
+  xy: 850, 871
+  size: 113, 81
+  orig: 113, 81
+  offset: 0, 0
+  index: -1
+l_shoulder_01
+  rotate: false
+  xy: 1644, 440
+  size: 244, 171
+  orig: 244, 171
+  offset: 0, 0
+  index: -1
+l_weapon_01
+  rotate: 180
+  xy: 847, 742
+  size: 972, 210
+  orig: 972, 210
+  offset: 0, 0
+  index: -1
+l_weapon_acc_01_1
+  rotate: false
+  xy: 1967, 718
+  size: 78, 130
+  orig: 87, 139
+  offset: 3, 5
+  index: -1
+l_weapon_acc_01_2
+  rotate: false
+  xy: 414, 914
+  size: 31, 39
+  orig: 38, 49
+  offset: 3, 4
+  index: -1
+l_weapon_acc_02
+  rotate: false
+  xy: 34, 925
+  size: 39, 29
+  orig: 51, 42
+  offset: 6, 6
+  index: -1
+l_weapon_acc_03
+  rotate: false
+  xy: 807, 918
+  size: 20, 36
+  orig: 35, 50
+  offset: 7, 7
+  index: -1
+l_weapon_acc_04
+  rotate: false
+  xy: 953, 868
+  size: 68, 85
+  orig: 80, 98
+  offset: 7, 6
+  index: -1
+l_weapon_case_01
+  rotate: 180
+  xy: 2, 218
+  size: 797, 407
+  orig: 797, 407
+  offset: 0, 0
+  index: -1
+leg_belt1
+  rotate: false
+  xy: 422, 846
+  size: 490, 107
+  orig: 490, 120
+  offset: 0, 7
+  index: -1

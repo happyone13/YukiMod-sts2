@@ -1,0 +1,131 @@
+rynn_1018_u3_attack_play_f2.png
+size: 1936, 896
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+akkad_smoke_07_01
+  rotate: false
+  xy: 1599, 378
+  size: 300, 121
+  orig: 300, 121
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1142, 235
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+kaweric_glow_03
+  rotate: true
+  xy: 1769, 227
+  size: 149, 155
+  orig: 149, 155
+  offset: 0, 0
+  index: -1
+kaweric_glow_04
+  rotate: true
+  xy: 1769, 87
+  size: 138, 153
+  orig: 138, 153
+  offset: 0, 0
+  index: -1
+kaweric_glow_05
+  rotate: true
+  xy: 1599, 218
+  size: 158, 168
+  orig: 158, 168
+  offset: 0, 0
+  index: -1
+rynn_u3_obk1_b1
+  rotate: false
+  xy: 1318, 501
+  size: 538, 214
+  orig: 538, 214
+  offset: 0, 0
+  index: -1
+rynn_u3_obk1_main1
+  rotate: true
+  xy: 2, 230
+  size: 663, 226
+  orig: 663, 226
+  offset: 0, 0
+  index: -1
+rynn_u3_obk1_main1b
+  rotate: true
+  xy: 1400, 10
+  size: 489, 197
+  orig: 489, 197
+  offset: 0, 0
+  index: -1
+rynn_u3_obk1_main3
+  rotate: false
+  xy: 2, 2
+  size: 663, 226
+  orig: 663, 226
+  offset: 0, 0
+  index: -1
+rynn_u3_obk1_main5
+  rotate: true
+  xy: 230, 230
+  size: 663, 226
+  orig: 663, 226
+  offset: 0, 0
+  index: -1
+rynn_u3_obk1_main6
+  rotate: true
+  xy: 458, 230
+  size: 663, 226
+  orig: 663, 226
+  offset: 0, 0
+  index: -1
+rynn_u3_obk1_main7
+  rotate: true
+  xy: 1858, 549
+  size: 166, 68
+  orig: 166, 68
+  offset: 0, 0
+  index: -1
+rynn_u3_obk1_sub1
+  rotate: false
+  xy: 667, 2
+  size: 663, 226
+  orig: 663, 226
+  offset: 0, 0
+  index: -1
+rynn_u3_obk1_sub3
+  rotate: true
+  xy: 686, 230
+  size: 663, 226
+  orig: 663, 226
+  offset: 0, 0
+  index: -1
+rynn_u3_obk1_sub5
+  rotate: true
+  xy: 914, 230
+  size: 663, 226
+  orig: 663, 226
+  offset: 0, 0
+  index: -1
+rynn_u3_obk1_sub6
+  rotate: true
+  xy: 1332, 77
+  size: 156, 54
+  orig: 156, 54
+  offset: 0, 0
+  index: -1
+rynn_u3_obk2_b_main1b
+  rotate: true
+  xy: 1142, 493
+  size: 400, 174
+  orig: 400, 174
+  offset: 0, 0
+  index: -1
+rynn_u3_obk2f_b1
+  rotate: false
+  xy: 1332, 717
+  size: 601, 176
+  orig: 601, 176
+  offset: 0, 0
+  index: -1

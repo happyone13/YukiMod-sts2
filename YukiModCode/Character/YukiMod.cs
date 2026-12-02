@@ -8,6 +8,7 @@ using STS2RitsuLib.Scaffolding.Characters;
 using STS2RitsuLib.Scaffolding.Godot;
 using YukiMod.YukiModCode.Cards;
 using YukiMod.YukiModCode.Extensions;
+using YukiMod.YukiModCode.Mechanics.Skins;
 using YukiMod.YukiModCode.Relics;
 
 namespace YukiMod.YukiModCode.Character;
@@ -40,19 +41,26 @@ public class YukiMod : ModCharacterTemplate<YukiModCardPool, YukiModRelicPool, Y
         typeof(YukiStarterRelic)
     ];
 
-    public override string CustomIconTexturePath => "res://YukiMod/images/charui/character_icon_yuki_name.png";
+    public override string CustomIconTexturePath =>
+        YukiSkinRegistry.ActiveSkin.IconTexturePath ?? "res://YukiMod/images/charui/character_icon_yuki_name.png";
     public override string CustomCharacterSelectIconPath => "res://YukiMod/images/charui/char_select_char_yuki.png";
     public override string CustomCharacterSelectLockedIconPath => "res://YukiMod/images/charui/char_select_char_name_locked.png";
-    public override string CustomMapMarkerPath => "res://YukiMod/images/charui/map_marker_yuki_name.png";
+    public override string CustomMapMarkerPath =>
+        YukiSkinRegistry.ActiveSkin.MapMarkerPath ?? "res://YukiMod/images/charui/map_marker_yuki_name.png";
     public override string CustomEnergyCounterPath => "res://scenes/combat/energy_counters/defect_energy_counter.tscn";
     public override Color EnergyLabelOutlineColor => Color.Color8(120, 190, 185);
     public override Color MapDrawingColor => Color.Color8(120, 190, 185);
 
-    public override string CustomIconPath => "res://YukiMod/scenes/yuki_icon.tscn";
-    public override string? CustomVisualsPath => "res://YukiMod/ArtWorks/scenes/creature_visuals/chaos_yuki.tscn";
-    public override string CustomRestSiteAnimPath => "res://YukiMod/scenes/yuki_character_camp.tscn";
-    public override string CustomMerchantAnimPath => "res://YukiMod/scenes/merchant/characters/yukimod_merchant.tscn";
-    public override string? CustomCharacterSelectBgPath => "res://YukiMod/scenes/yuki_bg.tscn";
+    public override string CustomIconPath =>
+        YukiSkinRegistry.ActiveSkin.IconPath ?? "res://YukiMod/scenes/yuki_icon.tscn";
+    public override string? CustomVisualsPath =>
+        YukiSkinRegistry.ActiveSkin.VisualsPath ?? "res://YukiMod/ArtWorks/scenes/creature_visuals/chaos_yuki.tscn";
+    public override string CustomRestSiteAnimPath =>
+        YukiSkinRegistry.ActiveSkin.RestSiteAnimPath ?? "res://YukiMod/scenes/yuki_character_camp.tscn";
+    public override string CustomMerchantAnimPath =>
+        YukiSkinRegistry.ActiveSkin.MerchantAnimPath ?? "res://YukiMod/scenes/merchant/characters/yukimod_merchant.tscn";
+    public override string? CustomCharacterSelectBgPath =>
+        YukiSkinRegistry.ActiveSkin.CharacterSelectBgPath ?? "res://YukiMod/scenes/yuki_bg.tscn";
     public override string CustomArmPointingTexturePath => "multiplayer_hand_yuki_point.png".CharacterUiPath();
     public override string CustomArmRockTexturePath => "multiplayer_hand_yuki_rock.png".CharacterUiPath();
     public override string CustomArmPaperTexturePath => "multiplayer_hand_yuki_paper.png".CharacterUiPath();
@@ -60,7 +68,8 @@ public class YukiMod : ModCharacterTemplate<YukiModCardPool, YukiModRelicPool, Y
     public override string CustomAttackSfx => "yuki_attack";
     public override string CustomCastSfx => "yuki_cast";
     public override string CustomDeathSfx => "yuki_die";
-    public override string? CustomCharacterSelectSfx => "yuki_select";
+    public override string? CustomCharacterSelectSfx =>
+        YukiSkinRegistry.ActiveUsesCustomAudio ? null : "yuki_select";
 
     protected override NCreatureVisuals? TryCreateCreatureVisuals()
     {
@@ -79,6 +88,11 @@ public class YukiMod : ModCharacterTemplate<YukiModCardPool, YukiModRelicPool, Y
 
     protected override CreatureAnimator? SetupCustomCreatureAnimator(MegaSprite controller)
     {
+        if (YukiSkinRegistry.TryCreateAnimator(controller, out var skinAnimator))
+        {
+            return skinAnimator;
+        }
+
         AnimState idle = new("b_idle", isLooping: true);
         AnimState attack = new("attack_play1");
         AnimState cast = new("buff_play");

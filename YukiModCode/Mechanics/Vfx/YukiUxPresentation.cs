@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using YukiMod.YukiModCode.Mechanics.Settings;
+using YukiMod.YukiModCode.Mechanics.Skins;
 using YukiMod.YukiModCode.Services;
 using YukiCharacterModel = YukiMod.YukiModCode.Character.YukiMod;
 
@@ -27,7 +28,7 @@ public static class YukiUxPresentation
 
     internal static Node? PrefetchOpening(NCombatRoom room)
     {
-        if (!CanPresent(room)) return null;
+        if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime || !CanPresent(room)) return null;
         if (room.GetNodeOrNull<Node>(OpeningNode) is { } existing)
             return existing.IsQueuedForDeletion() ? null : existing;
         var script = ResourceLoader.Load<GDScript>(SceneDir + "cutin_window.gd");
@@ -41,7 +42,7 @@ public static class YukiUxPresentation
 
     public static void Preload()
     {
-        if (!YukiModSharedSettings.CombatEffectsEnabled || !YukiModSharedSettings.UltimateCinematicsEnabled) return;
+        if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime || !YukiModSharedSettings.CombatEffectsEnabled || !YukiModSharedSettings.UltimateCinematicsEnabled) return;
         _scene = ResourceLoader.Load<PackedScene>(ScenePath);
     }
 
@@ -61,6 +62,12 @@ public static class YukiUxPresentation
             || room == null || actor == null)
         {
             await onHit(false);
+            return;
+        }
+
+        if (YukiSkinRegistry.TryGetUxHandler(out var skinUxHandler) && skinUxHandler != null)
+        {
+            await skinUxHandler(caster, targets.ToArray(), onHit);
             return;
         }
 

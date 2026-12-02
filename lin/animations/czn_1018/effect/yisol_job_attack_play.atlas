@@ -1,0 +1,117 @@
+yisol_job_attack_play.png
+size: 1436, 988
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 128, 128
+  orig: 128, 128
+  offset: 0, 0
+  index: -1
+flow_01
+  rotate: true
+  xy: 663, 281
+  size: 42, 65
+  orig: 42, 65
+  offset: 0, 0
+  index: -1
+flow_02
+  rotate: true
+  xy: 663, 255
+  size: 24, 49
+  orig: 24, 49
+  offset: 0, 0
+  index: -1
+flow_02_01
+  rotate: true
+  xy: 714, 241
+  size: 15, 30
+  orig: 15, 30
+  offset: 0, 0
+  index: -1
+flow_03
+  rotate: true
+  xy: 730, 258
+  size: 65, 32
+  orig: 65, 32
+  offset: 0, 0
+  index: -1
+flow_03_01
+  rotate: false
+  xy: 746, 238
+  size: 25, 18
+  orig: 25, 18
+  offset: 0, 0
+  index: -1
+lightning_001
+  rotate: true
+  xy: 2, 325
+  size: 659, 191
+  orig: 659, 191
+  offset: 0, 0
+  index: -1
+lightning_002
+  rotate: false
+  xy: 2, 132
+  size: 659, 191
+  orig: 659, 191
+  offset: 0, 0
+  index: -1
+lightning_003
+  rotate: true
+  xy: 195, 325
+  size: 659, 191
+  orig: 659, 191
+  offset: 0, 0
+  index: -1
+lightning_004
+  rotate: true
+  xy: 388, 325
+  size: 659, 191
+  orig: 659, 191
+  offset: 0, 0
+  index: -1
+lightning_005
+  rotate: true
+  xy: 581, 325
+  size: 659, 191
+  orig: 659, 191
+  offset: 0, 0
+  index: -1
+lightning_006
+  rotate: false
+  xy: 774, 793
+  size: 659, 191
+  orig: 659, 191
+  offset: 0, 0
+  index: -1
+lightning_007
+  rotate: false
+  xy: 774, 600
+  size: 659, 191
+  orig: 659, 191
+  offset: 0, 0
+  index: -1
+lightning_008
+  rotate: false
+  xy: 774, 407
+  size: 659, 191
+  orig: 659, 191
+  offset: 0, 0
+  index: -1
+lightning_009
+  rotate: false
+  xy: 774, 214
+  size: 659, 191
+  orig: 659, 191
+  offset: 0, 0
+  index: -1
+lightning_010
+  rotate: false
+  xy: 663, 21
+  size: 659, 191
+  orig: 659, 191
+  offset: 0, 0
+  index: -1

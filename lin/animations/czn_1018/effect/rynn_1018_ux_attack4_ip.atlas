@@ -1,0 +1,40 @@
+rynn_1018_ux_attack4_ip.png
+size: 1032, 808
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+flash
+  rotate: false
+  xy: 20, 549
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+imp_frame2
+  rotate: false
+  xy: 2, 21
+  size: 512, 510
+  orig: 512, 510
+  offset: 0, 0
+  index: -1
+imp_frame3
+  rotate: false
+  xy: 516, 2
+  size: 512, 529
+  orig: 512, 529
+  offset: 0, 0
+  index: -1
+impact_frame4
+  rotate: false
+  xy: 278, 533
+  size: 600, 272
+  orig: 600, 272
+  offset: 0, 0
+  index: -1
+rect1
+  rotate: false
+  xy: 2, 789
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1

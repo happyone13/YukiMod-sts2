@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Players;
 using YukiMod.YukiModCode.Mechanics.Settings;
+using YukiMod.YukiModCode.Mechanics.Skins;
 using YukiCharacterModel = YukiMod.YukiModCode.Character.YukiMod;
 
 namespace YukiMod.YukiModCode.Services;
@@ -75,6 +76,9 @@ public static class YukiAudioService
         if (!TryResolvePath(lower, out var path))
             return false;
 
+        if (YukiSkinRegistry.ActiveUsesCustomAudio)
+            return true;
+
         if (YukiReplayVisuals.ShouldSkip() && (lower.Contains("attack") || lower.Contains("cast")))
             return true;
 
@@ -83,7 +87,7 @@ public static class YukiAudioService
 
     public static bool TryPlayDeath(Player? player, float linearVolume = 1f)
     {
-        if (!IsYukiPlayer(player))
+        if (YukiSkinRegistry.ActiveUsesCustomAudio || !IsYukiPlayer(player))
             return false;
 
         return TryPlay(DiePath, linearVolume);
@@ -91,7 +95,7 @@ public static class YukiAudioService
 
     public static bool TryPlayCombatStartVoice(Player? player, float linearVolume = 1f)
     {
-        if (!IsYukiPlayer(player))
+        if (YukiSkinRegistry.ActiveUsesCustomAudio || !IsYukiPlayer(player))
             return false;
 
         return TryPlay(CombatStartVoicePath, linearVolume);
@@ -99,7 +103,7 @@ public static class YukiAudioService
 
     public static bool TryPlayVictoryVoice(Player? player, float linearVolume = 1f)
     {
-        if (!IsYukiPlayer(player))
+        if (YukiSkinRegistry.ActiveUsesCustomAudio || !IsYukiPlayer(player))
             return false;
 
         return TryPlay(VictoryVoicePath, linearVolume);
@@ -107,6 +111,9 @@ public static class YukiAudioService
 
     public static bool TryPlayRestSiteVoice(float linearVolume = 1f)
     {
+        if (YukiSkinRegistry.ActiveUsesCustomAudio)
+            return false;
+
         return TryPlay(RestSiteVoicePath, linearVolume);
     }
 
@@ -117,25 +124,28 @@ public static class YukiAudioService
 
     public static bool TryPlayUgAttackVoice(Player? player = null, float linearVolume = 1f)
     {
-        return IsYukiPlayer(player) && TryPlay(UgVoicePath, linearVolume);
+        return !YukiSkinRegistry.ActiveUsesCustomAudio && IsYukiPlayer(player) && TryPlay(UgVoicePath, linearVolume);
     }
 
     public static bool TryPlayUgAttackSound(Player? player = null, float linearVolume = 1f)
     {
-        return IsYukiPlayer(player) && TryPlay(UgSoundPath, linearVolume * UgEffectScale);
+        return !YukiSkinRegistry.ActiveUsesCustomAudio && IsYukiPlayer(player) && TryPlay(UgSoundPath, linearVolume * UgEffectScale);
     }
     public static bool TryPlayUxVoice(Player? player = null, float linearVolume = 1f)
     {
-        return IsYukiPlayer(player) && TryPlay(UxVoicePath, linearVolume);
+        return !YukiSkinRegistry.ActiveUsesCustomAudio && IsYukiPlayer(player) && TryPlay(UxVoicePath, linearVolume);
     }
 
     public static bool TryPlayUxSound(Player? player = null, float linearVolume = 1f)
     {
-        return IsYukiPlayer(player) && TryPlay(UxSoundPath, linearVolume * UxEffectScale);
+        return !YukiSkinRegistry.ActiveUsesCustomAudio && IsYukiPlayer(player) && TryPlay(UxSoundPath, linearVolume * UxEffectScale);
     }
 
     public static bool TryPlayCustomCardClip(string clipKey, Player? player = null, float linearVolume = 1f)
     {
+        if (YukiSkinRegistry.ActiveUsesCustomAudio)
+            return false;
+
         if (YukiReplayVisuals.ShouldSkip(player?.Creature))
             return false;
 
@@ -150,7 +160,7 @@ public static class YukiAudioService
 
     public static bool TryPlayCustomAttackCardClip(string clipKey, Player? player = null, float linearVolume = 1f)
     {
-        if (!IsYukiPlayer(player) || !CustomCardClipMap.ContainsKey(clipKey))
+        if (YukiSkinRegistry.ActiveUsesCustomAudio || !IsYukiPlayer(player) || !CustomCardClipMap.ContainsKey(clipKey))
             return false;
 
         SuppressNextDefaultAttackSfx(player);
@@ -159,7 +169,7 @@ public static class YukiAudioService
 
     public static bool TryPlayCustomCastCardClip(string clipKey, Player? player = null, float linearVolume = 1f)
     {
-        if (!IsYukiPlayer(player) || !CustomCardClipMap.ContainsKey(clipKey))
+        if (YukiSkinRegistry.ActiveUsesCustomAudio || !IsYukiPlayer(player) || !CustomCardClipMap.ContainsKey(clipKey))
             return false;
 
         SuppressNextDefaultCastSfx(player);

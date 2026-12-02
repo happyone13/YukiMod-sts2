@@ -1,0 +1,180 @@
+yisol_attack_play_target.png
+size: 1348, 316
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+beam1
+  rotate: true
+  xy: 1321, 164
+  size: 150, 7
+  orig: 150, 7
+  offset: 0, 0
+  index: -1
+beam2
+  rotate: true
+  xy: 1330, 164
+  size: 150, 7
+  orig: 150, 7
+  offset: 0, 0
+  index: -1
+beam3
+  rotate: true
+  xy: 1339, 164
+  size: 150, 7
+  orig: 150, 7
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 357, 58
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+flow_01
+  rotate: false
+  xy: 817, 51
+  size: 83, 130
+  orig: 83, 130
+  offset: 0, 0
+  index: -1
+flow_02
+  rotate: true
+  xy: 761, 2
+  size: 47, 97
+  orig: 47, 97
+  offset: 0, 0
+  index: -1
+flow_02_01
+  rotate: false
+  xy: 1235, 6
+  size: 30, 60
+  orig: 30, 60
+  offset: 0, 0
+  index: -1
+flow_03
+  rotate: false
+  xy: 1104, 2
+  size: 129, 64
+  orig: 129, 64
+  offset: 0, 0
+  index: -1
+flow_03_01
+  rotate: true
+  xy: 1267, 16
+  size: 50, 35
+  orig: 50, 35
+  offset: 0, 0
+  index: -1
+hit_slash
+  rotate: false
+  xy: 615, 56
+  size: 200, 26
+  orig: 200, 26
+  offset: 0, 0
+  index: -1
+hit_slash_g
+  rotate: false
+  xy: 902, 33
+  size: 200, 26
+  orig: 200, 26
+  offset: 0, 0
+  index: -1
+lightning1_1
+  rotate: false
+  xy: 917, 159
+  size: 200, 63
+  orig: 200, 63
+  offset: 0, 0
+  index: -1
+lightning1_2
+  rotate: false
+  xy: 902, 101
+  size: 200, 56
+  orig: 200, 56
+  offset: 0, 0
+  index: -1
+lightning1_3
+  rotate: false
+  xy: 1104, 102
+  size: 200, 55
+  orig: 200, 55
+  offset: 0, 0
+  index: -1
+lightning1_5
+  rotate: false
+  xy: 1119, 159
+  size: 200, 65
+  orig: 200, 65
+  offset: 0, 0
+  index: -1
+lightning2_1
+  rotate: false
+  xy: 615, 183
+  size: 300, 131
+  orig: 300, 131
+  offset: 0, 0
+  index: -1
+lightning2_2
+  rotate: false
+  xy: 1119, 226
+  size: 200, 88
+  orig: 200, 88
+  offset: 0, 0
+  index: -1
+lightning2_3
+  rotate: false
+  xy: 917, 224
+  size: 200, 90
+  orig: 200, 90
+  offset: 0, 0
+  index: -1
+lightning2_4
+  rotate: false
+  xy: 615, 84
+  size: 200, 97
+  orig: 200, 97
+  offset: 0, 0
+  index: -1
+lightning2_5
+  rotate: false
+  xy: 902, 61
+  size: 200, 38
+  orig: 200, 38
+  offset: 0, 0
+  index: -1
+prismlight_02
+  rotate: false
+  xy: 2, 5
+  size: 353, 309
+  orig: 353, 309
+  offset: 0, 0
+  index: -1
+skar1
+  rotate: true
+  xy: 1306, 7
+  size: 150, 40
+  orig: 150, 40
+  offset: 0, 0
+  index: -1
+skar2
+  rotate: false
+  xy: 1104, 68
+  size: 200, 32
+  orig: 200, 32
+  offset: 0, 0
+  index: -1
+skar3
+  rotate: false
+  xy: 357, 7
+  size: 200, 49
+  orig: 200, 49
+  offset: 0, 0
+  index: -1
+skar4
+  rotate: false
+  xy: 559, 2
+  size: 200, 47
+  orig: 200, 47
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,47 @@
+yisol_job_attack_ready.png
+size: 380, 272
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 12
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+flow_01
+  rotate: false
+  xy: 260, 138
+  size: 83, 130
+  orig: 83, 130
+  offset: 0, 0
+  index: -1
+flow_02
+  rotate: false
+  xy: 326, 39
+  size: 47, 97
+  orig: 47, 97
+  offset: 0, 0
+  index: -1
+flow_02_01
+  rotate: false
+  xy: 345, 208
+  size: 30, 60
+  orig: 30, 60
+  offset: 0, 0
+  index: -1
+flow_03
+  rotate: true
+  xy: 260, 7
+  size: 129, 64
+  orig: 129, 64
+  offset: 0, 0
+  index: -1
+flow_03_01
+  rotate: false
+  xy: 326, 2
+  size: 50, 35
+  orig: 50, 35
+  offset: 0, 0
+  index: -1

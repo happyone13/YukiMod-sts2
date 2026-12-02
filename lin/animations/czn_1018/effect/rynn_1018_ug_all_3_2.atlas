@@ -1,0 +1,12 @@
+rynn_1018_ug_all_3_2.png
+size: 120, 100
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+r_finger_04
+  rotate: false
+  xy: 2, 2
+  size: 115, 94
+  orig: 115, 94
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,1816 @@
+{
+ "character": "1018",
+ "command": "ug_attack",
+ "generator": "srmd2timeline.py v3 (static schedule)",
+ "generated_utc": "2026-11-27T15:46:49.172557+00:00",
+ "semantics": {
+  "clock": "ms, relative to command start; ON_COMPLETED: start=parent_end+delay; ON_START: start=parent_start+delay",
+  "units_proof": "aninode state gates use *500 // /500 => internal seconds, fields ms",
+  "effect_completion": "EFFECT dur<=0 is estimated from primitive delay + lifeTime or the maximum exported Spine duration",
+  "standby_completion": "STANDBY_ACTION awaits the lowercase command on the striker; nested events are relative to the action start, and the static estimate uses the latest wait_until_end event"
+ },
+ "source": {
+  "srmd": "1018.srmd",
+  "srcs": "1018.srcs",
+  "effect_dir": "D:\\1\\jiebao\\CZN\\effect"
+ },
+ "command_chain": {
+  "set": "ug_attack",
+  "name": "ug_attack",
+  "loop": "",
+  "play_ready_flag": false,
+  "play": "ug_attack",
+  "play_delay": 0.0,
+  "random_play": false
+ },
+ "duration_ms": 4432.6,
+ "hitstop_windows": [],
+ "warnings": [],
+ "events": [
+  {
+   "type": "ENTRY",
+   "guid": "c2d1566b-fadf-4396-adda-8104ce10caa7",
+   "from_guid": null,
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 0.0,
+   "end_ms": 0.0,
+   "delay_ms": 0.0,
+   "wait_until_end": false,
+   "params": {
+    "state": "Start",
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "COLOR_BLEND",
+   "guid": "975d7113-c1bd-4fb2-b690-12c84071df3c",
+   "from_guid": "749fd0b2-f309-4171-b471-a49de2c764d5",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 0.0,
+   "end_ms": 0.0,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "interval": 333.0,
+    "opacity": 0.0,
+    "color": [
+     {
+      "Colors": [
+       "0, 64, 64, 64",
+       "Black"
+      ],
+      "Positions": [
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "our_target_type": "WITHOUT_SELF",
+    "for_target_type": "WITHOUT_TARGET",
+    "slot": null,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "BG_BLEND",
+   "guid": "749fd0b2-f309-4171-b471-a49de2c764d5",
+   "from_guid": "2a53229d-6c96-4b7e-b411-f1d96449eb2a",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 0.0,
+   "end_ms": 0.0,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "interval": 333.0,
+    "opacity": 1.0,
+    "color": [
+     {
+      "Colors": [
+       "218, 0, 0, 0",
+       "218, 0, 0, 0"
+      ],
+      "Positions": [
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "category": "ALL",
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "STANDBY_ACTION",
+   "guid": "2a53229d-6c96-4b7e-b411-f1d96449eb2a",
+   "from_guid": "ebf4dfff-d250-4996-a4d4-7de3b4fcdd12",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 0.0,
+   "end_ms": 1233.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "type": "UG_ATTACK",
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   },
+   "standby_command": {
+    "source": "1018_battle_ready.brmd",
+    "command": "ug_attack",
+    "completion_basis": "static_estimate",
+    "duration_ms": 1233.3,
+    "events": [
+     {
+      "type": "ENTRY",
+      "guid": "5d2e625e-4d71-45af-921f-adeb7ba0f672",
+      "from_guid": null,
+      "sequence": 0,
+      "trigger": "ON_COMPLETED",
+      "start_ms": 0.0,
+      "end_ms": 0.0,
+      "delay_ms": 0.0,
+      "wait_until_end": false,
+      "params": {
+       "state": "Start",
+       "duration": 0.0,
+       "elapsed_start": 0.0,
+       "elapsed_end": 0.0,
+       "elapsed": 0.0
+      }
+     },
+     {
+      "type": "ANI",
+      "guid": "c0eeb505-5752-423a-a100-e519ff97ed99",
+      "from_guid": "5d2e625e-4d71-45af-921f-adeb7ba0f672",
+      "sequence": 0,
+      "trigger": "ON_COMPLETED",
+      "start_ms": 0.0,
+      "end_ms": 1233.2999,
+      "delay_ms": 0.0,
+      "wait_until_end": true,
+      "params": {
+       "animation_name": "ug_attack",
+       "duration": 1233.2999,
+       "loop": false,
+       "loop_count": 0,
+       "motion_skip_slow": 0.0,
+       "motion_skip_fast": 0.0,
+       "elapsed_start": 0.0,
+       "elapsed_end": 0.0,
+       "elapsed": 1233.2999
+      }
+     },
+     {
+      "type": "CONTROL_EFF",
+      "guid": "8ded2394-ba25-4c9f-8af4-d9416bd2d391",
+      "from_guid": "c0eeb505-5752-423a-a100-e519ff97ed99",
+      "sequence": 1,
+      "trigger": "ON_START",
+      "start_ms": 0.0,
+      "end_ms": 0.0,
+      "delay_ms": 0.0,
+      "wait_until_end": true,
+      "params": {
+       "type": "DELETE",
+       "effect_id": "idle",
+       "duration": 0.0,
+       "value": 0.0,
+       "elapsed_start": 0.0,
+       "elapsed_end": 0.0,
+       "elapsed": 0.0
+      }
+     },
+     {
+      "type": "CONTROL_EFF",
+      "guid": "c2b94212-6788-4963-a4d3-a50075fccf2b",
+      "from_guid": "c0eeb505-5752-423a-a100-e519ff97ed99",
+      "sequence": 1,
+      "trigger": "ON_START",
+      "start_ms": 0.0,
+      "end_ms": 0.0,
+      "delay_ms": 0.0,
+      "wait_until_end": true,
+      "params": {
+       "type": "DELETE",
+       "effect_id": "idle_1",
+       "duration": 0.0,
+       "value": 0.0,
+       "elapsed_start": 0.0,
+       "elapsed_end": 0.0,
+       "elapsed": 0.0
+      }
+     },
+     {
+      "type": "EFFECT",
+      "guid": "2b2265e9-b36e-487a-8be6-7eec062c1a0f",
+      "from_guid": "c0eeb505-5752-423a-a100-e519ff97ed99",
+      "sequence": 1,
+      "trigger": "ON_START",
+      "start_ms": 0.0,
+      "end_ms": 1233.3,
+      "delay_ms": 0.0,
+      "wait_until_end": true,
+      "params": {
+       "file_name": "rynn_1018_battle_ready_ug_self",
+       "group_name": null,
+       "duration": -1.0,
+       "type": "SELF",
+       "slot": "",
+       "bone_type": "ATTACH",
+       "offset": [
+        0,
+        0
+       ],
+       "opacity": 255,
+       "offset_xy": "470,153",
+       "scale": 1.0,
+       "rotation": 0.0,
+       "loop": false,
+       "loop_count": 0,
+       "zorder": 0,
+       "global_z": 0,
+       "ambient_flag": false,
+       "elapsed_start": 0.0,
+       "elapsed_end": 0.0,
+       "elapsed": 1233.2999
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "STANDBY_ON",
+   "guid": "ebf4dfff-d250-4996-a4d4-7de3b4fcdd12",
+   "from_guid": "c2d1566b-fadf-4396-adda-8104ce10caa7",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 0.0,
+   "end_ms": 0.0,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "duration": 0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "SETTING",
+   "guid": "42dbefd9-6143-4e7a-80cd-6ce46bef3b99",
+   "from_guid": "5a5557c5-5b51-4db5-8832-8fb040a0bfc6",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 1233.3,
+   "end_ms": 1233.3,
+   "delay_ms": 0.0,
+   "wait_until_end": false,
+   "params": {
+    "duration": 0.0,
+    "type": 2,
+    "on": false,
+    "our_target_type": "NONE",
+    "for_target_type": "TARGET",
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "CAM_MOVE",
+   "guid": "90ac0bbe-7300-4d2e-ba74-3b3b1f0d2d48",
+   "from_guid": "5a5557c5-5b51-4db5-8832-8fb040a0bfc6",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 1233.3,
+   "end_ms": 1233.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "pivot": "CENTER",
+    "slot": null,
+    "bone": "",
+    "x": 200.0,
+    "y": -220.0,
+    "duration": 0.0,
+    "curve": "0.3,0.3,0.7,0.7",
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "CAM_ZOOM",
+   "guid": "ed8008de-a8f6-4db1-afcf-82c283e0d2ba",
+   "from_guid": "90ac0bbe-7300-4d2e-ba74-3b3b1f0d2d48",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 1233.3,
+   "end_ms": 1233.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "zoom": 6.0,
+    "duration": 0.0,
+    "curve": "0,0,0,0",
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "BG_BLEND",
+   "guid": "8f35fa33-be14-4696-8688-1b63ac6b1d01",
+   "from_guid": "5a5557c5-5b51-4db5-8832-8fb040a0bfc6",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 1233.3,
+   "end_ms": 1233.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "interval": 0.0,
+    "opacity": 0.0,
+    "color": [
+     {
+      "Colors": [
+       "Black",
+       "Black"
+      ],
+      "Positions": [
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "category": "ALL",
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "MOVE",
+   "guid": "c0de8c1b-ac6c-445f-bddd-b1a5234122c7",
+   "from_guid": "2a53229d-6c96-4b7e-b411-f1d96449eb2a",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 1233.3,
+   "end_ms": 1233.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "duration": 0.0,
+    "our_target_type": "SELF",
+    "for_target_type": "NONE",
+    "from_bone": null,
+    "slot": null,
+    "dest_type": "CENTER",
+    "dest_slot": null,
+    "bone": "",
+    "effect_id": null,
+    "effect_spine": null,
+    "effect_bone": null,
+    "offset_xy": "-200,0",
+    "curve": "0,0,1,1",
+    "scale": 1.0,
+    "scale_curve": "0,0,1,1",
+    "rotation": 0.0,
+    "rotation_curve": "0,0,1,1",
+    "ignore_map_camera_scale": true,
+    "formation_scale": true,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "EFFECT",
+   "guid": "5a5557c5-5b51-4db5-8832-8fb040a0bfc6",
+   "from_guid": "c0de8c1b-ac6c-445f-bddd-b1a5234122c7",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 1233.3,
+   "end_ms": 1466.6,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "file_name": "rynn_1018_ug_skill_1",
+    "group_name": null,
+    "duration": -1.0,
+    "type": "SCREEN",
+    "slot": "",
+    "bone_type": "ATTACH",
+    "offset": [
+     0,
+     0
+    ],
+    "opacity": 255,
+    "offset_xy": "0,0",
+    "scale": 1.0,
+    "rotation": 0.0,
+    "loop": false,
+    "loop_count": 0,
+    "zorder": 9999,
+    "global_z": 0,
+    "inherit_scale": true,
+    "ignore_map_camera_scale_flag": true,
+    "ambient_flag": false,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "STANDBY_OFF",
+   "guid": "1ea29c61-5436-4b81-8874-e0567394c6dd",
+   "from_guid": "2a53229d-6c96-4b7e-b411-f1d96449eb2a",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 1233.3,
+   "end_ms": 1233.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "duration": 0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "ANI",
+   "guid": "2348aee2-464e-4348-b663-6a077579db40",
+   "from_guid": "2a53229d-6c96-4b7e-b411-f1d96449eb2a",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 1466.3,
+   "end_ms": 2199.6,
+   "delay_ms": 233.0,
+   "wait_until_end": true,
+   "params": {
+    "animation_name": "ug_attack_1",
+    "duration": 733.3,
+    "loop": false,
+    "loop_count": 0,
+    "motion_skip_slow": 0.0,
+    "motion_skip_fast": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "631be93f-db39-4c40-99e5-c35b8885af0f",
+   "from_guid": "2348aee2-464e-4348-b663-6a077579db40",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 1466.3,
+   "end_ms": 1466.3,
+   "delay_ms": 0.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_vb_rt",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "CAM_MOVE",
+   "guid": "60a80caf-102e-40bf-9d1e-6d111e95aa64",
+   "from_guid": "2348aee2-464e-4348-b663-6a077579db40",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 1466.3,
+   "end_ms": 2099.6,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "pivot": "CENTER",
+    "slot": null,
+    "bone": "",
+    "x": 120.0,
+    "y": -70.0,
+    "duration": 633.3,
+    "curve": "0.055555556,0.825,0.019444445,0.95555556",
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "CAM_ZOOM",
+   "guid": "292c7c1d-61a7-4f9b-9fef-b6d15acc5d70",
+   "from_guid": "60a80caf-102e-40bf-9d1e-6d111e95aa64",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 1466.3,
+   "end_ms": 2099.6,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "zoom": 2.0,
+    "duration": 633.3,
+    "curve": "0.055555556,0.825,0.019444445,0.95555556",
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "COLOR_BLEND",
+   "guid": "709e0000-2c95-429a-a006-2c24fd236ed5",
+   "from_guid": "2348aee2-464e-4348-b663-6a077579db40",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 1466.3,
+   "end_ms": 1466.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "interval": 0.0,
+    "opacity": 1.0,
+    "color": [
+     {
+      "Colors": [
+       "160, 0, 0, 0",
+       "160, 0, 0, 0"
+      ],
+      "Positions": [
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "our_target_type": "NONE",
+    "for_target_type": "TARGET",
+    "slot": null,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "MOVE",
+   "guid": "5b989b1d-3b90-422d-9bf4-b71dc38ae271",
+   "from_guid": "2a53229d-6c96-4b7e-b411-f1d96449eb2a",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 1466.3,
+   "end_ms": 1466.3,
+   "delay_ms": 233.0,
+   "wait_until_end": true,
+   "params": {
+    "duration": 0.0,
+    "our_target_type": "NONE",
+    "for_target_type": "TARGET",
+    "from_bone": null,
+    "slot": null,
+    "dest_type": "CENTER",
+    "dest_slot": null,
+    "bone": "",
+    "effect_id": null,
+    "effect_spine": null,
+    "effect_bone": null,
+    "offset_xy": "-100,0",
+    "curve": "0,0,1,1",
+    "scale": 1.0,
+    "scale_curve": "0,0,1,1",
+    "rotation": 10.0,
+    "rotation_curve": "0,0,1,1",
+    "formation_scale": true,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "MOVE",
+   "guid": "0b463015-1a97-4796-97ec-9e771b4013c0",
+   "from_guid": "5b989b1d-3b90-422d-9bf4-b71dc38ae271",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 1466.3,
+   "end_ms": 2533.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "duration": 1067.0,
+    "our_target_type": "NONE",
+    "for_target_type": "TARGET",
+    "from_bone": null,
+    "slot": null,
+    "dest_type": "CENTER",
+    "dest_slot": null,
+    "bone": "",
+    "effect_id": null,
+    "effect_spine": null,
+    "effect_bone": null,
+    "offset_xy": "0,0",
+    "curve": "0,1,1,1",
+    "scale": 1.0,
+    "scale_curve": "0,0,1,1",
+    "rotation": 10.0,
+    "rotation_curve": "0,0,1,1",
+    "formation_scale": true,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "DAMAGE",
+   "guid": "0dc4c2c6-68fc-4274-9cee-b29538759158",
+   "from_guid": "823ce9d2-6ada-417c-855d-a5b6ec4db73a",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 1466.3,
+   "end_ms": 1466.3,
+   "delay_ms": 0.0,
+   "wait_until_end": false,
+   "params": {
+    "name": "damage",
+    "play_action": true,
+    "value": 10,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "DAMAGE",
+   "guid": "2a443061-43e4-484b-a7b5-6a957f5a819d",
+   "from_guid": "2348aee2-464e-4348-b663-6a077579db40",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 1466.3,
+   "end_ms": 1466.3,
+   "delay_ms": 0.0,
+   "wait_until_end": false,
+   "params": {
+    "name": "damage",
+    "play_action": true,
+    "value": 25,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "EFFECT",
+   "guid": "823ce9d2-6ada-417c-855d-a5b6ec4db73a",
+   "from_guid": "2348aee2-464e-4348-b663-6a077579db40",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 1466.3,
+   "end_ms": 2266.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "file_name": "rynn_1018_ug_skill_self_01",
+    "group_name": null,
+    "duration": -1.0,
+    "type": "SELF",
+    "slot": "",
+    "bone_type": "POSITION",
+    "offset": [
+     0,
+     0
+    ],
+    "opacity": 255,
+    "offset_xy": "0,0",
+    "scale": 0.8,
+    "rotation": 0.0,
+    "loop": false,
+    "loop_count": 0,
+    "zorder": 1000,
+    "global_z": 0,
+    "ignore_map_camera_scale_flag": true,
+    "ambient_flag": false,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "EFFECT",
+   "guid": "6289af22-ade1-4650-ad55-d33714cd2f9e",
+   "from_guid": "823ce9d2-6ada-417c-855d-a5b6ec4db73a",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 1466.3,
+   "end_ms": 2266.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "file_name": "rynn_1018_ug_skill_self_02",
+    "group_name": null,
+    "duration": -1.0,
+    "type": "SELF",
+    "slot": "",
+    "bone_type": "POSITION",
+    "offset": [
+     0,
+     0
+    ],
+    "opacity": 255,
+    "offset_xy": "0,0",
+    "scale": 0.8,
+    "rotation": 0.0,
+    "loop": false,
+    "loop_count": 0,
+    "zorder": 0,
+    "global_z": 0,
+    "ignore_map_camera_scale_flag": true,
+    "ambient_flag": false,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "62c132fc-9118-4293-bb1f-6c2aca23eb3c",
+   "from_guid": "631be93f-db39-4c40-99e5-c35b8885af0f",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 1566.3,
+   "end_ms": 1566.3,
+   "delay_ms": 100.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_vb_rt",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "6beb55d7-1732-4bc9-b506-8a274f7205bc",
+   "from_guid": "62c132fc-9118-4293-bb1f-6c2aca23eb3c",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 1666.3,
+   "end_ms": 1666.3,
+   "delay_ms": 100.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_vb_rt",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "CAM_MOVE",
+   "guid": "1547ba6f-d78f-4b6f-b888-c15002163c79",
+   "from_guid": "60a80caf-102e-40bf-9d1e-6d111e95aa64",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 2099.6,
+   "end_ms": 2266.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "pivot": "CENTER",
+    "slot": null,
+    "bone": "",
+    "x": -40.0,
+    "y": -70.0,
+    "duration": 166.7,
+    "curve": "1,0,1,0",
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "CAM_ZOOM",
+   "guid": "010a2b9e-e296-4c24-87fc-e46b393b7927",
+   "from_guid": "1547ba6f-d78f-4b6f-b888-c15002163c79",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 2099.6,
+   "end_ms": 2266.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "zoom": 3.0,
+    "duration": 166.7,
+    "curve": "1,0,1,0",
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "57c183bf-7c7a-4f9a-8be7-06255142a8be",
+   "from_guid": "1547ba6f-d78f-4b6f-b888-c15002163c79",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 2165.6,
+   "end_ms": 2165.6,
+   "delay_ms": 66.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_vb_rt",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "9e7ff14c-1039-4c85-8aec-7352536491c3",
+   "from_guid": "a02dfd50-7c28-400b-87ce-44022efeb35b",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 2266.3,
+   "end_ms": 2266.3,
+   "delay_ms": 0.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_vb_up",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "COLOR_BLEND",
+   "guid": "7da645bf-f8a4-46b4-ae0a-630e750b6989",
+   "from_guid": "6289af22-ade1-4650-ad55-d33714cd2f9e",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 2266.3,
+   "end_ms": 2266.3,
+   "delay_ms": 800.0,
+   "wait_until_end": true,
+   "params": {
+    "interval": 0.0,
+    "opacity": 0.0,
+    "color": [],
+    "our_target_type": "SELF",
+    "for_target_type": "NONE",
+    "slot": null,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "EFFECT",
+   "guid": "a02dfd50-7c28-400b-87ce-44022efeb35b",
+   "from_guid": "6289af22-ade1-4650-ad55-d33714cd2f9e",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 2266.3,
+   "end_ms": 3899.6,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "file_name": "rynn_1018_ug_skill_2",
+    "group_name": null,
+    "duration": -1.0,
+    "type": "CENTER",
+    "slot": "",
+    "bone_type": "ATTACH",
+    "offset": [
+     0,
+     0
+    ],
+    "opacity": 255,
+    "offset_xy": "-50,10",
+    "scale": 1.0,
+    "rotation": 0.0,
+    "loop": false,
+    "loop_count": 0,
+    "zorder": 0,
+    "global_z": 0,
+    "inherit_scale": true,
+    "ignore_map_camera_scale_flag": true,
+    "ambient_flag": false,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "EFFECT",
+   "guid": "2a053dcb-e0c5-4620-a7f4-8d7c147566bc",
+   "from_guid": "a02dfd50-7c28-400b-87ce-44022efeb35b",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 2266.3,
+   "end_ms": 3899.6,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "file_name": "rynn_1018_ug_skill_2_1",
+    "group_name": null,
+    "duration": -1.0,
+    "type": "CENTER",
+    "slot": "",
+    "bone_type": "ATTACH",
+    "offset": [
+     0,
+     0
+    ],
+    "opacity": 255,
+    "offset_xy": "-50,10",
+    "scale": 1.0,
+    "rotation": 0.0,
+    "loop": false,
+    "loop_count": 0,
+    "zorder": -9999,
+    "global_z": 0,
+    "inherit_scale": true,
+    "ignore_map_camera_scale_flag": true,
+    "ambient_flag": false,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "DAMAGE",
+   "guid": "29bd3769-a5d0-4ca5-897c-c0dd94e614b1",
+   "from_guid": "0dc4c2c6-68fc-4274-9cee-b29538759158",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 2299.3,
+   "end_ms": 2299.3,
+   "delay_ms": 833.0,
+   "wait_until_end": false,
+   "params": {
+    "name": "damage",
+    "play_action": true,
+    "value": 10,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "CAM_MOVE",
+   "guid": "471df41f-a33a-43c1-8287-8df37d728ed8",
+   "from_guid": "1547ba6f-d78f-4b6f-b888-c15002163c79",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 2332.3,
+   "end_ms": 2932.3,
+   "delay_ms": 66.0,
+   "wait_until_end": true,
+   "params": {
+    "pivot": "CENTER",
+    "slot": null,
+    "bone": "",
+    "x": -650.0,
+    "y": -50.0,
+    "duration": 600.0,
+    "curve": "0,1,0,1",
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "CAM_ZOOM",
+   "guid": "def2bee2-1b89-4e02-ac8f-4e9e52bed6db",
+   "from_guid": "471df41f-a33a-43c1-8287-8df37d728ed8",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 2332.3,
+   "end_ms": 2932.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "zoom": 0.9,
+    "duration": 600.0,
+    "curve": "0,1,0,1",
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "6df5ddde-f092-4e1c-a854-5d01c3a9477f",
+   "from_guid": "9e7ff14c-1039-4c85-8aec-7352536491c3",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 2366.3,
+   "end_ms": 2366.3,
+   "delay_ms": 100.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_vb_up",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "63b31ae9-954f-4661-97a0-e232cdc8bf8e",
+   "from_guid": "6df5ddde-f092-4e1c-a854-5d01c3a9477f",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 2466.3,
+   "end_ms": 2466.3,
+   "delay_ms": 100.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_vb_up",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "DAMAGE",
+   "guid": "b461b6f1-c251-4970-b2a2-1c7f6645594e",
+   "from_guid": "2a443061-43e4-484b-a7b5-6a957f5a819d",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 2499.3,
+   "end_ms": 2499.3,
+   "delay_ms": 1033.0,
+   "wait_until_end": false,
+   "params": {
+    "name": "damage",
+    "play_action": true,
+    "value": 25,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "5eb31600-8fd0-481f-9beb-05a047691b9f",
+   "from_guid": "63b31ae9-954f-4661-97a0-e232cdc8bf8e",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 2566.3,
+   "end_ms": 2566.3,
+   "delay_ms": 100.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_vb_up",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "2fe0ee9e-3bb5-405a-ba9f-a07d47a297b2",
+   "from_guid": "5eb31600-8fd0-481f-9beb-05a047691b9f",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 2666.3,
+   "end_ms": 2666.3,
+   "delay_ms": 100.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_vb_up",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "COLOR_BLEND",
+   "guid": "5d9990fa-52c6-4aa0-9bd0-3c3fb8d05f18",
+   "from_guid": "a02dfd50-7c28-400b-87ce-44022efeb35b",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 2799.3,
+   "end_ms": 2799.3,
+   "delay_ms": 533.0,
+   "wait_until_end": true,
+   "params": {
+    "interval": 0.0,
+    "opacity": 1.0,
+    "color": [
+     {
+      "Colors": [
+       "Black",
+       "Black"
+      ],
+      "Positions": [
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "our_target_type": "NONE",
+    "for_target_type": "TARGET",
+    "slot": null,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "HIT",
+   "guid": "07d677ab-30b5-4ac8-9f20-8b86f1c986e6",
+   "from_guid": "c2d1566b-fadf-4396-adda-8104ce10caa7",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 2800.0,
+   "end_ms": 2800.0,
+   "delay_ms": 2800.0,
+   "wait_until_end": false,
+   "params": {
+    "name": "action",
+    "motion_delay": 0.0,
+    "play_action": true,
+    "effect": null,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "5b2a26ae-7cc4-4663-b197-7a6a5a1c9bd7",
+   "from_guid": "2fe0ee9e-3bb5-405a-ba9f-a07d47a297b2",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 2866.3,
+   "end_ms": 2866.3,
+   "delay_ms": 200.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_po_up",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "DAMAGE",
+   "guid": "df9a9748-f6b0-46f6-bd1f-dae4eef0b937",
+   "from_guid": "a02dfd50-7c28-400b-87ce-44022efeb35b",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 2866.3,
+   "end_ms": 2866.3,
+   "delay_ms": 600.0,
+   "wait_until_end": false,
+   "params": {
+    "name": "damage",
+    "play_action": true,
+    "value": 50,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "CAM_MOVE",
+   "guid": "961ef465-e854-44ac-b9ce-9020ace0cdaf",
+   "from_guid": "471df41f-a33a-43c1-8287-8df37d728ed8",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 2932.3,
+   "end_ms": 3665.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "pivot": "CENTER",
+    "slot": null,
+    "bone": "",
+    "x": -650.0,
+    "y": -50.0,
+    "duration": 733.0,
+    "curve": "0.016666668,0.92777777,0.013888889,0.94166666",
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "CAM_ZOOM",
+   "guid": "7f283e58-6ddf-4d92-acb3-b074d336fd00",
+   "from_guid": "961ef465-e854-44ac-b9ce-9020ace0cdaf",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 2932.3,
+   "end_ms": 3665.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "zoom": 0.6,
+    "duration": 733.0,
+    "curve": "0.016666668,0.92777777,0.013888889,0.94166666",
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "a91799a6-5199-4d7b-9626-5dfe2215c8f1",
+   "from_guid": "5b2a26ae-7cc4-4663-b197-7a6a5a1c9bd7",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 2966.3,
+   "end_ms": 2966.3,
+   "delay_ms": 100.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_wk_up",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "3494f4e2-8140-404b-bcce-0261d2a83365",
+   "from_guid": "a91799a6-5199-4d7b-9626-5dfe2215c8f1",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 3066.3,
+   "end_ms": 3066.3,
+   "delay_ms": 100.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_wk_up",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "71e603e3-4f44-4280-8870-85bd839e2238",
+   "from_guid": "3494f4e2-8140-404b-bcce-0261d2a83365",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 3166.3,
+   "end_ms": 3166.3,
+   "delay_ms": 100.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_wk_up",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "b0a16eed-3ae1-4a48-8cf2-3956ae9e4375",
+   "from_guid": "71e603e3-4f44-4280-8870-85bd839e2238",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 3266.3,
+   "end_ms": 3266.3,
+   "delay_ms": 100.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_wk_up",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "HIT_EX",
+   "guid": "614235bf-b86c-4815-b3ce-035132fa9ac7",
+   "from_guid": "07d677ab-30b5-4ac8-9f20-8b86f1c986e6",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 3300.0,
+   "end_ms": 3300.0,
+   "delay_ms": 500.0,
+   "wait_until_end": false,
+   "params": {
+    "name": "hit_ex",
+    "interval": 100.0,
+    "interval_frame": 3.0,
+    "play_action": true,
+    "effect": null,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "EFFECT",
+   "guid": "15c862ad-9a3c-48d3-90e6-0d12fee71e16",
+   "from_guid": "614235bf-b86c-4815-b3ce-035132fa9ac7",
+   "sequence": 2,
+   "trigger": "ON_START",
+   "start_ms": 3300.0,
+   "end_ms": 4066.7,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "file_name": "yisol_attack_play_target",
+    "group_name": null,
+    "duration": -1.0,
+    "type": "TARGET",
+    "slot": "",
+    "bone": "target",
+    "bone_type": "POSITION",
+    "offset": [
+     0,
+     0
+    ],
+    "opacity": 255,
+    "offset_xy": "0,0",
+    "scale": 1.0,
+    "rotation": 150.0,
+    "loop": false,
+    "loop_count": 0,
+    "zorder": 100,
+    "global_z": 0,
+    "ambient_flag": false,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "EFFECT",
+   "guid": "90c6bde4-ea6f-40fb-894b-4825cd11a090",
+   "from_guid": "614235bf-b86c-4815-b3ce-035132fa9ac7",
+   "sequence": 2,
+   "trigger": "ON_START",
+   "start_ms": 3300.0,
+   "end_ms": 3800.0,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "file_name": "yisol_attack_play_target_bot_glow",
+    "group_name": null,
+    "duration": -1.0,
+    "type": "TARGET",
+    "slot": "",
+    "bone_type": "POSITION",
+    "offset": [
+     0,
+     0
+    ],
+    "opacity": 255,
+    "offset_xy": "0,0",
+    "scale": 1.0,
+    "rotation": 0.0,
+    "loop": false,
+    "loop_count": 0,
+    "zorder": 0,
+    "global_z": 0,
+    "lighting_flag": true,
+    "ambient_flag": false,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "cf9b1646-9cf3-4a25-8cbe-c5ae96c5d038",
+   "from_guid": "b0a16eed-3ae1-4a48-8cf2-3956ae9e4375",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 3366.3,
+   "end_ms": 3366.3,
+   "delay_ms": 100.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_wk_up",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "7281c930-bfc2-4052-a030-709f12e1be77",
+   "from_guid": "cf9b1646-9cf3-4a25-8cbe-c5ae96c5d038",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 3466.3,
+   "end_ms": 3466.3,
+   "delay_ms": 100.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_vb_up",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "94598d79-ec7b-42e5-a065-f06afab46906",
+   "from_guid": "7281c930-bfc2-4052-a030-709f12e1be77",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 3566.3,
+   "end_ms": 3566.3,
+   "delay_ms": 100.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_vb_up",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "SETTING",
+   "guid": "f0a41059-9467-44f9-8a74-da3e4ac36d8d",
+   "from_guid": "a02dfd50-7c28-400b-87ce-44022efeb35b",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 3599.3,
+   "end_ms": 3599.3,
+   "delay_ms": 1333.0,
+   "wait_until_end": false,
+   "params": {
+    "duration": 0.0,
+    "type": 2,
+    "on": true,
+    "our_target_type": "NONE",
+    "for_target_type": "TARGET",
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "COLOR_BLEND",
+   "guid": "0fc3f1b0-ca58-4f7b-96c5-28f62a39f448",
+   "from_guid": "082b862f-46b1-4f8a-8938-587b03fa0b8c",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 3599.3,
+   "end_ms": 3599.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "interval": 0.0,
+    "opacity": 1.0,
+    "color": [
+     {
+      "Colors": [
+       "Transparent",
+       "Transparent"
+      ],
+      "Positions": [
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "our_target_type": "ALL",
+    "for_target_type": "ALL",
+    "slot": null,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "BG_BLEND",
+   "guid": "082b862f-46b1-4f8a-8938-587b03fa0b8c",
+   "from_guid": "f0a41059-9467-44f9-8a74-da3e4ac36d8d",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 3599.3,
+   "end_ms": 3599.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "interval": 0.0,
+    "opacity": 1.0,
+    "color": [
+     {
+      "Colors": [
+       "0, 0, 0, 0",
+       "0, 0, 0, 0"
+      ],
+      "Positions": [
+       0.0,
+       1.0
+      ]
+     }
+    ],
+    "category": "ALL",
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "MOVE",
+   "guid": "096fc57b-07c8-490c-beaf-b7a0aea20e52",
+   "from_guid": "f0a41059-9467-44f9-8a74-da3e4ac36d8d",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 3599.3,
+   "end_ms": 3599.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "duration": 0.0,
+    "our_target_type": "NONE",
+    "for_target_type": "TARGET",
+    "from_bone": null,
+    "slot": null,
+    "dest_type": "NONE",
+    "dest_slot": null,
+    "bone": "",
+    "effect_id": null,
+    "effect_spine": null,
+    "effect_bone": null,
+    "offset_xy": "0,0",
+    "curve": "0,1,0,1",
+    "scale": 1.0,
+    "scale_curve": "0,0,1,1",
+    "rotation": 0.0,
+    "rotation_curve": "0,0,1,1",
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "MOVE",
+   "guid": "393cdc57-1174-455a-8442-10fcc3709b8b",
+   "from_guid": "f0a41059-9467-44f9-8a74-da3e4ac36d8d",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 3599.3,
+   "end_ms": 3599.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "duration": 0.0,
+    "our_target_type": "SELF",
+    "for_target_type": "NONE",
+    "from_bone": null,
+    "slot": null,
+    "dest_type": "NONE",
+    "dest_slot": null,
+    "bone": "",
+    "effect_id": null,
+    "effect_spine": null,
+    "effect_bone": null,
+    "offset_xy": "0,0",
+    "curve": "0,1,0,1",
+    "scale": 1.0,
+    "scale_curve": "0,0,1,1",
+    "rotation": 0.0,
+    "rotation_curve": "0,0,1,1",
+    "formation_scale": true,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "EFFECT",
+   "guid": "227eaddb-f2f2-4f14-9376-de2c533017c6",
+   "from_guid": "a02dfd50-7c28-400b-87ce-44022efeb35b",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 3599.3,
+   "end_ms": 4432.6,
+   "delay_ms": 1333.0,
+   "wait_until_end": true,
+   "params": {
+    "file_name": "rynn_1018_ug_skill_3",
+    "group_name": null,
+    "duration": -1.0,
+    "type": "SCREEN",
+    "slot": "",
+    "bone_type": "POSITION",
+    "offset": [
+     0,
+     0
+    ],
+    "opacity": 255,
+    "offset_xy": "0,0",
+    "scale": 1.0,
+    "rotation": 0.0,
+    "loop": false,
+    "loop_count": 0,
+    "zorder": 9998,
+    "global_z": 0,
+    "ambient_flag": false,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "IDLE",
+   "guid": "83f2d0b2-764d-4881-990b-6389c1c23bc8",
+   "from_guid": "a02dfd50-7c28-400b-87ce-44022efeb35b",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 3599.3,
+   "end_ms": 3599.3,
+   "delay_ms": 1333.0,
+   "wait_until_end": true,
+   "params": {
+    "type": "SELF",
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "CAM_MOVE",
+   "guid": "9ecfde02-c9e8-4a7e-914f-135ac4cc3f9a",
+   "from_guid": "961ef465-e854-44ac-b9ce-9020ace0cdaf",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 3665.3,
+   "end_ms": 3665.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "pivot": "CENTER",
+    "slot": null,
+    "bone": "",
+    "x": 0.0,
+    "y": 0.0,
+    "duration": 0.0,
+    "curve": "0.3,0.3,0.7,0.7",
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "CAM_ZOOM",
+   "guid": "d7f70e0e-5fe9-46b0-a23a-41b9077d8a56",
+   "from_guid": "9ecfde02-c9e8-4a7e-914f-135ac4cc3f9a",
+   "sequence": 1,
+   "trigger": "ON_START",
+   "start_ms": 3665.3,
+   "end_ms": 3665.3,
+   "delay_ms": 0.0,
+   "wait_until_end": true,
+   "params": {
+    "zoom": 1.0,
+    "duration": 0.0,
+    "curve": "0.3,0.3,0.7,0.7",
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 0.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "8e325612-3892-407f-89c6-b0f61503e1c3",
+   "from_guid": "94598d79-ec7b-42e5-a065-f06afab46906",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 3666.3,
+   "end_ms": 3666.3,
+   "delay_ms": 100.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_vb_up",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "ab35423d-46b0-47af-b25a-6b8fdd2d0797",
+   "from_guid": "8e325612-3892-407f-89c6-b0f61503e1c3",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 3766.3,
+   "end_ms": 3766.3,
+   "delay_ms": 100.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_vb_up",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  },
+  {
+   "type": "SHAKE",
+   "guid": "054d1cdf-cf37-4797-9c9a-bcecb761984c",
+   "from_guid": "ab35423d-46b0-47af-b25a-6b8fdd2d0797",
+   "sequence": 0,
+   "trigger": "ON_COMPLETED",
+   "start_ms": 3866.3,
+   "end_ms": 3866.3,
+   "delay_ms": 100.0,
+   "wait_until_end": false,
+   "params": {
+    "file_name": "cm_shake_vb_up",
+    "cam_ignore_hitstop": true,
+    "cam_ignore_slow": false,
+    "duration": 0.0,
+    "elapsed_start": 0.0,
+    "elapsed_end": 0.0,
+    "elapsed": 233.0
+   }
+  }
+ ]
+}

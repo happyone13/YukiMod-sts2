@@ -1,0 +1,222 @@
+rynn_1018_ux_attack2_2_f.png
+size: 1952, 576
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+1018_ux_attack2_1_light1
+  rotate: true
+  xy: 125, 317
+  size: 256, 153
+  orig: 256, 153
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_light1_1
+  rotate: true
+  xy: 1185, 179
+  size: 189, 185
+  orig: 189, 185
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_light1_2
+  rotate: true
+  xy: 1205, 384
+  size: 189, 185
+  orig: 189, 185
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_light1_3
+  rotate: true
+  xy: 1372, 193
+  size: 189, 185
+  orig: 189, 185
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_light1_4
+  rotate: true
+  xy: 1392, 384
+  size: 189, 185
+  orig: 189, 185
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_light1_5
+  rotate: false
+  xy: 260, 112
+  size: 183, 203
+  orig: 183, 203
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_light1_6
+  rotate: false
+  xy: 280, 370
+  size: 183, 203
+  orig: 183, 203
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_light1_7
+  rotate: false
+  xy: 445, 165
+  size: 183, 203
+  orig: 183, 203
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_light1_8
+  rotate: false
+  xy: 465, 370
+  size: 183, 203
+  orig: 183, 203
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_light1_9
+  rotate: false
+  xy: 630, 165
+  size: 183, 203
+  orig: 183, 203
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_light2_1
+  rotate: true
+  xy: 1372, 2
+  size: 189, 185
+  orig: 189, 185
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_light2_2
+  rotate: true
+  xy: 1559, 193
+  size: 189, 185
+  orig: 189, 185
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_light2_3
+  rotate: true
+  xy: 1579, 384
+  size: 189, 185
+  orig: 189, 185
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_light2_4
+  rotate: true
+  xy: 1559, 2
+  size: 189, 185
+  orig: 189, 185
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_light2_5
+  rotate: false
+  xy: 650, 370
+  size: 183, 203
+  orig: 183, 203
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_light2_6
+  rotate: false
+  xy: 815, 165
+  size: 183, 203
+  orig: 183, 203
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_light2_7
+  rotate: false
+  xy: 835, 370
+  size: 183, 203
+  orig: 183, 203
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_light2_8
+  rotate: false
+  xy: 1000, 165
+  size: 183, 203
+  orig: 183, 203
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_light2_9
+  rotate: false
+  xy: 1020, 370
+  size: 183, 203
+  orig: 183, 203
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_shadow1_1
+  rotate: false
+  xy: 462, 27
+  size: 180, 136
+  orig: 180, 136
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_shadow1_2
+  rotate: false
+  xy: 644, 27
+  size: 180, 136
+  orig: 180, 136
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_shadow1_3
+  rotate: false
+  xy: 826, 27
+  size: 180, 136
+  orig: 180, 136
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_shadow1_4
+  rotate: false
+  xy: 1008, 27
+  size: 180, 136
+  orig: 180, 136
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_shadow1_5
+  rotate: false
+  xy: 1190, 44
+  size: 180, 133
+  orig: 180, 133
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_shadow1_6
+  rotate: false
+  xy: 1766, 440
+  size: 180, 133
+  orig: 180, 133
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_shadow1_7
+  rotate: false
+  xy: 1766, 305
+  size: 180, 133
+  orig: 180, 133
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_shadow1_8
+  rotate: false
+  xy: 1746, 170
+  size: 180, 133
+  orig: 180, 133
+  offset: 0, 0
+  index: -1
+1018_ux_attack2_2_shadow1_9
+  rotate: false
+  xy: 1746, 35
+  size: 180, 133
+  orig: 180, 133
+  offset: 0, 0
+  index: -1
+akkad_smoke_07_01
+  rotate: true
+  xy: 2, 273
+  size: 300, 121
+  orig: 300, 121
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 15
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+wind_b_1
+  rotate: false
+  xy: 260, 2
+  size: 200, 108
+  orig: 200, 108
+  offset: 0, 0
+  index: -1

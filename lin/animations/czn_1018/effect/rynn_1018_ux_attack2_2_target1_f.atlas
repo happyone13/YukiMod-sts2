@@ -1,0 +1,110 @@
+rynn_1018_ux_attack2_2_target1_f.png
+size: 2040, 1040
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+circle3
+  rotate: false
+  xy: 478, 526
+  size: 512, 512
+  orig: 512, 512
+  offset: 0, 0
+  index: -1
+flare03
+  rotate: false
+  xy: 1772, 853
+  size: 200, 185
+  orig: 200, 185
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1302, 2
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+flash2
+  rotate: false
+  xy: 1692, 308
+  size: 340, 340
+  orig: 340, 340
+  offset: 0, 0
+  index: -1
+impact99
+  rotate: false
+  xy: 2, 484
+  size: 236, 554
+  orig: 236, 554
+  offset: 0, 0
+  index: -1
+impact99_b
+  rotate: false
+  xy: 240, 484
+  size: 236, 554
+  orig: 236, 554
+  offset: 0, 0
+  index: -1
+light_flare_rainbow_str
+  rotate: false
+  xy: 2, 30
+  size: 394, 452
+  orig: 394, 452
+  offset: 0, 0
+  index: -1
+part_1
+  rotate: true
+  xy: 1772, 654
+  size: 197, 153
+  orig: 197, 153
+  offset: 0, 0
+  index: -1
+part_2
+  rotate: false
+  xy: 1818, 114
+  size: 203, 192
+  orig: 203, 192
+  offset: 0, 0
+  index: -1
+radial_pat1
+  rotate: false
+  xy: 788, 12
+  size: 512, 512
+  orig: 512, 512
+  offset: 0, 0
+  index: -1
+ring1_1
+  rotate: false
+  xy: 398, 94
+  size: 388, 388
+  orig: 388, 388
+  offset: 0, 0
+  index: -1
+ring1_2
+  rotate: false
+  xy: 992, 650
+  size: 388, 388
+  orig: 388, 388
+  offset: 0, 0
+  index: -1
+ring1_3
+  rotate: false
+  xy: 1302, 260
+  size: 388, 388
+  orig: 388, 388
+  offset: 0, 0
+  index: -1
+ring2
+  rotate: false
+  xy: 1382, 650
+  size: 388, 388
+  orig: 388, 388
+  offset: 0, 0
+  index: -1
+ring3
+  rotate: false
+  xy: 1560, 2
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,96 @@
+yisol_attack_play1_b.png
+size: 504, 524
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+attack_p1_obake1
+  rotate: false
+  xy: 2, 164
+  size: 300, 100
+  orig: 300, 100
+  offset: 0, 0
+  index: -1
+attack_p1_obake1_g
+  rotate: false
+  xy: 2, 62
+  size: 300, 100
+  orig: 300, 100
+  offset: 0, 0
+  index: -1
+attack_p1_obake2
+  rotate: true
+  xy: 311, 222
+  size: 300, 60
+  orig: 300, 60
+  offset: 0, 0
+  index: -1
+attack_p1_obake2_g
+  rotate: true
+  xy: 373, 222
+  size: 300, 60
+  orig: 300, 60
+  offset: 0, 0
+  index: -1
+attack_p1_obake3
+  rotate: true
+  xy: 260, 272
+  size: 250, 49
+  orig: 250, 49
+  offset: 0, 0
+  index: -1
+attack_p1_obake3_g
+  rotate: false
+  xy: 2, 11
+  size: 250, 49
+  orig: 250, 49
+  offset: 0, 0
+  index: -1
+beam1
+  rotate: false
+  xy: 2, 2
+  size: 150, 7
+  orig: 150, 7
+  offset: 0, 0
+  index: -1
+beam2
+  rotate: false
+  xy: 154, 2
+  size: 150, 7
+  orig: 150, 7
+  offset: 0, 0
+  index: -1
+beam3
+  rotate: false
+  xy: 306, 5
+  size: 150, 7
+  orig: 150, 7
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 266
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+weapon_1
+  rotate: true
+  xy: 435, 316
+  size: 206, 67
+  orig: 206, 67
+  offset: 0, 0
+  index: -1
+weapon_2
+  rotate: true
+  xy: 304, 14
+  size: 206, 67
+  orig: 206, 67
+  offset: 0, 0
+  index: -1
+weapon_3
+  rotate: true
+  xy: 373, 14
+  size: 206, 67
+  orig: 206, 67
+  offset: 0, 0
+  index: -1

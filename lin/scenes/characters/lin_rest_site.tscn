@@ -1,0 +1,56 @@
+[gd_scene load_steps=4 format=3 uid="uid://cgra1x6jbx8p2"]
+
+[ext_resource type="SpineSkeletonDataResource" path="res://lin/animations/czn_1018/model/1018_skel_data.tres" id="1_ap07l"]
+[ext_resource type="Script" path="res://linCode/Characters/LinRestSiteVisuals.cs" id="2_rest"]
+[ext_resource type="Material" path="res://lin/materials/Shader_pma.tres" id="3_pma"]
+
+[node name="linCharacterRestSite" type="Node2D"]
+
+[node name="Visuals" type="Sprite2D" parent="."]
+script = ExtResource("2_rest")
+
+[node name="Spine" type="SpineSprite" parent="Visuals"]
+skeleton_data_res = ExtResource("1_ap07l")
+normal_material = ExtResource("3_pma")
+preview_skin = "Default"
+preview_animation = "camping"
+preview_frame = false
+preview_time = 0.0
+scale = Vector2(1.8, 1.8)
+
+[node name="ControlRoot" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+
+[node name="SelectionReticle" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = -153.0
+offset_top = -350.0
+offset_right = 267.0
+offset_bottom = 320.0
+
+[node name="Hitbox" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = -155.0
+offset_top = -165.0
+offset_right = 154.0
+offset_bottom = 166.0
+
+[node name="ThoughtBubbleRight" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = 121.0
+offset_top = -125.0
+offset_right = 121.0
+offset_bottom = -125.0
+
+[node name="ThoughtBubbleLeft" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = -113.0
+offset_top = -95.0
+offset_right = -113.0
+offset_bottom = -95.0

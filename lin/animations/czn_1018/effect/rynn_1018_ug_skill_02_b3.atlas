@@ -1,0 +1,54 @@
+rynn_1018_ug_skill_02_b3.png
+size: 1960, 736
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+flash
+  rotate: false
+  xy: 1027, 45
+  size: 218, 218
+  orig: 218, 218
+  offset: 0, 0
+  index: -1
+global_glow
+  rotate: false
+  xy: 1738, 154
+  size: 109, 109
+  orig: 109, 109
+  offset: 0, 0
+  index: -1
+heal_3
+  rotate: true
+  xy: 1247, 57
+  size: 206, 222
+  orig: 206, 222
+  offset: 0, 0
+  index: -1
+light_line
+  rotate: false
+  xy: 1849, 203
+  size: 60, 60
+  orig: 60, 60
+  offset: 0, 0
+  index: -1
+light_pillar_3
+  rotate: true
+  xy: 1471, 118
+  size: 145, 265
+  orig: 145, 265
+  offset: 0, 0
+  index: -1
+rynn_ground_01
+  rotate: false
+  xy: 2, 265
+  size: 1955, 466
+  orig: 1955, 466
+  offset: 0, 0
+  index: -1
+rynn_ground_02
+  rotate: false
+  xy: 2, 2
+  size: 1023, 261
+  orig: 1023, 261
+  offset: 0, 0
+  index: -1

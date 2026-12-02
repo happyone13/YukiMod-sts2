@@ -1,0 +1,117 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Material" path="res://lin/materials/Shader_pma.tres" id="1_ext"]
+[ext_resource type="SpineSkeletonDataResource" path="res://lin/animations/czn_1018/common/system_buff_shield_strong_b_skel_data.tres" id="2_ext"]
+[ext_resource type="SpineSkeletonDataResource" path="res://lin/animations/czn_1018/common/system_buff_shield_strong_f1_skel_data.tres" id="3_ext"]
+[ext_resource type="SpineSkeletonDataResource" path="res://lin/animations/czn_1018/common/system_buff_shield_strong_f2_skel_data.tres" id="4_ext"]
+[ext_resource type="Texture2D" path="res://lin/animations/czn_1018/common/ticle_05.png" id="5_ext"]
+[ext_resource type="Texture2D" path="res://lin/animations/czn_1018/common/ticle_05.png" id="6_ext"]
+
+[sub_resource type="Gradient" id="1_sub"]
+offsets = PackedFloat32Array(0.000, 0.161, 0.822, 1.000)
+colors = PackedColorArray(0.7569, 0.2431, 0.1176, 1.0000, 1.0000, 0.9804, 0.8510, 1.0000, 1.0000, 0.9098, 0.5176, 1.0000, 0.0000, 0.0000, 0.0000, 1.0000)
+[sub_resource type="GradientTexture1D" id="2_sub"]
+gradient = SubResource("1_sub")
+[sub_resource type="Curve" id="3_sub"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.0000), 0.0, 0.0, 0, 0]
+point_count = 2
+[sub_resource type="ParticleProcessMaterial" id="4_sub"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(1, 1, 1)
+emission_shape_scale = Vector3(300.0, 50.0, 1)
+direction = Vector3(0.0000, -1.0000, 0)
+spread = 0.0
+initial_velocity_min = 100.0
+initial_velocity_max = 700.0
+gravity = Vector3(0.0, -300.0, 0)
+scale_min = 0.1579
+scale_max = 2.2105
+angle_min = 0.0
+angle_max = 0.0
+color_ramp = SubResource("2_sub")
+scale_curve = SubResource("3_sub")
+[sub_resource type="CanvasItemMaterial" id="5_sub"]
+blend_mode = 1
+[sub_resource type="Gradient" id="6_sub"]
+offsets = PackedFloat32Array(0.000, 0.084, 0.460, 1.000)
+colors = PackedColorArray(0.7569, 0.2431, 0.1176, 1.0000, 0.9279, 0.8021, 0.6761, 1.0000, 0.6963, 0.5099, 0.2844, 1.0000, 0.2941, 0.2445, 0.1338, 1.0000)
+[sub_resource type="GradientTexture1D" id="7_sub"]
+gradient = SubResource("6_sub")
+[sub_resource type="Curve" id="8_sub"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.0100), 0.0, 0.0, 0, 0]
+point_count = 2
+[sub_resource type="ParticleProcessMaterial" id="9_sub"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(1, 1, 1)
+emission_shape_scale = Vector3(320.0, 80.0, 1)
+direction = Vector3(0.0000, -1.0000, 0)
+spread = 0.0
+initial_velocity_min = 40.0
+initial_velocity_max = 160.0
+gravity = Vector3(0.0, -60.0, 0)
+scale_min = 0.3947
+scale_max = 1.1842
+angle_min = 0.0
+angle_max = 0.0
+color_ramp = SubResource("7_sub")
+scale_curve = SubResource("8_sub")
+[sub_resource type="CanvasItemMaterial" id="10_sub"]
+blend_mode = 1
+
+
+[node name="system_buff_shield_strong" type="Node2D"]
+
+[node name="system_buff_shield_strong_b" type="SpineSprite" parent="."]
+z_index = -10
+skeleton_data_res = ExtResource("2_ext")
+preview_skin = "default"
+preview_animation = "animation"
+position = Vector2(0, -0)
+metadata/arabella_time_scale = 2
+
+[node name="system_buff_shield_strong_f1" type="SpineSprite" parent="."]
+z_index = 10
+skeleton_data_res = ExtResource("3_ext")
+preview_skin = "default"
+preview_animation = "animation"
+position = Vector2(0, -0)
+metadata/arabella_time_scale = 2
+
+[node name="system_buff_shield_strong_f2" type="SpineSprite" parent="."]
+z_index = 11
+skeleton_data_res = ExtResource("4_ext")
+preview_skin = "default"
+preview_animation = "animation"
+position = Vector2(0, -0)
+metadata/arabella_time_scale = 2
+
+[node name="0_emi_up" type="GPUParticles2D" parent="."]
+z_index = 12
+position = Vector2(0, -160)
+amount = 3
+lifetime = 0.100
+lifetime_randomness = 1.000
+one_shot = true
+explosiveness = 0.9
+emitting = false
+preprocess = 0.100
+local_coords = true
+texture = ExtResource("5_ext")
+process_material = SubResource("4_sub")
+material = SubResource("5_sub")
+
+[node name="1_emi_up_slow" type="GPUParticles2D" parent="."]
+z_index = 12
+position = Vector2(0, -160)
+amount = 3
+lifetime = 0.300
+lifetime_randomness = 1.000
+one_shot = true
+explosiveness = 0.9
+emitting = false
+local_coords = true
+texture = ExtResource("6_ext")
+process_material = SubResource("9_sub")
+material = SubResource("10_sub")

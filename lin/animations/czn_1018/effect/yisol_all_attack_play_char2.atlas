@@ -1,0 +1,152 @@
+yisol_all_attack_play_char2.png
+size: 1904, 1744
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+all_att_light_10g
+  rotate: true
+  xy: 324, 324
+  size: 471, 320
+  orig: 471, 320
+  offset: 0, 0
+  index: -1
+all_att_light_11g
+  rotate: false
+  xy: 475, 2
+  size: 471, 320
+  orig: 471, 320
+  offset: 0, 0
+  index: -1
+all_att_light_12g
+  rotate: false
+  xy: 646, 1421
+  size: 471, 320
+  orig: 471, 320
+  offset: 0, 0
+  index: -1
+all_att_light_13g
+  rotate: true
+  xy: 646, 948
+  size: 471, 320
+  orig: 471, 320
+  offset: 0, 0
+  index: -1
+all_att_light_14g
+  rotate: true
+  xy: 646, 475
+  size: 471, 320
+  orig: 471, 320
+  offset: 0, 0
+  index: -1
+all_att_light_15g
+  rotate: true
+  xy: 948, 2
+  size: 471, 320
+  orig: 471, 320
+  offset: 0, 0
+  index: -1
+all_att_light_16g
+  rotate: true
+  xy: 968, 948
+  size: 471, 320
+  orig: 471, 320
+  offset: 0, 0
+  index: -1
+all_att_light_17g
+  rotate: false
+  xy: 1119, 1421
+  size: 471, 320
+  orig: 471, 320
+  offset: 0, 0
+  index: -1
+all_att_light_18g
+  rotate: true
+  xy: 968, 475
+  size: 471, 320
+  orig: 471, 320
+  offset: 0, 0
+  index: -1
+all_att_light_19g
+  rotate: true
+  xy: 1270, 2
+  size: 471, 320
+  orig: 471, 320
+  offset: 0, 0
+  index: -1
+all_att_light_1g
+  rotate: true
+  xy: 1290, 605
+  size: 492, 305
+  orig: 492, 305
+  offset: 0, 0
+  index: -1
+all_att_light_20g
+  rotate: false
+  xy: 1290, 1099
+  size: 471, 320
+  orig: 471, 320
+  offset: 0, 0
+  index: -1
+all_att_light_2g
+  rotate: true
+  xy: 1592, 111
+  size: 492, 305
+  orig: 492, 305
+  offset: 0, 0
+  index: -1
+all_att_light_3g
+  rotate: true
+  xy: 1597, 605
+  size: 492, 305
+  orig: 492, 305
+  offset: 0, 0
+  index: -1
+all_att_light_4g
+  rotate: true
+  xy: 2, 1270
+  size: 471, 320
+  orig: 471, 320
+  offset: 0, 0
+  index: -1
+all_att_light_5g
+  rotate: true
+  xy: 2, 797
+  size: 471, 320
+  orig: 471, 320
+  offset: 0, 0
+  index: -1
+all_att_light_6g
+  rotate: true
+  xy: 2, 324
+  size: 471, 320
+  orig: 471, 320
+  offset: 0, 0
+  index: -1
+all_att_light_7g
+  rotate: false
+  xy: 2, 2
+  size: 471, 320
+  orig: 471, 320
+  offset: 0, 0
+  index: -1
+all_att_light_8g
+  rotate: true
+  xy: 324, 1270
+  size: 471, 320
+  orig: 471, 320
+  offset: 0, 0
+  index: -1
+all_att_light_9g
+  rotate: true
+  xy: 324, 797
+  size: 471, 320
+  orig: 471, 320
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1592, 1485
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1

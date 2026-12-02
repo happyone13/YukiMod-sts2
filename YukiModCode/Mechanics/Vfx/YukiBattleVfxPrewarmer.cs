@@ -3,6 +3,7 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using YukiMod.YukiModCode.Mechanics.Animation;
 using YukiMod.YukiModCode.Mechanics.Settings;
+using YukiMod.YukiModCode.Mechanics.Skins;
 using YukiCharacter = YukiMod.YukiModCode.Character.YukiMod;
 
 namespace YukiMod.YukiModCode.Mechanics.Vfx;
@@ -17,7 +18,8 @@ public static class YukiBattleVfxPrewarmer
     public static void Postfix(NCombatRoom __instance)
     {
         int generation = Interlocked.Increment(ref _generation);
-        if (!YukiModSharedSettings.CombatEffectsEnabled ||
+        if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime ||
+            !YukiModSharedSettings.CombatEffectsEnabled ||
             __instance == null ||
             !GodotObject.IsInstanceValid(__instance))
         {

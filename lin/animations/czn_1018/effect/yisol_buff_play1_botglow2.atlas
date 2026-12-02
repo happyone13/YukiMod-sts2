@@ -1,0 +1,26 @@
+yisol_buff_play1_botglow2.png
+size: 620, 56
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+bot_gra
+  rotate: false
+  xy: 2, 2
+  size: 203, 50
+  orig: 203, 50
+  offset: 0, 0
+  index: -1
+bot_gra2
+  rotate: false
+  xy: 207, 2
+  size: 203, 50
+  orig: 203, 50
+  offset: 0, 0
+  index: -1
+bot_gra3
+  rotate: false
+  xy: 412, 2
+  size: 203, 50
+  orig: 203, 50
+  offset: 0, 0
+  index: -1

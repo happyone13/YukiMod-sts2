@@ -6,6 +6,7 @@ using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Entities.Players;
 using YukiMod.YukiModCode.Mechanics.CardHoldOverlay;
+using YukiMod.YukiModCode.Mechanics.Skins;
 
 namespace YukiMod.YukiModCode.Mechanics.Visual;
 
@@ -18,6 +19,11 @@ public static class YukiCombatPositionPatch
 	[HarmonyPostfix]
 	public static void Postfix(System.Collections.Generic.List<NCreature> creatureNodes, float scaling, bool fullyCenterPlayers)
 	{
+		if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
+		{
+			return;
+		}
+
 		float dx = YukiVisualProfile.CombatPlayerOffsetX;
 		float dy = YukiVisualProfile.CombatPlayerOffsetY;
 		if (System.Threading.Interlocked.Exchange(ref _enterLogOnce, 1) == 0)

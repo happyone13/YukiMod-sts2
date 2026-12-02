@@ -1,0 +1,229 @@
+screen_fx_collapse_impulse_b.png
+size: 2032, 2032
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+aura10
+  rotate: true
+  xy: 1606, 1172
+  size: 393, 400
+  orig: 393, 400
+  offset: 0, 0
+  index: -1
+aura11
+  rotate: false
+  xy: 517, 609
+  size: 214, 222
+  orig: 214, 222
+  offset: 0, 0
+  index: -1
+aura2_1
+  rotate: false
+  xy: 1606, 1567
+  size: 410, 460
+  orig: 410, 460
+  offset: 0, 0
+  index: -1
+aura3
+  rotate: true
+  xy: 1627, 205
+  size: 273, 274
+  orig: 273, 274
+  offset: 0, 0
+  index: -1
+aura8
+  rotate: true
+  xy: 1606, 738
+  size: 432, 289
+  orig: 432, 289
+  offset: 0, 0
+  index: -1
+beam_01_02
+  rotate: false
+  xy: 1980, 588
+  size: 46, 186
+  orig: 46, 186
+  offset: 0, 0
+  index: -1
+ellena_ring_01_01
+  rotate: false
+  xy: 517, 2
+  size: 584, 584
+  orig: 584, 584
+  offset: 0, 0
+  index: -1
+fire_p_1
+  rotate: true
+  xy: 1897, 769
+  size: 49, 81
+  orig: 49, 81
+  offset: 0, 0
+  index: -1
+fire_ptc_1
+  rotate: false
+  xy: 1897, 820
+  size: 112, 55
+  orig: 112, 55
+  offset: 0, 0
+  index: -1
+fire_ptc_2
+  rotate: true
+  xy: 1885, 654
+  size: 41, 69
+  orig: 41, 69
+  offset: 0, 0
+  index: -1
+fire_ptc_3
+  rotate: true
+  xy: 1980, 776
+  size: 42, 48
+  orig: 42, 48
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 955, 598
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+global_glow
+  rotate: false
+  xy: 1897, 1042
+  size: 128, 128
+  orig: 128, 128
+  offset: 0, 0
+  index: -1
+heartbeat_01_01
+  rotate: false
+  xy: 2, 1100
+  size: 800, 283
+  orig: 800, 283
+  offset: 0, 0
+  index: -1
+heartbeat_01_02
+  rotate: false
+  xy: 804, 1061
+  size: 800, 275
+  orig: 800, 275
+  offset: 0, 0
+  index: -1
+heartbeat_01_03
+  rotate: false
+  xy: 804, 1683
+  size: 800, 344
+  orig: 800, 344
+  offset: 0, 0
+  index: -1
+heartbeat_01_04
+  rotate: false
+  xy: 804, 1338
+  size: 800, 343
+  orig: 800, 343
+  offset: 0, 0
+  index: -1
+heartbeat_01_05
+  rotate: false
+  xy: 2, 833
+  size: 800, 265
+  orig: 800, 265
+  offset: 0, 0
+  index: -1
+heartbeat_01_06
+  rotate: false
+  xy: 2, 1385
+  size: 800, 289
+  orig: 800, 289
+  offset: 0, 0
+  index: -1
+heartbeat_01_07
+  rotate: false
+  xy: 2, 1676
+  size: 800, 351
+  orig: 800, 351
+  offset: 0, 0
+  index: -1
+heartbeat_01_11
+  rotate: true
+  xy: 2, 31
+  size: 800, 256
+  orig: 800, 256
+  offset: 0, 0
+  index: -1
+heartbeat_01_12
+  rotate: true
+  xy: 260, 31
+  size: 800, 163
+  orig: 800, 163
+  offset: 0, 0
+  index: -1
+heartbeat_01_13
+  rotate: true
+  xy: 425, 31
+  size: 800, 90
+  orig: 800, 90
+  offset: 0, 0
+  index: -1
+light_line
+  rotate: false
+  xy: 1897, 697
+  size: 70, 70
+  orig: 70, 70
+  offset: 0, 0
+  index: -1
+part_1
+  rotate: true
+  xy: 1200, 862
+  size: 197, 153
+  orig: 197, 153
+  offset: 0, 0
+  index: -1
+part_2
+  rotate: true
+  xy: 804, 856
+  size: 203, 192
+  orig: 203, 192
+  offset: 0, 0
+  index: -1
+part_3
+  rotate: false
+  xy: 1897, 877
+  size: 114, 163
+  orig: 114, 163
+  offset: 0, 0
+  index: -1
+ring1_5
+  rotate: false
+  xy: 1103, 64
+  size: 522, 522
+  orig: 522, 522
+  offset: 0, 0
+  index: -1
+ring_flash
+  rotate: false
+  xy: 733, 611
+  size: 220, 220
+  orig: 220, 220
+  offset: 0, 0
+  index: -1
+ring_wave
+  rotate: false
+  xy: 998, 859
+  size: 200, 200
+  orig: 200, 200
+  offset: 0, 0
+  index: -1
+wind_shock
+  rotate: false
+  xy: 1627, 480
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+wind_shock2
+  rotate: false
+  xy: 1213, 604
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1

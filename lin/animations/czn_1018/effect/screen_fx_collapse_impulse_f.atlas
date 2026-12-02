@@ -1,0 +1,26 @@
+screen_fx_collapse_impulse_f.png
+size: 740, 304
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+heal_1_1
+  rotate: false
+  xy: 544, 90
+  size: 194, 209
+  orig: 194, 209
+  offset: 0, 0
+  index: -1
+light_line
+  rotate: false
+  xy: 544, 32
+  size: 56, 56
+  orig: 56, 56
+  offset: 0, 0
+  index: -1
+text_01_04
+  rotate: false
+  xy: 2, 2
+  size: 540, 297
+  orig: 540, 297
+  offset: 0, 0
+  index: -1

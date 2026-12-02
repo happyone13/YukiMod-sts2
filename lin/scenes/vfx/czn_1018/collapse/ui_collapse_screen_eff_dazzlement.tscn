@@ -1,0 +1,158 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://lin/scenes/vfx/cfx_player.gd" id="1_ext"]
+[ext_resource type="SpineSkeletonDataResource" path="res://lin/animations/czn_1018/effect/ui_collapse_screen_eff_down_skel_data.tres" id="2_ext"]
+[ext_resource type="Texture2D" path="res://lin/images/czn_1018/particle/snow_02.png" id="3_ext"]
+
+[sub_resource type="CanvasItemMaterial" id="1_sub"]
+blend_mode = 4
+
+[sub_resource type="Gradient" id="2_sub"]
+offsets = PackedFloat32Array(0, 0.12080537, 0.6577181, 1)
+colors = PackedColorArray(0.75686276, 0.24705882, 0.11764706, 1, 0.38343178, 0.096061658, 0.049991099, 1, 0.24079299, 0.052722212, 0.027402368, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="3_sub"]
+gradient = SubResource("2_sub")
+width = 256
+
+[sub_resource type="Curve" id="4_sub"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(1, 0.28571429), 0.0, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="5_sub"]
+curve = SubResource("4_sub")
+
+[sub_resource type="ParticleProcessMaterial" id="6_sub"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(1600, 0, 0)
+emission_shape_offset = Vector3(0, -0, 0)
+direction = Vector3(6.123234e-17, -1, 0)
+spread = 0
+gravity = Vector3(0, -0, 0)
+initial_velocity_min = 90
+initial_velocity_max = 210
+lifetime_randomness = 0.57142857
+color_ramp = SubResource("3_sub")
+angle_min = -360
+angle_max = 360
+angular_velocity_min = 0
+angular_velocity_max = 180
+radial_accel_min = 0
+radial_accel_max = 0
+tangential_accel_min = -40
+tangential_accel_max = 40
+scale_min = 1.5
+scale_max = 5.5
+scale_curve = SubResource("5_sub")
+
+[sub_resource type="Gradient" id="7_sub"]
+offsets = PackedFloat32Array(0, 0.12080537, 0.6577181, 1)
+colors = PackedColorArray(0.75686276, 0.24705882, 0.11764706, 1, 0.28500809, 0.062228515, 0.022309436, 1, 0.16543736, 0.031622634, 0.012331241, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="8_sub"]
+gradient = SubResource("7_sub")
+width = 256
+
+[sub_resource type="Curve" id="9_sub"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(1, 0.28571429), 0.0, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="10_sub"]
+curve = SubResource("9_sub")
+
+[sub_resource type="ParticleProcessMaterial" id="11_sub"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(1600, 0, 0)
+emission_shape_offset = Vector3(0, -0, 0)
+direction = Vector3(6.123234e-17, -1, 0)
+spread = 0
+gravity = Vector3(0, -0, 0)
+initial_velocity_min = 90
+initial_velocity_max = 210
+lifetime_randomness = 0.57142857
+color_ramp = SubResource("8_sub")
+angle_min = -360
+angle_max = 360
+angular_velocity_min = 0
+angular_velocity_max = 180
+radial_accel_min = 0
+radial_accel_max = 0
+tangential_accel_min = -40
+tangential_accel_max = 40
+scale_min = 1.5
+scale_max = 5.5
+scale_curve = SubResource("10_sub")
+
+[node name="ui_collapse_screen_eff_dazzlement" type="Node2D"]
+script = ExtResource("1_ext")
+metadata/czn_source = "ui_collapse_screen_eff_dazzlement.cfx"
+
+[node name="01_ui_collapse_screen_eff_down" type="SpineSprite" parent="."]
+position = Vector2(0, -0)
+rotation = 0
+scale = Vector2(1, 1)
+z_index = 1
+modulate = Color(1, 1, 1, 1)
+metadata/cfx_z = 1
+metadata/cfx_source = "ui_collapse_screen_eff_down"
+metadata/cfx_delay = Vector2(0, 0)
+metadata/cfx_lifetime = Vector2(0, 0)
+skeleton_data_res = ExtResource("2_ext")
+preview_skin = "default"
+preview_animation = "red"
+preview_frame = false
+metadata/cfx_animation = "red"
+metadata/cfx_loop = false
+metadata/cfx_speed = 1
+
+[node name="02_ui_collapse_screen_eff_red" type="Node2D" parent="."]
+position = Vector2(0, -0)
+rotation = 0
+scale = Vector2(1, 1)
+z_index = 2
+modulate = Color(1, 1, 1, 1)
+metadata/cfx_z = 2
+metadata/cfx_source = "ui_collapse_screen_eff_red"
+metadata/cfx_delay = Vector2(0, 0)
+metadata/cfx_lifetime = Vector2(0, 0)
+metadata/cfx_attach_node = NodePath("01_ui_collapse_screen_eff_down")
+metadata/cfx_attach_bone = "root"
+metadata/cfx_attach_rotation = false
+metadata/cfx_attach_scale = false
+metadata/cfx_attach_offset = Transform2D(1, 0, -0, 1, 0, -0)
+
+[node name="Emitter_01_small_colorblend_0" type="GPUParticles2D" parent="02_ui_collapse_screen_eff_red"]
+emitting = false
+material = SubResource("1_sub")
+process_material = SubResource("6_sub")
+texture = ExtResource("3_ext")
+amount = 70
+lifetime = 1.4
+local_coords = false
+preprocess = 0
+speed_scale = 1
+scale = Vector2(1, 1)
+visibility_rect = Rect2(-2048, -2048, 4096, 4096)
+metadata/cfx_emitter_delay = Vector2(0.3, 0.3)
+metadata/cfx_emitter_index = 1
+metadata/cfx_emitter_duration = 4
+metadata/cfx_burning_type = 0
+
+[node name="Emitter_01_small_colorblend_1" type="GPUParticles2D" parent="02_ui_collapse_screen_eff_red"]
+emitting = false
+material = SubResource("1_sub")
+process_material = SubResource("11_sub")
+texture = ExtResource("3_ext")
+amount = 70
+lifetime = 1.4
+local_coords = false
+preprocess = 0
+speed_scale = 1
+scale = Vector2(1, 1)
+visibility_rect = Rect2(-2048, -2048, 4096, 4096)
+metadata/cfx_emitter_delay = Vector2(0.3, 0.3)
+metadata/cfx_emitter_index = 1
+metadata/cfx_emitter_duration = 4
+metadata/cfx_burning_type = 0

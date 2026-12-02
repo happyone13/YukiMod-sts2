@@ -7,6 +7,7 @@ using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using YukiMod.YukiModCode.Mechanics.Settings;
+using YukiMod.YukiModCode.Mechanics.Skins;
 using YukiMod.YukiModCode.Services;
 using YukiCharacterModel = YukiMod.YukiModCode.Character.YukiMod;
 
@@ -20,7 +21,7 @@ public static class YukiUgPresentation
 
     public static void Preload()
     {
-        if (!YukiModSharedSettings.CombatEffectsEnabled || !YukiModSharedSettings.UltimateCinematicsEnabled) return;
+        if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime || !YukiModSharedSettings.CombatEffectsEnabled || !YukiModSharedSettings.UltimateCinematicsEnabled) return;
         _scene = ResourceLoader.Load<PackedScene>(ScenePath);
     }
 
@@ -40,6 +41,12 @@ public static class YukiUgPresentation
             || room == null || actor == null)
         {
             await onHit(false);
+            return;
+        }
+
+        if (YukiSkinRegistry.TryGetUgHandler(out var skinUgHandler) && skinUgHandler != null)
+        {
+            await skinUgHandler(caster, targets.ToArray(), onHit);
             return;
         }
 

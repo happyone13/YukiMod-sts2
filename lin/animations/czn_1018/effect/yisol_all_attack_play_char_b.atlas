@@ -1,0 +1,12 @@
+yisol_all_attack_play_char_b.png
+size: 208, 56
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+bot_gra
+  rotate: false
+  xy: 2, 2
+  size: 203, 50
+  orig: 203, 50
+  offset: 0, 0
+  index: -1

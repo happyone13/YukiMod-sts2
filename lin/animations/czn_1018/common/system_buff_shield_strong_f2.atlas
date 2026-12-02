@@ -1,0 +1,20 @@
+
+system_buff_shield_strong_f2.png
+size: 452,260
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+databox_1
+  rotate: false
+  xy: 260, 70
+  size: 188, 188
+  orig: 188, 188
+  offset: 0, 0
+  index: -1
+databox_2
+  rotate: false
+  xy: 2, 2
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1

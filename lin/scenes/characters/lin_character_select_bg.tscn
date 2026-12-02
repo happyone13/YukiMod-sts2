@@ -1,0 +1,214 @@
+[gd_scene load_steps=23 format=3 uid="uid://01fg5my4fum8"]
+
+[ext_resource type="PackedScene" path="res://lin/scenes/vfx/czn_1018/ui_gacha/ui_gacha_scene_02_bg_01_ssr.tscn" id="1_bg01"]
+[ext_resource type="PackedScene" uid="uid://b6yh8tq7rw3y2" path="res://lin/scenes/vfx/czn_1018/ui_gacha/ui_gacha_scene_02_bg_02_ssr.tscn" id="2_bg02"]
+[ext_resource type="PackedScene" path="res://lin/scenes/vfx/czn_1018/ui_gacha/ui_gacha_scene_02_flash_01.tscn" id="4_flash"]
+[ext_resource type="PackedScene" uid="uid://dfpytwd1auidy" path="res://lin/scenes/vfx/czn_1018/ui_gacha/ui_gacha_scene_02_ui_left_01_ssr.tscn" id="5_left01"]
+[ext_resource type="PackedScene" path="res://lin/scenes/vfx/czn_1018/ui_gacha/ui_gacha_scene_02_ui_left_02.tscn" id="6_left02"]
+[ext_resource type="PackedScene" path="res://lin/scenes/vfx/czn_1018/ui_gacha/ui_gacha_scene_02_ui_new_01.tscn" id="7_new01"]
+[ext_resource type="PackedScene" path="res://lin/scenes/vfx/czn_1018/ui_gacha/ui_gacha_scene_02_ui_right_rect_01.tscn" id="8_rect"]
+[ext_resource type="SpineSkeletonDataResource" path="res://lin/animations/czn_1018/face/portrait/1018_skel_data.tres" id="9_skel"]
+[ext_resource type="Material" path="res://lin/materials/Shader_pma.tres" id="10_pma"]
+[ext_resource type="Texture2D" uid="uid://basj0i1703xgb" path="res://lin/images/czn_1018/face/character/portrait_character_class_1018.png" id="11_face"]
+[ext_resource type="Texture2D" uid="uid://d1j30x3x2rifq" path="res://lin/images/czn_1018/img/icon_job_striker.png" id="15_job"]
+[ext_resource type="Texture2D" uid="uid://d3uqbp4vh52by" path="res://lin/images/czn_1018/img/icon_ego_creed.png" id="16_ego"]
+[ext_resource type="Texture2D" uid="uid://bo8fmgiw6wkmm" path="res://lin/images/czn_1018/img/btn_skip.png" id="17_skip"]
+[ext_resource type="Texture2D" uid="uid://ckpuyffct6syd" path="res://lin/images/czn_1018/img/btn_share.png" id="18_share"]
+[ext_resource type="Script" uid="uid://dc1cp5kfay1t5" path="res://lin/scenes/characters/spine_autoplay.gd" id="19_autoplay"]
+[ext_resource type="Texture2D" uid="uid://cyvw4jarn88pu" path="res://lin/images/czn_1018/img/_img_round_3.png" id="20_job_bg"]
+[ext_resource type="Texture2D" uid="uid://cr4y4d76lrqrv" path="res://lin/images/czn_1018/img/bg_ego_creed.png" id="21_ego_bg"]
+[ext_resource type="Texture2D" uid="uid://t43mdvxb03ja" path="res://lin/images/czn_1018/img/shadow_square.png" id="22_icon_shadow"]
+[ext_resource type="FontFile" uid="uid://cpgich1amcild" path="res://lin/fonts/gacha_hud.ttf" id="23_hud_font"]
+[ext_resource type="Script" uid="uid://ce2qy7hqmkcjs" path="res://lin/scenes/characters/gacha_background_depth.gd" id="24_depth"]
+[ext_resource type="Script" path="res://linCode/Characters/LinCharacterSelectBackground.cs" id="25_select"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_gacha"]
+font = ExtResource("23_hud_font")
+font_size = 24
+
+[node name="linCharacterSelectBg" type="Control"]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -960.0
+offset_top = -540.0
+offset_right = 960.0
+offset_bottom = 540.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("25_select")
+
+[node name="GachaRoot" type="Node2D" parent="."]
+position = Vector2(283, 1033)
+scale = Vector2(1.35, 1.35)
+script = ExtResource("24_depth")
+
+[node name="RootCenterLayer" type="Node2D" parent="GachaRoot"]
+z_index = -1
+position = Vector2(640, -360)
+
+[node name="ui_gacha_scene_02_bg_01_ssr" parent="GachaRoot/RootCenterLayer" instance=ExtResource("1_bg01")]
+spine_intros = Dictionary[StringName, String]({&"01_ui_gacha_scene_02_bg_01": "ssr_sup"})
+
+[node name="PortraitClass" type="Sprite2D" parent="GachaRoot/RootCenterLayer"]
+self_modulate = Color(0.53333336, 0.53333336, 0.53333336, 1)
+z_index = -1
+position = Vector2(-385.78497, 104.78499)
+scale = Vector2(1.2917298, 1.2878453)
+texture = ExtResource("11_face")
+
+[node name="WidgetCenterLayer" type="Node2D" parent="GachaRoot"]
+z_index = -1
+position = Vector2(640, -360)
+
+[node name="ui_gacha_scene_02_bg_02_ssr" parent="GachaRoot/WidgetCenterLayer" instance=ExtResource("2_bg02")]
+spine_intros = Dictionary[StringName, String]({&"01_ui_gacha_scene_02_bg_02": "ssr_sup"})
+
+[node name="CenterForwardLayer" type="Node2D" parent="GachaRoot"]
+z_index = 1
+position = Vector2(640, -360)
+
+[node name="ui_gacha_scene_02_flash_01" parent="GachaRoot/CenterForwardLayer" instance=ExtResource("4_flash")]
+
+[node name="LeftLayer" type="Node2D" parent="GachaRoot"]
+visible = false
+z_index = 1
+position = Vector2(2.222222, -322.96295)
+
+[node name="ui_gacha_scene_02_ui_left_01_ssr" parent="GachaRoot/LeftLayer" instance=ExtResource("5_left01")]
+
+[node name="ui_gacha_scene_02_ui_new_01" parent="GachaRoot/LeftLayer" instance=ExtResource("7_new01")]
+position = Vector2(248.66667, 288)
+
+[node name="RightLayer" type="Node2D" parent="GachaRoot"]
+visible = false
+z_index = 2
+
+[node name="ItemVfx" type="Node2D" parent="GachaRoot/RightLayer"]
+position = Vector2(1280, -70)
+
+[node name="ui_gacha_scene_02_ui_right_rect_01" parent="GachaRoot/RightLayer/ItemVfx" instance=ExtResource("8_rect")]
+
+[node name="Portrait" type="SpineSprite" parent="GachaRoot"]
+skeleton_data_res = ExtResource("9_skel")
+normal_material = ExtResource("10_pma")
+preview_skin = "normal"
+preview_animation = "idle"
+preview_frame = false
+preview_time = 0.0
+position = Vector2(905.7164, -278.8911)
+scale = Vector2(0.92, 0.92)
+script = ExtResource("19_autoplay")
+
+[node name="ClickArea" type="Control" parent="GachaRoot/Portrait"]
+offset_left = -225.0
+offset_top = -460.0
+offset_right = 235.0
+offset_bottom = 345.0
+mouse_filter = 1
+mouse_default_cursor_shape = 2
+
+[node name="Hud" type="Node2D" parent="GachaRoot"]
+visible = false
+z_index = 10
+
+[node name="VoiceRow" type="Node2D" parent="GachaRoot/Hud"]
+position = Vector2(154, -134)
+
+[node name="Bar" parent="GachaRoot/Hud/VoiceRow" instance=ExtResource("6_left02")]
+
+[node name="VoiceActor" type="Label" parent="GachaRoot/Hud/VoiceRow"]
+offset_left = 33.37
+offset_top = -15.0
+offset_right = 337.37
+offset_bottom = 15.0
+scale = Vector2(0.82, 0.82)
+pivot_offset = Vector2(0, 15)
+text = "配音員：大西沙織"
+label_settings = SubResource("LabelSettings_gacha")
+vertical_alignment = 1
+
+[node name="JobRow" type="Node2D" parent="GachaRoot/Hud"]
+position = Vector2(154, -95)
+
+[node name="Bar" parent="GachaRoot/Hud/JobRow" instance=ExtResource("6_left02")]
+
+[node name="JobIcon" type="Node2D" parent="GachaRoot/Hud/JobRow"]
+position = Vector2(40.37, 0)
+scale = Vector2(0.78, 0.78)
+
+[node name="Shadow" type="Sprite2D" parent="GachaRoot/Hud/JobRow/JobIcon"]
+self_modulate = Color(0, 0, 0, 0.24705882)
+position = Vector2(2, 2)
+rotation = 1.5707963
+scale = Vector2(1.2375, 1.2375)
+texture = ExtResource("22_icon_shadow")
+
+[node name="Background" type="Sprite2D" parent="GachaRoot/Hud/JobRow/JobIcon"]
+self_modulate = Color(0.2, 0.2, 0.2, 1)
+scale = Vector2(2, 2)
+texture = ExtResource("20_job_bg")
+
+[node name="Icon" type="Sprite2D" parent="GachaRoot/Hud/JobRow/JobIcon"]
+scale = Vector2(0.7308, 0.7308)
+texture = ExtResource("15_job")
+
+[node name="JobName" type="Label" parent="GachaRoot/Hud/JobRow"]
+offset_left = 63.37
+offset_top = -15.0
+offset_right = 327.37
+offset_bottom = 15.0
+scale = Vector2(0.82, 0.82)
+pivot_offset = Vector2(0, 15)
+text = "決鬥家"
+label_settings = SubResource("LabelSettings_gacha")
+vertical_alignment = 1
+
+[node name="EgoRow" type="Node2D" parent="GachaRoot/Hud"]
+position = Vector2(154, -56)
+
+[node name="Bar" parent="GachaRoot/Hud/EgoRow" instance=ExtResource("6_left02")]
+
+[node name="EgoIcon" type="Node2D" parent="GachaRoot/Hud/EgoRow"]
+position = Vector2(40.37, 0)
+scale = Vector2(0.78, 0.78)
+
+[node name="Shadow" type="Sprite2D" parent="GachaRoot/Hud/EgoRow/EgoIcon"]
+self_modulate = Color(0, 0, 0, 0.24705882)
+position = Vector2(2, 2)
+rotation = 1.5707963
+scale = Vector2(1.2375, 1.2375)
+texture = ExtResource("22_icon_shadow")
+
+[node name="Background" type="Sprite2D" parent="GachaRoot/Hud/EgoRow/EgoIcon"]
+scale = Vector2(2.5, 0.9090909)
+texture = ExtResource("21_ego_bg")
+
+[node name="Icon" type="Sprite2D" parent="GachaRoot/Hud/EgoRow/EgoIcon"]
+scale = Vector2(0.6923, 0.6923)
+texture = ExtResource("16_ego")
+
+[node name="EgoName" type="Label" parent="GachaRoot/Hud/EgoRow"]
+offset_left = 63.37
+offset_top = -15.0
+offset_right = 327.37
+offset_bottom = 15.0
+scale = Vector2(0.82, 0.82)
+pivot_offset = Vector2(0, 15)
+text = "虛無"
+label_settings = SubResource("LabelSettings_gacha")
+vertical_alignment = 1
+
+[node name="SkipButton" type="Sprite2D" parent="GachaRoot/Hud"]
+position = Vector2(1240, -682)
+scale = Vector2(0.7875, 0.7875)
+texture = ExtResource("17_skip")
+
+[node name="ShareIcon" type="Sprite2D" parent="GachaRoot/Hud"]
+position = Vector2(1238, -620)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("18_share")

@@ -1,0 +1,61 @@
+yisol_attack_play2_b.png
+size: 700, 272
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+attack_p2_obake1
+  rotate: false
+  xy: 260, 180
+  size: 350, 90
+  orig: 350, 90
+  offset: 0, 0
+  index: -1
+attack_p2_obake1_g
+  rotate: false
+  xy: 260, 88
+  size: 350, 90
+  orig: 350, 90
+  offset: 0, 0
+  index: -1
+attack_p2_obake2
+  rotate: false
+  xy: 260, 3
+  size: 250, 83
+  orig: 250, 83
+  offset: 0, 0
+  index: -1
+attack_p2_obake2_g
+  rotate: true
+  xy: 612, 20
+  size: 250, 83
+  orig: 250, 83
+  offset: 0, 0
+  index: -1
+beam1
+  rotate: false
+  xy: 2, 5
+  size: 150, 7
+  orig: 150, 7
+  offset: 0, 0
+  index: -1
+beam2
+  rotate: false
+  xy: 512, 11
+  size: 150, 7
+  orig: 150, 7
+  offset: 0, 0
+  index: -1
+beam3
+  rotate: false
+  xy: 512, 2
+  size: 150, 7
+  orig: 150, 7
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 14
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1

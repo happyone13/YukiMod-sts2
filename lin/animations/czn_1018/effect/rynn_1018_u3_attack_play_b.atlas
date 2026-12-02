@@ -1,0 +1,257 @@
+rynn_1018_u3_attack_play_b.png
+size: 1888, 840
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+flash
+  rotate: false
+  xy: 976, 181
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+kaweric_glow_03
+  rotate: false
+  xy: 1731, 510
+  size: 149, 155
+  orig: 149, 155
+  offset: 0, 0
+  index: -1
+kaweric_glow_04
+  rotate: false
+  xy: 1738, 355
+  size: 138, 153
+  orig: 138, 153
+  offset: 0, 0
+  index: -1
+kaweric_glow_05
+  rotate: false
+  xy: 1719, 667
+  size: 158, 168
+  orig: 158, 168
+  offset: 0, 0
+  index: -1
+rose05_0
+  rotate: true
+  xy: 976, 8
+  size: 171, 168
+  orig: 171, 168
+  offset: 0, 0
+  index: -1
+rose05_1
+  rotate: true
+  xy: 1146, 8
+  size: 171, 168
+  orig: 171, 168
+  offset: 0, 0
+  index: -1
+rose05_2
+  rotate: true
+  xy: 1043, 664
+  size: 171, 168
+  orig: 171, 168
+  offset: 0, 0
+  index: -1
+rose05_3
+  rotate: true
+  xy: 1043, 491
+  size: 171, 168
+  orig: 171, 168
+  offset: 0, 0
+  index: -1
+rose05_4
+  rotate: true
+  xy: 1213, 664
+  size: 171, 168
+  orig: 171, 168
+  offset: 0, 0
+  index: -1
+rose05_5
+  rotate: true
+  xy: 1213, 491
+  size: 171, 168
+  orig: 171, 168
+  offset: 0, 0
+  index: -1
+rose06_0
+  rotate: true
+  xy: 1404, 219
+  size: 100, 94
+  orig: 100, 94
+  offset: 0, 0
+  index: -1
+rose06_1
+  rotate: true
+  xy: 1500, 219
+  size: 100, 94
+  orig: 100, 94
+  offset: 0, 0
+  index: -1
+rose06_2
+  rotate: true
+  xy: 1596, 219
+  size: 100, 94
+  orig: 100, 94
+  offset: 0, 0
+  index: -1
+rose06_3
+  rotate: true
+  xy: 1692, 219
+  size: 100, 94
+  orig: 100, 94
+  offset: 0, 0
+  index: -1
+rose06_4
+  rotate: true
+  xy: 1788, 253
+  size: 100, 94
+  orig: 100, 94
+  offset: 0, 0
+  index: -1
+rose07_0
+  rotate: true
+  xy: 1234, 317
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rose07_1
+  rotate: true
+  xy: 1316, 10
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rose07_2
+  rotate: true
+  xy: 1383, 663
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rose07_3
+  rotate: false
+  xy: 1383, 495
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rose07_4
+  rotate: true
+  xy: 1551, 663
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rose07_5
+  rotate: true
+  xy: 1402, 321
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rose07_6
+  rotate: false
+  xy: 1557, 495
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rose07_7
+  rotate: true
+  xy: 1484, 45
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rose07_8
+  rotate: true
+  xy: 1570, 321
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rose07_9
+  rotate: true
+  xy: 1652, 45
+  size: 172, 166
+  orig: 172, 166
+  offset: 0, 0
+  index: -1
+rynn_u3_obk2_b_main1
+  rotate: true
+  xy: 2, 350
+  size: 485, 172
+  orig: 485, 172
+  offset: 0, 0
+  index: -1
+rynn_u3_obk2_b_main2
+  rotate: false
+  xy: 2, 176
+  size: 485, 172
+  orig: 485, 172
+  offset: 0, 0
+  index: -1
+rynn_u3_obk2_b_main3
+  rotate: false
+  xy: 2, 2
+  size: 485, 172
+  orig: 485, 172
+  offset: 0, 0
+  index: -1
+rynn_u3_obk2_b_main4
+  rotate: true
+  xy: 176, 350
+  size: 485, 172
+  orig: 485, 172
+  offset: 0, 0
+  index: -1
+rynn_u3_obk2_b_main5
+  rotate: true
+  xy: 350, 350
+  size: 485, 172
+  orig: 485, 172
+  offset: 0, 0
+  index: -1
+rynn_u3_obk2_b_sub1
+  rotate: false
+  xy: 489, 176
+  size: 485, 172
+  orig: 485, 172
+  offset: 0, 0
+  index: -1
+rynn_u3_obk2_b_sub2
+  rotate: false
+  xy: 489, 2
+  size: 485, 172
+  orig: 485, 172
+  offset: 0, 0
+  index: -1
+rynn_u3_obk2_b_sub3
+  rotate: true
+  xy: 524, 350
+  size: 485, 172
+  orig: 485, 172
+  offset: 0, 0
+  index: -1
+rynn_u3_obk2_b_sub4
+  rotate: true
+  xy: 698, 350
+  size: 485, 172
+  orig: 485, 172
+  offset: 0, 0
+  index: -1
+rynn_u3_obk2b_b1
+  rotate: true
+  xy: 872, 439
+  size: 396, 169
+  orig: 396, 169
+  offset: 0, 0
+  index: -1
+shadow2
+  rotate: true
+  xy: 1234, 184
+  size: 131, 168
+  orig: 131, 168
+  offset: 0, 0
+  index: -1

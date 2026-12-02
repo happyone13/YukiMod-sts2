@@ -1,0 +1,103 @@
+ui_gacha_scene_01_5star.png
+size: 1944, 1484
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+circle10
+  rotate: false
+  xy: 964, 528
+  size: 952, 952
+  orig: 952, 952
+  offset: 0, 0
+  index: -1
+circle7
+  rotate: false
+  xy: 558, 6
+  size: 512, 512
+  orig: 512, 512
+  offset: 0, 0
+  index: -1
+circle8
+  rotate: false
+  xy: 1790, 2
+  size: 128, 128
+  orig: 128, 128
+  offset: 0, 0
+  index: -1
+circle9
+  rotate: false
+  xy: 2, 520
+  size: 960, 960
+  orig: 960, 960
+  offset: 0, 0
+  index: -1
+flare1
+  rotate: false
+  xy: 1072, 270
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+flare2
+  rotate: false
+  xy: 1072, 12
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+flare3
+  rotate: false
+  xy: 1330, 270
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+flare4
+  rotate: false
+  xy: 1330, 12
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+glow1
+  rotate: false
+  xy: 1588, 68
+  size: 200, 200
+  orig: 200, 200
+  offset: 0, 0
+  index: -1
+light1
+  rotate: false
+  xy: 1588, 270
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+light2
+  rotate: true
+  xy: 2, 6
+  size: 512, 554
+  orig: 512, 554
+  offset: 0, 0
+  index: -1
+star_5
+  rotate: false
+  xy: 1846, 432
+  size: 94, 94
+  orig: 94, 94
+  offset: 0, 0
+  index: -1
+star_base
+  rotate: false
+  xy: 1846, 362
+  size: 68, 68
+  orig: 68, 68
+  offset: 0, 0
+  index: -1
+star_base2
+  rotate: false
+  xy: 1790, 132
+  size: 136, 136
+  orig: 136, 136
+  offset: 0, 0
+  index: -1

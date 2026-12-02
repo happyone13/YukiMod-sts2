@@ -1,0 +1,47 @@
+rynn_1018_ug_skill_self_01_b.png
+size: 480, 816
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+fire12_2
+  rotate: false
+  xy: 260, 170
+  size: 207, 88
+  orig: 207, 88
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+impact99
+  rotate: false
+  xy: 2, 260
+  size: 236, 554
+  orig: 236, 554
+  offset: 0, 0
+  index: -1
+impact99_b
+  rotate: false
+  xy: 240, 260
+  size: 236, 554
+  orig: 236, 554
+  offset: 0, 0
+  index: -1
+kr_ptc_3
+  rotate: true
+  xy: 332, 131
+  size: 37, 60
+  orig: 37, 60
+  offset: 0, 0
+  index: -1
+light_line
+  rotate: false
+  xy: 260, 98
+  size: 70, 70
+  orig: 70, 70
+  offset: 0, 0
+  index: -1

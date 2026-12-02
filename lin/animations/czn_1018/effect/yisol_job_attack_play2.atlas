@@ -1,0 +1,89 @@
+yisol_job_attack_play2.png
+size: 392, 524
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+beam1
+  rotate: false
+  xy: 240, 4
+  size: 150, 7
+  orig: 150, 7
+  offset: 0, 0
+  index: -1
+beam2
+  rotate: false
+  xy: 2, 2
+  size: 150, 7
+  orig: 150, 7
+  offset: 0, 0
+  index: -1
+beam3
+  rotate: true
+  xy: 378, 371
+  size: 150, 7
+  orig: 150, 7
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 265
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+j_att_obake1
+  rotate: false
+  xy: 2, 206
+  size: 250, 57
+  orig: 250, 57
+  offset: 0, 0
+  index: -1
+j_att_obake2
+  rotate: true
+  xy: 254, 13
+  size: 250, 57
+  orig: 250, 57
+  offset: 0, 0
+  index: -1
+j_att_obake3
+  rotate: true
+  xy: 260, 271
+  size: 250, 57
+  orig: 250, 57
+  offset: 0, 0
+  index: -1
+j_att_obake_g1
+  rotate: true
+  xy: 319, 271
+  size: 250, 57
+  orig: 250, 57
+  offset: 0, 0
+  index: -1
+j_att_obake_g2
+  rotate: false
+  xy: 2, 147
+  size: 250, 57
+  orig: 250, 57
+  offset: 0, 0
+  index: -1
+j_att_obake_g3
+  rotate: false
+  xy: 2, 88
+  size: 250, 57
+  orig: 250, 57
+  offset: 0, 0
+  index: -1
+weapon_7
+  rotate: true
+  xy: 313, 33
+  size: 236, 75
+  orig: 236, 75
+  offset: 0, 0
+  index: -1
+weapon_8
+  rotate: false
+  xy: 2, 11
+  size: 236, 75
+  orig: 236, 75
+  offset: 0, 0
+  index: -1

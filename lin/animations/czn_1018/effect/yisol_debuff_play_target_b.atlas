@@ -1,0 +1,187 @@
+yisol_debuff_play_target_b.png
+size: 1528, 1048
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+ball1_1
+  rotate: false
+  xy: 1453, 982
+  size: 70, 61
+  orig: 70, 61
+  offset: 0, 0
+  index: -1
+ball1_2
+  rotate: false
+  xy: 1453, 919
+  size: 70, 61
+  orig: 70, 61
+  offset: 0, 0
+  index: -1
+ball1_3
+  rotate: false
+  xy: 1453, 856
+  size: 70, 61
+  orig: 70, 61
+  offset: 0, 0
+  index: -1
+ball1_4
+  rotate: false
+  xy: 1453, 793
+  size: 70, 61
+  orig: 70, 61
+  offset: 0, 0
+  index: -1
+ball2_1
+  rotate: false
+  xy: 1025, 2
+  size: 46, 57
+  orig: 46, 57
+  offset: 0, 0
+  index: -1
+ball2_2
+  rotate: false
+  xy: 1073, 2
+  size: 46, 57
+  orig: 46, 57
+  offset: 0, 0
+  index: -1
+ball2_3
+  rotate: false
+  xy: 1121, 2
+  size: 46, 57
+  orig: 46, 57
+  offset: 0, 0
+  index: -1
+ball4_1
+  rotate: true
+  xy: 1431, 286
+  size: 48, 55
+  orig: 48, 55
+  offset: 0, 0
+  index: -1
+ball4_2
+  rotate: true
+  xy: 1431, 336
+  size: 51, 56
+  orig: 51, 56
+  offset: 0, 0
+  index: -1
+energy_c_01
+  rotate: false
+  xy: 2, 2
+  size: 219, 293
+  orig: 219, 293
+  offset: 0, 0
+  index: -1
+energy_c_02
+  rotate: false
+  xy: 778, 29
+  size: 245, 276
+  orig: 245, 276
+  offset: 0, 0
+  index: -1
+energy_c_03
+  rotate: true
+  xy: 1156, 418
+  size: 223, 269
+  orig: 223, 269
+  offset: 0, 0
+  index: -1
+energy_c_04
+  rotate: false
+  xy: 223, 3
+  size: 236, 292
+  orig: 236, 292
+  offset: 0, 0
+  index: -1
+energy_c_05
+  rotate: false
+  xy: 920, 323
+  size: 234, 318
+  orig: 234, 318
+  offset: 0, 0
+  index: -1
+energy_c_06
+  rotate: true
+  xy: 461, 14
+  size: 281, 315
+  orig: 281, 315
+  offset: 0, 0
+  index: -1
+energy_c_07
+  rotate: false
+  xy: 653, 307
+  size: 265, 334
+  orig: 265, 334
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1156, 160
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+hit_imp1_3
+  rotate: true
+  xy: 653, 643
+  size: 400, 398
+  orig: 400, 398
+  offset: 0, 0
+  index: -1
+hit_imp1_4
+  rotate: true
+  xy: 1053, 643
+  size: 400, 398
+  orig: 400, 398
+  offset: 0, 0
+  index: -1
+particle
+  rotate: true
+  xy: 2, 297
+  size: 746, 649
+  orig: 746, 649
+  offset: 0, 0
+  index: -1
+selfling_1
+  rotate: false
+  xy: 1025, 192
+  size: 129, 129
+  orig: 129, 129
+  offset: 0, 0
+  index: -1
+selfling_2
+  rotate: false
+  xy: 1025, 61
+  size: 129, 129
+  orig: 129, 129
+  offset: 0, 0
+  index: -1
+selfling_3
+  rotate: false
+  xy: 1169, 29
+  size: 129, 129
+  orig: 129, 129
+  offset: 0, 0
+  index: -1
+selfling_4
+  rotate: false
+  xy: 1300, 29
+  size: 129, 129
+  orig: 129, 129
+  offset: 0, 0
+  index: -1
+shoot11_1
+  rotate: false
+  xy: 1453, 591
+  size: 66, 200
+  orig: 66, 200
+  offset: 0, 0
+  index: -1
+shoot11_2
+  rotate: false
+  xy: 1427, 389
+  size: 66, 200
+  orig: 66, 200
+  offset: 0, 0
+  index: -1

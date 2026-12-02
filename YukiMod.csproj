@@ -77,7 +77,7 @@
   </PropertyGroup>
 
   <PropertyGroup>
-    <NoWarn>$(NoWarn);MSB3270</NoWarn>
+    <NoWarn>$(NoWarn);MSB3270;CS0436</NoWarn>
     <DefineConstants Condition="'$(Sts2TargetVersion)' == '107'">$(DefineConstants);STS2_107</DefineConstants>
     <DefineConstants Condition="'$(Sts2TargetVersion)' == '108'">$(DefineConstants);STS2_108</DefineConstants>
     <DefineConstants Condition="'$(Sts2TargetVersion)' == '109'">$(DefineConstants);STS2_109</DefineConstants>
@@ -110,12 +110,19 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Krafs.Publicizer" Version="2.2.1" PrivateAssets="all" />
     <PackageReference Include="STS2.RitsuLib" Version="$(RitsuLibVersion)" GeneratePathProperty="true" PrivateAssets="All" />
     <AdditionalFiles Include="YukiMod/localization/**/*.json" />
   </ItemGroup>
 
   <ItemGroup>
+    <Publicize Include="sts2" IncludeVirtualMembers="false" IncludeCompilerGeneratedMembers="false" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Compile Remove="YukiMod/**" />
+    <Compile Remove="lin/**" />
+    <Compile Remove="linCode/Cards/**;linCode/Relics/**;linCode/Characters/linCharacter.cs;linCode/Characters/*Pool.cs" />
     <Compile Remove=".godot/**" />
     <Compile Remove="tmp/**" />
     <Compile Remove="tests/**" />
@@ -124,6 +131,7 @@
     <Compile Remove="shaders/**" />
     <Compile Remove="images/**" />
     <EmbeddedResource Remove="YukiMod/**" />
+    <EmbeddedResource Remove="lin/**" />
     <EmbeddedResource Remove=".godot/**" />
     <EmbeddedResource Remove="tmp/**" />
     <EmbeddedResource Remove="tests/**" />
@@ -140,6 +148,7 @@
     <None Include="YukiMod.json" />
     <None Include="project.godot" />
     <None Include="YukiMod/**" />
+    <None Include="lin/**" />
   </ItemGroup>
 
   <ItemGroup>

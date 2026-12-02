@@ -1,0 +1,103 @@
+rynn_1018_ug_skill_glow2.png
+size: 1304, 2000
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 179, 179
+  orig: 179, 179
+  offset: 0, 0
+  index: -1
+heal_3
+  rotate: true
+  xy: 183, 12
+  size: 169, 183
+  orig: 169, 183
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_02_01
+  rotate: false
+  xy: 2, 1635
+  size: 571, 361
+  orig: 571, 361
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_02_02
+  rotate: false
+  xy: 2, 1272
+  size: 571, 361
+  orig: 571, 361
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_02_03
+  rotate: false
+  xy: 2, 909
+  size: 571, 361
+  orig: 571, 361
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_02_04
+  rotate: false
+  xy: 2, 546
+  size: 571, 361
+  orig: 571, 361
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_02_05
+  rotate: false
+  xy: 2, 183
+  size: 571, 361
+  orig: 571, 361
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_02_06
+  rotate: true
+  xy: 575, 183
+  size: 571, 361
+  orig: 571, 361
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_02_07
+  rotate: true
+  xy: 575, 1425
+  size: 571, 361
+  orig: 571, 361
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_02_08
+  rotate: true
+  xy: 575, 852
+  size: 571, 361
+  orig: 571, 361
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_02_09
+  rotate: true
+  xy: 938, 183
+  size: 571, 361
+  orig: 571, 361
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_02_10
+  rotate: true
+  xy: 938, 756
+  size: 571, 361
+  orig: 571, 361
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_02_11
+  rotate: true
+  xy: 938, 1425
+  size: 571, 361
+  orig: 571, 361
+  offset: 0, 0
+  index: -1
+rynn_ug_glow_03
+  rotate: false
+  xy: 368, 128
+  size: 456, 53
+  orig: 456, 53
+  offset: 0, 0
+  index: -1

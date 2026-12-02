@@ -5,6 +5,7 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Animation;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
 using MegaCrit.Sts2.Core.Logging;
+using YukiMod.YukiModCode.Mechanics.Skins;
 using YukiCharacterModel = YukiMod.YukiModCode.Character.YukiMod;
 
 namespace YukiMod.YukiModCode.Mechanics.Animation;
@@ -32,7 +33,7 @@ public static class YukiRandomAttackCastAnimPatch
 	[HarmonyPostfix]
 	public static void Postfix(MegaSprite controller, ref CreatureAnimator? __result)
 	{
-		if (controller == null || __result == null)
+		if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime || controller == null || __result == null)
 		{
 			return;
 		}

@@ -1,0 +1,153 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://lin/scenes/vfx/cfx_player.gd" id="1_ext"]
+[ext_resource type="SpineSkeletonDataResource" path="res://lin/animations/czn_1018/effect/yisol_attack_play_target_skel_data.tres" id="2_ext"]
+[ext_resource type="Texture2D" path="res://lin/images/czn_1018/particle/pati_03.png" id="3_ext"]
+
+[sub_resource type="CanvasItemMaterial" id="1_sub"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="2_sub"]
+offsets = PackedFloat32Array(0, 0.4328859, 1)
+colors = PackedColorArray(1, 0.9764706, 0.6941177, 1, 0.9098039, 0.5803922, 1, 1, 0.6196079, 0.6470588, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="3_sub"]
+gradient = SubResource("2_sub")
+width = 256
+
+[sub_resource type="Curve" id="4_sub"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="5_sub"]
+curve = SubResource("4_sub")
+
+[sub_resource type="ParticleProcessMaterial" id="6_sub"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(300, 1, 0)
+emission_shape_offset = Vector3(0, -0, 0)
+direction = Vector3(1, -0, 0)
+spread = 0
+gravity = Vector3(0, -0, 0)
+initial_velocity_min = 50
+initial_velocity_max = 150
+lifetime_randomness = 0.90909091
+color_ramp = SubResource("3_sub")
+angle_min = 0
+angle_max = 0
+angular_velocity_min = 0
+angular_velocity_max = 0
+radial_accel_min = 5
+radial_accel_max = 5
+tangential_accel_min = -5
+tangential_accel_max = -5
+scale_min = 0.01
+scale_max = 2.99
+scale_curve = SubResource("5_sub")
+
+[sub_resource type="Gradient" id="7_sub"]
+offsets = PackedFloat32Array(0, 0.01677852, 0.3120805, 0.9731544, 1)
+colors = PackedColorArray(0.7568628, 0.2431373, 0.1176471, 1, 0.9843137, 1, 0, 1, 1, 0.3803922, 0.6392157, 1, 1, 0, 0.04313726, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="8_sub"]
+gradient = SubResource("7_sub")
+width = 256
+
+[sub_resource type="Curve" id="9_sub"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="10_sub"]
+curve = SubResource("9_sub")
+
+[sub_resource type="ParticleProcessMaterial" id="11_sub"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(300, 1, 0)
+emission_shape_offset = Vector3(0, -0, 0)
+direction = Vector3(1, -0, 0)
+spread = 0
+gravity = Vector3(0, -0, 0)
+initial_velocity_min = 50
+initial_velocity_max = 150
+lifetime_randomness = 0.90909091
+color_ramp = SubResource("8_sub")
+angle_min = 0
+angle_max = 0
+angular_velocity_min = 0
+angular_velocity_max = 0
+radial_accel_min = 5
+radial_accel_max = 5
+tangential_accel_min = -5
+tangential_accel_max = -5
+scale_min = 0.01
+scale_max = 2.99
+scale_curve = SubResource("10_sub")
+
+[node name="yisol_attack_play_target" type="Node2D"]
+script = ExtResource("1_ext")
+metadata/czn_source = "yisol_attack_play_target.cfx"
+
+[node name="01_yisol_attack_play_target" type="SpineSprite" parent="."]
+position = Vector2(0, -0)
+rotation = 0
+scale = Vector2(1, 1)
+z_index = 1
+modulate = Color(1, 1, 1, 1)
+metadata/cfx_z = 1
+metadata/cfx_source = "yisol_attack_play_target"
+metadata/cfx_delay = Vector2(0, 0)
+metadata/cfx_lifetime = Vector2(0, 0)
+skeleton_data_res = ExtResource("2_ext")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = false
+metadata/cfx_animation = "animation"
+metadata/cfx_loop = false
+metadata/cfx_speed = 1
+
+[node name="02_yisol_attack_play_target_par1" type="Node2D" parent="."]
+position = Vector2(0, -0)
+rotation = -6.0142126
+scale = Vector2(1, 1)
+z_index = 2
+modulate = Color(1, 1, 1, 1)
+metadata/cfx_z = 2
+metadata/cfx_source = "yisol_attack_play_target_par1"
+metadata/cfx_delay = Vector2(0.2, 0.2)
+metadata/cfx_lifetime = Vector2(0, 0)
+
+[node name="Emitter_01_noname3_colorblend_0" type="GPUParticles2D" parent="02_yisol_attack_play_target_par1"]
+emitting = false
+material = SubResource("1_sub")
+process_material = SubResource("6_sub")
+texture = ExtResource("3_ext")
+amount = 11
+lifetime = 1.1
+local_coords = false
+preprocess = 0
+speed_scale = 1
+scale = Vector2(1, 1)
+visibility_rect = Rect2(-2048, -2048, 4096, 4096)
+metadata/cfx_emitter_delay = Vector2(0, 0)
+metadata/cfx_emitter_index = 1
+metadata/cfx_emitter_duration = -1
+metadata/cfx_burning_type = 1
+
+[node name="Emitter_01_noname3_colorblend_1" type="GPUParticles2D" parent="02_yisol_attack_play_target_par1"]
+emitting = false
+material = SubResource("1_sub")
+process_material = SubResource("11_sub")
+texture = ExtResource("3_ext")
+amount = 11
+lifetime = 1.1
+local_coords = false
+preprocess = 0
+speed_scale = 1
+scale = Vector2(1, 1)
+visibility_rect = Rect2(-2048, -2048, 4096, 4096)
+metadata/cfx_emitter_delay = Vector2(0, 0)
+metadata/cfx_emitter_index = 1
+metadata/cfx_emitter_duration = -1
+metadata/cfx_burning_type = 1

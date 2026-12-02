@@ -1,0 +1,54 @@
+yisol_buff_play2.png
+size: 304, 876
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+beam4
+  rotate: true
+  xy: 264, 470
+  size: 402, 23
+  orig: 402, 23
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 354
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+light_star2
+  rotate: true
+  xy: 2, 2
+  size: 350, 299
+  orig: 350, 299
+  offset: 0, 0
+  index: -1
+selfling_1
+  rotate: false
+  xy: 2, 743
+  size: 129, 129
+  orig: 129, 129
+  offset: 0, 0
+  index: -1
+selfling_2
+  rotate: false
+  xy: 133, 743
+  size: 129, 129
+  orig: 129, 129
+  offset: 0, 0
+  index: -1
+selfling_3
+  rotate: false
+  xy: 2, 612
+  size: 129, 129
+  orig: 129, 129
+  offset: 0, 0
+  index: -1
+selfling_4
+  rotate: false
+  xy: 133, 612
+  size: 129, 129
+  orig: 129, 129
+  offset: 0, 0
+  index: -1

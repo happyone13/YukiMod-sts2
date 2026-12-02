@@ -1,0 +1,138 @@
+ui_collapse_screen_eff_down.png
+size: 1924, 1156
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+cloud1
+  rotate: false
+  xy: 821, 388
+  size: 331, 249
+  orig: 331, 249
+  offset: 0, 0
+  index: -1
+cloud2
+  rotate: false
+  xy: 606, 384
+  size: 213, 232
+  orig: 213, 232
+  offset: 0, 0
+  index: -1
+cloud3
+  rotate: true
+  xy: 1345, 20
+  size: 393, 219
+  orig: 393, 219
+  offset: 0, 0
+  index: -1
+cloud4
+  rotate: false
+  xy: 1154, 415
+  size: 424, 222
+  orig: 424, 222
+  offset: 0, 0
+  index: -1
+cloud6
+  rotate: false
+  xy: 385, 384
+  size: 219, 232
+  orig: 219, 232
+  offset: 0, 0
+  index: -1
+down
+  rotate: true
+  xy: 1229, 639
+  size: 512, 164
+  orig: 512, 164
+  offset: 0, 0
+  index: -1
+grad3
+  rotate: false
+  xy: 1566, 42
+  size: 200, 200
+  orig: 200, 200
+  offset: 0, 0
+  index: -1
+grad4
+  rotate: true
+  xy: 1395, 639
+  size: 512, 147
+  orig: 512, 147
+  offset: 0, 0
+  index: -1
+grad5
+  rotate: true
+  xy: 885, 639
+  size: 512, 171
+  orig: 512, 171
+  offset: 0, 0
+  index: -1
+grad6
+  rotate: true
+  xy: 1058, 639
+  size: 512, 169
+  orig: 512, 169
+  offset: 0, 0
+  index: -1
+pati1
+  rotate: true
+  xy: 2, 373
+  size: 778, 381
+  orig: 778, 381
+  offset: 0, 0
+  index: -1
+pati2
+  rotate: false
+  xy: 395, 2
+  size: 352, 380
+  orig: 352, 380
+  offset: 0, 0
+  index: -1
+pati3
+  rotate: true
+  xy: 385, 618
+  size: 533, 311
+  orig: 533, 311
+  offset: 0, 0
+  index: -1
+pati5
+  rotate: false
+  xy: 1580, 720
+  size: 340, 431
+  orig: 340, 431
+  offset: 0, 0
+  index: -1
+pati6
+  rotate: false
+  xy: 1054, 35
+  size: 289, 351
+  orig: 289, 351
+  offset: 0, 0
+  index: -1
+pati7
+  rotate: true
+  xy: 749, 28
+  size: 354, 303
+  orig: 354, 303
+  offset: 0, 0
+  index: -1
+pati8
+  rotate: false
+  xy: 1580, 244
+  size: 332, 474
+  orig: 332, 474
+  offset: 0, 0
+  index: -1
+pati9
+  rotate: false
+  xy: 2, 6
+  size: 391, 365
+  orig: 391, 365
+  offset: 0, 0
+  index: -1
+right
+  rotate: false
+  xy: 698, 639
+  size: 185, 512
+  orig: 185, 512
+  offset: 0, 0
+  index: -1

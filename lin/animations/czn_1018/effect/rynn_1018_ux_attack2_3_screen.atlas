@@ -1,0 +1,110 @@
+rynn_1018_ux_attack2_3_screen.png
+size: 1992, 488
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+flash
+  rotate: false
+  xy: 1486, 230
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+grad4
+  rotate: false
+  xy: 1861, 121
+  size: 125, 143
+  orig: 125, 143
+  offset: 0, 0
+  index: -1
+highlight1
+  rotate: true
+  xy: 1861, 266
+  size: 220, 110
+  orig: 220, 110
+  offset: 0, 0
+  index: -1
+rect1
+  rotate: false
+  xy: 1784, 25
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
+smoke25
+  rotate: true
+  xy: 449, 156
+  size: 330, 590
+  orig: 330, 590
+  offset: 0, 0
+  index: -1
+smoketrail1
+  rotate: true
+  xy: 449, 79
+  size: 75, 443
+  orig: 75, 443
+  offset: 0, 0
+  index: -1
+smoketrail2
+  rotate: true
+  xy: 449, 2
+  size: 75, 443
+  orig: 75, 443
+  offset: 0, 0
+  index: -1
+smoketrail3
+  rotate: true
+  xy: 894, 79
+  size: 75, 443
+  orig: 75, 443
+  offset: 0, 0
+  index: -1
+smoketrail4
+  rotate: true
+  xy: 894, 2
+  size: 75, 443
+  orig: 75, 443
+  offset: 0, 0
+  index: -1
+smoketrail_b1
+  rotate: true
+  xy: 1041, 157
+  size: 75, 443
+  orig: 75, 443
+  offset: 0, 0
+  index: -1
+smoketrail_b2
+  rotate: true
+  xy: 1339, 80
+  size: 75, 443
+  orig: 75, 443
+  offset: 0, 0
+  index: -1
+smoketrail_b3
+  rotate: true
+  xy: 1339, 3
+  size: 75, 443
+  orig: 75, 443
+  offset: 0, 0
+  index: -1
+smoketrail_b4
+  rotate: false
+  xy: 1784, 43
+  size: 75, 443
+  orig: 75, 443
+  offset: 0, 0
+  index: -1
+wind5
+  rotate: true
+  xy: 2, 5
+  size: 481, 445
+  orig: 481, 445
+  offset: 0, 0
+  index: -1
+wind61
+  rotate: false
+  xy: 1041, 234
+  size: 398, 252
+  orig: 398, 252
+  offset: 0, 0
+  index: -1

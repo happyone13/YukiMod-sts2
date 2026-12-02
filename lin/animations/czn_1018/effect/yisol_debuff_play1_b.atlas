@@ -1,0 +1,54 @@
+yisol_debuff_play1_b.png
+size: 556, 276
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 16
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+ram_wind_10_01
+  rotate: true
+  xy: 260, 2
+  size: 54, 96
+  orig: 54, 96
+  offset: 0, 0
+  index: -1
+ram_wind_10_02
+  rotate: true
+  xy: 358, 2
+  size: 54, 96
+  orig: 54, 96
+  offset: 0, 0
+  index: -1
+ram_wind_10_03
+  rotate: true
+  xy: 456, 2
+  size: 54, 96
+  orig: 54, 96
+  offset: 0, 0
+  index: -1
+ram_wind_14_01
+  rotate: true
+  xy: 260, 202
+  size: 70, 262
+  orig: 70, 262
+  offset: 0, 0
+  index: -1
+ram_wind_14_02
+  rotate: true
+  xy: 260, 130
+  size: 70, 262
+  orig: 70, 262
+  offset: 0, 0
+  index: -1
+ram_wind_14_03
+  rotate: true
+  xy: 260, 58
+  size: 70, 262
+  orig: 70, 262
+  offset: 0, 0
+  index: -1

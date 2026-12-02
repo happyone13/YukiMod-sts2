@@ -1,0 +1,54 @@
+rynn_1018_ug_all_4.png
+size: 384, 728
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+r_finger_01_1
+  rotate: false
+  xy: 309, 199
+  size: 59, 47
+  orig: 67, 61
+  offset: 5, 7
+  index: -1
+r_finger_02
+  rotate: false
+  xy: 292, 496
+  size: 79, 83
+  orig: 86, 91
+  offset: 0, 5
+  index: -1
+r_finger_03
+  rotate: false
+  xy: 294, 580
+  size: 66, 55
+  orig: 73, 69
+  offset: 0, 7
+  index: -1
+r_finger_04
+  rotate: false
+  xy: 2, 32
+  size: 103, 82
+  orig: 115, 94
+  offset: 4, 6
+  index: -1
+r_leg_01
+  rotate: false
+  xy: 2, 3
+  size: 374, 718
+  orig: 374, 718
+  offset: 0, 0
+  index: -1
+r_weapon_01_2
+  rotate: true
+  xy: 210, 246
+  size: 303, 165
+  orig: 303, 165
+  offset: 0, 0
+  index: -1
+r_weapon_acc_01
+  rotate: false
+  xy: 2, 4
+  size: 222, 185
+  orig: 222, 188
+  offset: 0, 3
+  index: -1

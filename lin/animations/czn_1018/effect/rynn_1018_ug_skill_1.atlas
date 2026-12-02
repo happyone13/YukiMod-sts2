@@ -1,0 +1,61 @@
+rynn_1018_ug_skill_1.png
+size: 892, 1036
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+flash
+  rotate: false
+  xy: 2, 2
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+heal_3
+  rotate: true
+  xy: 260, 16
+  size: 242, 261
+  orig: 242, 261
+  offset: 0, 0
+  index: -1
+light_line
+  rotate: false
+  xy: 370, 294
+  size: 70, 70
+  orig: 70, 70
+  offset: 0, 0
+  index: -1
+rynn_wind_08_1
+  rotate: true
+  xy: 569, 36
+  size: 334, 190
+  orig: 334, 190
+  offset: 0, 0
+  index: -1
+rynn_wind_09_1
+  rotate: true
+  xy: 2, 260
+  size: 773, 366
+  orig: 773, 366
+  offset: 0, 0
+  index: -1
+rynn_wind_10_1
+  rotate: true
+  xy: 569, 372
+  size: 661, 320
+  orig: 661, 320
+  offset: 0, 0
+  index: -1
+rynn_wind_11
+  rotate: true
+  xy: 761, 42
+  size: 328, 53
+  orig: 328, 53
+  offset: 0, 0
+  index: -1
+rynn_wind_12_1
+  rotate: true
+  xy: 370, 366
+  size: 667, 197
+  orig: 667, 197
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,40 @@
+liveevent_1018_bg_b_01.png
+size: 1628, 1380
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+bg
+  rotate: false
+  xy: 2, 608
+  size: 1621, 769
+  orig: 1621, 769
+  offset: 0, 0
+  index: -1
+bg_l_01
+  rotate: false
+  xy: 976, 8
+  size: 277, 300
+  orig: 277, 300
+  offset: 0, 0
+  index: -1
+bg_l_02
+  rotate: false
+  xy: 1255, 19
+  size: 247, 277
+  orig: 247, 277
+  offset: 0, 0
+  index: -1
+dust_01
+  rotate: true
+  xy: 2, 2
+  size: 604, 651
+  orig: 604, 651
+  offset: 0, 0
+  index: -1
+dust_02
+  rotate: false
+  xy: 655, 88
+  size: 335, 518
+  orig: 335, 518
+  offset: 0, 0
+  index: -1

@@ -14,6 +14,7 @@ using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Cards.Holders;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Runs;
+using YukiMod.YukiModCode.Mechanics.Skins;
 using YukiMod.YukiModCode.Services;
 
 namespace YukiMod.YukiModCode.Mechanics.CardHoldOverlay;
@@ -31,6 +32,11 @@ public static class YukiBattleReadyOverlayPatches
 
 	public static void AfterBeforeCombatStart(IRunState runState, ICombatState? combatState)
 	{
+		if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
+		{
+			return;
+		}
+
 		try
 		{
 			Player? me = LocalContext.GetMe(runState);
@@ -51,6 +57,11 @@ public static class YukiBattleReadyOverlayPatches
 
 	public static void AfterCombatVictory(IRunState runState, ICombatState? combatState)
 	{
+		if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
+		{
+			return;
+		}
+
 		try
 		{
 			Player? me = LocalContext.GetMe(runState);
@@ -147,6 +158,11 @@ public static class YukiBattleReadyOverlayPatches
 
 	public static void AfterDeathPostfix(IRunState runState, ICombatState? combatState, Creature creature, bool wasRemovalPrevented, float deathAnimLength)
 	{
+		if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
+		{
+			return;
+		}
+
 		try
 		{
 			if (creature == null || !creature.IsPlayer)
@@ -178,6 +194,11 @@ public static class YukiBattleReadyOverlayPatches
 	[HarmonyPostfix]
 	public static void AfterMouseCardPlayStart(NMouseCardPlay __instance)
 	{
+		if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
+		{
+			return;
+		}
+
 		try
 		{
 			CardModel? card = __instance.Holder?.CardModel;
@@ -197,6 +218,11 @@ public static class YukiBattleReadyOverlayPatches
 	[HarmonyPostfix]
 	public static void AfterHandFocus(NHandCardHolder __instance)
 	{
+		if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
+		{
+			return;
+		}
+
 		try
 		{
 			CardModel? card = __instance.CardModel;
@@ -216,6 +242,11 @@ public static class YukiBattleReadyOverlayPatches
 	[HarmonyPostfix]
 	public static void AfterHandUnfocus(NHandCardHolder __instance)
 	{
+		if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
+		{
+			return;
+		}
+
 		try
 		{
 			CardModel? card = __instance.CardModel;
@@ -235,6 +266,11 @@ public static class YukiBattleReadyOverlayPatches
 	[HarmonyPostfix]
 	public static void AfterHandMousePressed(NHandCardHolder __instance, InputEvent inputEvent)
 	{
+		if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
+		{
+			return;
+		}
+
 		try
 		{
 			if (inputEvent is not InputEventMouseButton btn || btn.ButtonIndex != MouseButton.Left)
@@ -259,6 +295,11 @@ public static class YukiBattleReadyOverlayPatches
 	[HarmonyPostfix]
 	public static void AfterHandHoverEffects(NHandCardHolder __instance, bool isHovered)
 	{
+		if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
+		{
+			return;
+		}
+
 		try
 		{
 			CardModel? card = __instance.CardModel;
@@ -291,7 +332,7 @@ public static class YukiBattleReadyOverlayPatches
 
 	public static void BeforeCardPlayedPrefix(CombatState combatState, CardPlay cardPlay)
 	{
-		if (!cardPlay.IsFirstInSeries)
+		if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime || !cardPlay.IsFirstInSeries)
 			return;
 
 		try
@@ -311,7 +352,7 @@ public static class YukiBattleReadyOverlayPatches
 
 	public static void AfterBeforeCardPlayedPostfix(CombatState combatState, CardPlay cardPlay)
 	{
-		if (!cardPlay.IsFirstInSeries)
+		if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime || !cardPlay.IsFirstInSeries)
 			return;
 
 		try
@@ -403,6 +444,11 @@ public static class YukiBattleReadyOverlayPatches
 	[HarmonyPostfix]
 	public static void AfterCancelPlayCard(NCardPlay __instance)
 	{
+		if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
+		{
+			return;
+		}
+
 		try
 		{
 			CardModel? card = __instance.Holder?.CardModel;
@@ -422,6 +468,11 @@ public static class YukiBattleReadyOverlayPatches
 	[HarmonyPostfix]
 	public static void AfterControllerPlayStart(NControllerCardPlay __instance)
 	{
+		if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
+		{
+			return;
+		}
+
 		try
 		{
 			CardModel? card = __instance.Holder?.CardNode?.Model;
@@ -441,6 +492,11 @@ public static class YukiBattleReadyOverlayPatches
 	[HarmonyPostfix]
 	public static void AfterControllerInput(NControllerCardPlay __instance, InputEvent inputEvent)
 	{
+		if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
+		{
+			return;
+		}
+
 		try
 		{
 			if (inputEvent is not InputEventAction { Pressed: true } action)

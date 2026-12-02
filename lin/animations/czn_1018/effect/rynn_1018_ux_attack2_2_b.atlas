@@ -1,0 +1,19 @@
+rynn_1018_ux_attack2_2_b.png
+size: 360, 136
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+akkad_smoke_07_01
+  rotate: false
+  xy: 2, 8
+  size: 300, 121
+  orig: 300, 121
+  offset: 0, 0
+  index: -1
+shadow5
+  rotate: true
+  xy: 304, 2
+  size: 127, 52
+  orig: 127, 52
+  offset: 0, 0
+  index: -1

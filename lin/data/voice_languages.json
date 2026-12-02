@@ -1,0 +1,18 @@
+{
+  "defaultLanguage": "ja",
+  "fallbackLanguage": "ja",
+  "languages": [
+    {
+      "id": "ja",
+      "directory": "1018_voc_ja[0]"
+    },
+    {
+      "id": "ko",
+      "directory": "1018_voc_ko[0]"
+    },
+    {
+      "id": "zhs",
+      "directory": "1018_voc_zhs[0]"
+    }
+  ]
+}

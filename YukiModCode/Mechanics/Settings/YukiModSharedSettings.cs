@@ -19,6 +19,7 @@ public static class YukiModSharedSettings
 	private static readonly string SharedCombatEffectsEnabledKey = SharedDomainKeyPrefix + "ACTION_VFX_ENABLED";
 	private static readonly string SharedUltimateCinematicsEnabledKey = SharedDomainKeyPrefix + "ULTIMATE_CINEMATICS_ENABLED";
 	private static readonly string SharedDynamicCardPortraitsEnabledKey = SharedDomainKeyPrefix + "DYNAMIC_CARD_PORTRAITS_ENABLED";
+	private static readonly string SharedSelectedSkinIdKey = SharedDomainKeyPrefix + "SELECTED_SKIN_ID";
 
 	private static int _settingsLoaded;
 	private static float _voiceVolume = 0.8f;
@@ -29,6 +30,7 @@ public static class YukiModSharedSettings
 	private static bool _combatEffectsEnabled = true;
 	private static bool _ultimateCinematicsEnabled = true;
 	private static bool _dynamicCardPortraitsEnabled = true;
+	private static string _selectedSkinId = "yuki";
 
 	public static event Action<bool>? CombatEffectsEnabledChanged;
 
@@ -101,6 +103,15 @@ public static class YukiModSharedSettings
 		{
 			EnsureSettingsLoaded();
 			return GetSharedBool(SharedDynamicCardPortraitsEnabledKey, _dynamicCardPortraitsEnabled);
+		}
+	}
+
+	public static string SelectedSkinId
+	{
+		get
+		{
+			EnsureSettingsLoaded();
+			return GetSharedString(SharedSelectedSkinIdKey, _selectedSkinId);
 		}
 	}
 
@@ -203,6 +214,17 @@ public static class YukiModSharedSettings
 		}
 	}
 
+	public static void SetSelectedSkinId(string? value, bool persist)
+	{
+		EnsureSettingsLoaded();
+		_selectedSkinId = string.IsNullOrWhiteSpace(value) ? "yuki" : value.Trim();
+		SetSharedString(SharedSelectedSkinIdKey, _selectedSkinId);
+		if (persist)
+		{
+			Save();
+		}
+	}
+
 	public static void EnsureSettingsLoaded()
 	{
 		if (System.Threading.Interlocked.Exchange(ref _settingsLoaded, 1) != 0)
@@ -223,6 +245,7 @@ public static class YukiModSharedSettings
 				_combatEffectsEnabled = true;
 				_ultimateCinematicsEnabled = true;
 				_dynamicCardPortraitsEnabled = true;
+				_selectedSkinId = "yuki";
 			}
 			else
 			{
@@ -238,6 +261,7 @@ public static class YukiModSharedSettings
 			SetSharedBool(SharedCombatEffectsEnabledKey, _combatEffectsEnabled);
 			SetSharedBool(SharedUltimateCinematicsEnabledKey, _ultimateCinematicsEnabled);
 			SetSharedBool(SharedDynamicCardPortraitsEnabledKey, _dynamicCardPortraitsEnabled);
+			SetSharedString(SharedSelectedSkinIdKey, _selectedSkinId);
 		}
 		catch (Exception ex)
 		{
@@ -249,6 +273,7 @@ public static class YukiModSharedSettings
 			_combatEffectsEnabled = true;
 			_ultimateCinematicsEnabled = true;
 			_dynamicCardPortraitsEnabled = true;
+			_selectedSkinId = "yuki";
 			SetSharedFloat(SharedVoiceVolumeKey, _voiceVolume);
 			SetSharedFloat(SharedBattleReadyScaleKey, _battleReadyScale);
 			SetSharedFloat(SharedBattleReadyOffsetXKey, _battleReadyOffsetX);
@@ -257,6 +282,7 @@ public static class YukiModSharedSettings
 			SetSharedBool(SharedCombatEffectsEnabledKey, _combatEffectsEnabled);
 			SetSharedBool(SharedUltimateCinematicsEnabledKey, _ultimateCinematicsEnabled);
 			SetSharedBool(SharedDynamicCardPortraitsEnabledKey, _dynamicCardPortraitsEnabled);
+			SetSharedString(SharedSelectedSkinIdKey, _selectedSkinId);
 			Log.Warn($"[{YukiModInfo.ModId}] Shared settings load failed: {ex.Message}");
 		}
 	}
@@ -281,7 +307,8 @@ public static class YukiModSharedSettings
 				PortraitsEnabled = GetSharedBool(SharedBattleReadyOverlayEnabledKey, _battleReadyOverlayEnabled),
 				ActionVfxEnabled = GetSharedBool(SharedCombatEffectsEnabledKey, _combatEffectsEnabled),
 				UltimateCinematicsEnabled = GetSharedBool(SharedUltimateCinematicsEnabledKey, _ultimateCinematicsEnabled),
-				DynamicCardPortraitsEnabled = GetSharedBool(SharedDynamicCardPortraitsEnabledKey, _dynamicCardPortraitsEnabled)
+				DynamicCardPortraitsEnabled = GetSharedBool(SharedDynamicCardPortraitsEnabledKey, _dynamicCardPortraitsEnabled),
+				SelectedSkinId = GetSharedString(SharedSelectedSkinIdKey, _selectedSkinId)
 			};
 			string json = JsonSerializer.Serialize(settings);
 			File.WriteAllText(path, json);
@@ -349,6 +376,29 @@ public static class YukiModSharedSettings
 		_combatEffectsEnabled = ReadBool(root, true, "ActionVfxEnabled", "CombatEffectsEnabled");
 		_ultimateCinematicsEnabled = ReadBool(root, true, "UltimateCinematicsEnabled", "UgUxCinematicsEnabled");
 		_dynamicCardPortraitsEnabled = ReadBool(root, true, "DynamicCardPortraitsEnabled", "UseDynamicCardPortraits");
+		_selectedSkinId = ReadString(root, "yuki", "SelectedSkinId");
+	}
+
+	private static string ReadString(JsonElement root, string fallback, params string[] propertyNames)
+	{
+		for (int i = 0; i < propertyNames.Length; i++)
+		{
+			if (!root.TryGetProperty(propertyNames[i], out JsonElement value))
+			{
+				continue;
+			}
+
+			if (value.ValueKind == JsonValueKind.String)
+			{
+				string? str = value.GetString();
+				if (!string.IsNullOrWhiteSpace(str))
+				{
+					return str.Trim();
+				}
+			}
+		}
+
+		return fallback;
 	}
 
 	private static float ReadFloat(JsonElement root, string propertyName, float fallback)
@@ -421,6 +471,32 @@ public static class YukiModSharedSettings
 		}
 	}
 
+	private static string GetSharedString(string key, string fallback)
+	{
+		try
+		{
+			if (AppDomain.CurrentDomain.GetData(key) is string s && !string.IsNullOrWhiteSpace(s))
+			{
+				return s.Trim();
+			}
+		}
+		catch
+		{
+		}
+		return fallback;
+	}
+
+	private static void SetSharedString(string key, string value)
+	{
+		try
+		{
+			AppDomain.CurrentDomain.SetData(key, value);
+		}
+		catch
+		{
+		}
+	}
+
 	private static string GetSettingsPath()
 	{
 		string baseDir = "";
@@ -482,5 +558,6 @@ public static class YukiModSharedSettings
 		public bool ActionVfxEnabled { get; set; } = true;
 		public bool UltimateCinematicsEnabled { get; set; } = true;
 		public bool DynamicCardPortraitsEnabled { get; set; } = true;
+		public string SelectedSkinId { get; set; } = "yuki";
 	}
 }

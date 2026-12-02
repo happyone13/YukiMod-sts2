@@ -1,0 +1,33 @@
+liveevent_1018_bg_f_02.png
+size: 788, 128
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+fl_01
+  rotate: false
+  xy: 437, 10
+  size: 7, 21
+  orig: 7, 21
+  offset: 0, 0
+  index: -1
+fl_02
+  rotate: false
+  xy: 770, 59
+  size: 15, 43
+  orig: 15, 43
+  offset: 0, 0
+  index: -1
+fl_03
+  rotate: false
+  xy: 437, 2
+  size: 348, 124
+  orig: 348, 124
+  offset: 0, 0
+  index: -1
+food_03
+  rotate: false
+  xy: 2, 4
+  size: 433, 122
+  orig: 433, 122
+  offset: 0, 0
+  index: -1

@@ -1,0 +1,26 @@
+rynn_1018_ux_attack1_1_ip.png
+size: 688, 688
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+1018_ux_attack1_ip
+  rotate: false
+  xy: 2, 2
+  size: 660, 534
+  orig: 660, 534
+  offset: 0, 0
+  index: -1
+box1
+  rotate: false
+  xy: 2, 643
+  size: 79, 36
+  orig: 79, 36
+  offset: 0, 0
+  index: -1
+impact4
+  rotate: false
+  xy: 83, 538
+  size: 600, 141
+  orig: 600, 141
+  offset: 0, 0
+  index: -1

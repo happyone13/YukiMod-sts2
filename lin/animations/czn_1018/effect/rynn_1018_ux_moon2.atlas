@@ -1,0 +1,75 @@
+rynn_1018_ux_moon2.png
+size: 1768, 536
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+cross1
+  rotate: true
+  xy: 2, 2
+  size: 140, 880
+  orig: 140, 880
+  offset: 0, 0
+  index: -1
+cross1_b
+  rotate: true
+  xy: 884, 2
+  size: 140, 880
+  orig: 140, 880
+  offset: 0, 0
+  index: -1
+ljsc_sta2_sp1_crosslight_c21
+  rotate: false
+  xy: 1409, 373
+  size: 159, 159
+  orig: 159, 159
+  offset: 0, 0
+  index: -1
+ljsc_sta2_sp1_crosslight_c31
+  rotate: false
+  xy: 1570, 373
+  size: 159, 159
+  orig: 159, 159
+  offset: 0, 0
+  index: -1
+ljsc_sta2_sp1_crosslight_c41
+  rotate: false
+  xy: 1409, 212
+  size: 159, 159
+  orig: 159, 159
+  offset: 0, 0
+  index: -1
+ljsc_sta2_sp1_crosslight_c51
+  rotate: false
+  xy: 1570, 212
+  size: 159, 159
+  orig: 159, 159
+  offset: 0, 0
+  index: -1
+ring1_1
+  rotate: false
+  xy: 2, 144
+  size: 388, 388
+  orig: 388, 388
+  offset: 0, 0
+  index: -1
+ring1_2
+  rotate: false
+  xy: 392, 144
+  size: 388, 388
+  orig: 388, 388
+  offset: 0, 0
+  index: -1
+ring1_3
+  rotate: false
+  xy: 782, 144
+  size: 388, 388
+  orig: 388, 388
+  offset: 0, 0
+  index: -1
+via_cross_light_11g
+  rotate: false
+  xy: 1172, 296
+  size: 235, 236
+  orig: 235, 236
+  offset: 0, 0
+  index: -1

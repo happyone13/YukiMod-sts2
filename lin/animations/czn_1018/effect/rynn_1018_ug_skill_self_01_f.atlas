@@ -1,0 +1,96 @@
+rynn_1018_ug_skill_self_01_f.png
+size: 2008, 1632
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+flash
+  rotate: false
+  xy: 698, 29
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+heal_3
+  rotate: true
+  xy: 1698, 491
+  size: 242, 261
+  orig: 242, 261
+  offset: 0, 0
+  index: -1
+rynn_oba_01_01_1
+  rotate: false
+  xy: 2, 1183
+  size: 998, 446
+  orig: 998, 446
+  offset: 0, 0
+  index: -1
+rynn_oba_01_02_1
+  rotate: false
+  xy: 2, 735
+  size: 998, 446
+  orig: 998, 446
+  offset: 0, 0
+  index: -1
+rynn_oba_01_03_1
+  rotate: false
+  xy: 1002, 1183
+  size: 998, 446
+  orig: 998, 446
+  offset: 0, 0
+  index: -1
+rynn_oba_01_04_1
+  rotate: false
+  xy: 2, 287
+  size: 998, 446
+  orig: 998, 446
+  offset: 0, 0
+  index: -1
+rynn_oba_01_05_1
+  rotate: false
+  xy: 1446, 62
+  size: 149, 48
+  orig: 149, 48
+  offset: 0, 0
+  index: -1
+rynn_oba_01_05_2
+  rotate: false
+  xy: 1002, 735
+  size: 998, 446
+  orig: 998, 446
+  offset: 0, 0
+  index: -1
+rynn_oba_01_06
+  rotate: false
+  xy: 2, 2
+  size: 694, 283
+  orig: 694, 283
+  offset: 0, 0
+  index: -1
+rynn_oba_01_07
+  rotate: false
+  xy: 1002, 253
+  size: 693, 239
+  orig: 693, 239
+  offset: 0, 0
+  index: -1
+rynn_oba_01_08
+  rotate: false
+  xy: 1002, 494
+  size: 694, 239
+  orig: 694, 239
+  offset: 0, 0
+  index: -1
+rynn_oba_01_09
+  rotate: false
+  xy: 956, 13
+  size: 488, 238
+  orig: 488, 238
+  offset: 0, 0
+  index: -1
+rynn_oba_01_10
+  rotate: false
+  xy: 1446, 112
+  size: 197, 139
+  orig: 197, 139
+  offset: 0, 0
+  index: -1

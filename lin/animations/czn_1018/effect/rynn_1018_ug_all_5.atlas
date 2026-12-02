@@ -1,0 +1,61 @@
+rynn_1018_ug_all_5.png
+size: 1384, 1952
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+r_weapon_01_1
+  rotate: false
+  xy: 1166, 154
+  size: 128, 166
+  orig: 128, 166
+  offset: 0, 0
+  index: -1
+r_weapon_base_01
+  rotate: false
+  xy: 2, 43
+  size: 1140, 673
+  orig: 1140, 673
+  offset: 0, 0
+  index: -1
+r_weapon_light_00
+  rotate: false
+  xy: 2, 543
+  size: 307, 173
+  orig: 307, 173
+  offset: 0, 0
+  index: -1
+r_weapon_light_01
+  rotate: false
+  xy: 2, 321
+  size: 752, 395
+  orig: 752, 395
+  offset: 0, 0
+  index: -1
+r_weapon_light_02
+  rotate: 180
+  xy: 345, 101
+  size: 821, 514
+  orig: 821, 514
+  offset: 0, 0
+  index: -1
+r_weapon_light_03
+  rotate: false
+  xy: 586, 3
+  size: 559, 407
+  orig: 559, 407
+  offset: 0, 0
+  index: -1
+r_weapon_light_04
+  rotate: 180
+  xy: 733, 18
+  size: 431, 333
+  orig: 431, 333
+  offset: 0, 0
+  index: -1
+rynn_ani_15
+  rotate: false
+  xy: 2, 718
+  size: 1378, 1232
+  orig: 1378, 1232
+  offset: 0, 0
+  index: -1

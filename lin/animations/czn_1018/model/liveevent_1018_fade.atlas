@@ -1,0 +1,12 @@
+liveevent_1018_fade.png
+size: 120, 136
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+white
+  rotate: false
+  xy: 2, 2
+  size: 113, 131
+  orig: 113, 131
+  offset: 0, 0
+  index: -1

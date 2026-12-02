@@ -1,0 +1,83 @@
+{
+    "skeleton": {
+        "spine": "3.8.79",
+        "x": 0.0,
+        "y": 0.0,
+        "hash": "hIXcyuipa9VWzVow8Oi75Bzy4nA"
+    },
+    "bones": [
+        {
+            "name": "root",
+            "rotation": 90.0,
+            "transform": "normal"
+        },
+        {
+            "name": "cam",
+            "parent": "root",
+            "transform": "normal"
+        }
+    ],
+    "ik": [],
+    "slots": [],
+    "transform": [],
+    "path": [],
+    "skins": [],
+    "events": {},
+    "animations": {
+        "animation": {
+            "bones": {
+                "cam": {
+                    "translate": [
+                        {
+                            "time": 0.0,
+                            "x": 0.0,
+                            "y": 0.0,
+                            "curve": 0.25,
+                            "c2": 0.0,
+                            "c3": 0.750001,
+                            "c4": 1.0
+                        },
+                        {
+                            "time": 0.0333000011742115,
+                            "x": 50.0,
+                            "y": 0.0,
+                            "curve": 0.25,
+                            "c2": 0.0,
+                            "c3": 0.750001,
+                            "c4": 1.0
+                        },
+                        {
+                            "time": 0.10000000149011612,
+                            "x": -80.0,
+                            "y": 0.0,
+                            "curve": 0.25,
+                            "c2": 0.0,
+                            "c3": 0.750001,
+                            "c4": 1.0
+                        },
+                        {
+                            "time": 0.20000000298023224,
+                            "x": 15.0,
+                            "y": 0.0,
+                            "curve": 0.250001,
+                            "c2": 0.0,
+                            "c3": 0.244001,
+                            "c4": 0.910001
+                        },
+                        {
+                            "time": 0.5,
+                            "x": 0.0,
+                            "y": 0.0
+                        }
+                    ]
+                }
+            },
+            "slots": {},
+            "ik": {},
+            "transform": {},
+            "path": {},
+            "deform": {},
+            "duration": 0.5
+        }
+    }
+}

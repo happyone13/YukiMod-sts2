@@ -1,0 +1,110 @@
+liveevent_1018_ef_f01.png
+size: 1112, 720
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+fl_01
+  rotate: false
+  xy: 2, 378
+  size: 9, 23
+  orig: 9, 23
+  offset: 0, 0
+  index: -1
+fl_02
+  rotate: false
+  xy: 2, 403
+  size: 17, 45
+  orig: 17, 45
+  offset: 0, 0
+  index: -1
+fl_03
+  rotate: true
+  xy: 980, 233
+  size: 350, 126
+  orig: 350, 126
+  offset: 0, 0
+  index: -1
+fl_04
+  rotate: false
+  xy: 1000, 235
+  size: 104, 77
+  orig: 106, 79
+  offset: 0, 2
+  index: -1
+fl_05
+  rotate: 270
+  xy: 532, 615
+  size: 87, 97
+  orig: 87, 97
+  offset: 0, 0
+  index: -1
+fl_06
+  rotate: false
+  xy: 980, 585
+  size: 98, 97
+  orig: 98, 97
+  offset: 0, 0
+  index: -1
+fl_07
+  rotate: false
+  xy: 443, 307
+  size: 68, 189
+  orig: 68, 189
+  offset: 0, 0
+  index: -1
+food_01
+  rotate: false
+  xy: 989, 18
+  size: 95, 170
+  orig: 95, 170
+  offset: 0, 0
+  index: -1
+food_02
+  rotate: true
+  xy: 327, 285
+  size: 85, 100
+  orig: 85, 100
+  offset: 0, 0
+  index: -1
+food_03
+  rotate: true
+  xy: 854, 283
+  size: 435, 124
+  orig: 435, 124
+  offset: 0, 0
+  index: -1
+food_df_01
+  rotate: 270
+  xy: 2, 4
+  size: 301, 604
+  orig: 301, 604
+  offset: 0, 0
+  index: -1
+food_df_02
+  rotate: 180
+  xy: 893, 24
+  size: 102, 258
+  orig: 115, 291
+  offset: 7, 33
+  index: -1
+food_df_03
+  rotate: true
+  xy: 608, 17
+  size: 139, 295
+  orig: 161, 356
+  offset: 0, 61
+  index: -1
+food_df_06
+  rotate: false
+  xy: 2, 251
+  size: 551, 468
+  orig: 551, 647
+  offset: 0, 0
+  index: -1
+food_light
+  rotate: true
+  xy: 542, 157
+  size: 561, 311
+  orig: 561, 375
+  offset: 0, 0
+  index: -1

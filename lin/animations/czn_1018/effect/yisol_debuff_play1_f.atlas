@@ -1,0 +1,89 @@
+yisol_debuff_play1_f.png
+size: 728, 272
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+fire_ptc_1
+  rotate: true
+  xy: 668, 152
+  size: 112, 55
+  orig: 112, 55
+  offset: 0, 0
+  index: -1
+fire_ptc_2
+  rotate: false
+  xy: 644, 37
+  size: 41, 69
+  orig: 41, 69
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 218, 8
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+ram_wind_10_01
+  rotate: false
+  xy: 476, 10
+  size: 54, 96
+  orig: 54, 96
+  offset: 0, 0
+  index: -1
+ram_wind_10_02
+  rotate: false
+  xy: 532, 10
+  size: 54, 96
+  orig: 54, 96
+  offset: 0, 0
+  index: -1
+ram_wind_10_03
+  rotate: false
+  xy: 588, 10
+  size: 54, 96
+  orig: 54, 96
+  offset: 0, 0
+  index: -1
+ram_wind_13_01
+  rotate: false
+  xy: 476, 108
+  size: 62, 156
+  orig: 62, 156
+  offset: 0, 0
+  index: -1
+ram_wind_13_02
+  rotate: false
+  xy: 540, 108
+  size: 62, 156
+  orig: 62, 156
+  offset: 0, 0
+  index: -1
+ram_wind_13_03
+  rotate: false
+  xy: 604, 108
+  size: 62, 156
+  orig: 62, 156
+  offset: 0, 0
+  index: -1
+ram_wind_14_01
+  rotate: false
+  xy: 2, 2
+  size: 70, 262
+  orig: 70, 262
+  offset: 0, 0
+  index: -1
+ram_wind_14_02
+  rotate: false
+  xy: 74, 2
+  size: 70, 262
+  orig: 70, 262
+  offset: 0, 0
+  index: -1
+ram_wind_14_03
+  rotate: false
+  xy: 146, 2
+  size: 70, 262
+  orig: 70, 262
+  offset: 0, 0
+  index: -1

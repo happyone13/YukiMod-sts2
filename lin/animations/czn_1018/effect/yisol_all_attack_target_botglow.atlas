@@ -1,0 +1,33 @@
+yisol_all_attack_target_botglow.png
+size: 416, 260
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+bot_gra
+  rotate: true
+  xy: 260, 55
+  size: 203, 50
+  orig: 203, 50
+  offset: 0, 0
+  index: -1
+bot_gra2
+  rotate: true
+  xy: 312, 55
+  size: 203, 50
+  orig: 203, 50
+  offset: 0, 0
+  index: -1
+bot_gra3
+  rotate: true
+  xy: 364, 55
+  size: 203, 50
+  orig: 203, 50
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 2, 2
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1

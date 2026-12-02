@@ -1,0 +1,103 @@
+rynn_1018_ux_attack4_target2_5.png
+size: 2032, 1672
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+flash
+  rotate: false
+  xy: 1304, 107
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+x2_obk5_1
+  rotate: false
+  xy: 2, 1304
+  size: 1300, 361
+  orig: 1300, 361
+  offset: 0, 0
+  index: -1
+x2_obk5_2
+  rotate: true
+  xy: 1304, 365
+  size: 1300, 361
+  orig: 1300, 361
+  offset: 0, 0
+  index: -1
+x2_obk5_3
+  rotate: true
+  xy: 1667, 365
+  size: 1300, 361
+  orig: 1300, 361
+  offset: 0, 0
+  index: -1
+x2_obk5_4
+  rotate: false
+  xy: 2, 2
+  size: 1300, 361
+  orig: 1300, 361
+  offset: 0, 0
+  index: -1
+x2_obk5_b1
+  rotate: false
+  xy: 2, 941
+  size: 1300, 361
+  orig: 1300, 361
+  offset: 0, 0
+  index: -1
+x2_obk5_b2
+  rotate: false
+  xy: 2, 578
+  size: 1300, 361
+  orig: 1300, 361
+  offset: 0, 0
+  index: -1
+x2_obk5sub_11
+  rotate: false
+  xy: 2, 438
+  size: 984, 138
+  orig: 984, 138
+  offset: 0, 0
+  index: -1
+x2_obk5sub_12
+  rotate: true
+  xy: 1562, 203
+  size: 160, 275
+  orig: 160, 275
+  offset: 0, 0
+  index: -1
+x2_obk5sub_21
+  rotate: false
+  xy: 1304, 28
+  size: 619, 77
+  orig: 619, 77
+  offset: 0, 0
+  index: -1
+x2_obk5sub_22
+  rotate: false
+  xy: 988, 499
+  size: 306, 77
+  orig: 306, 77
+  offset: 0, 0
+  index: -1
+x2_obk5sub_23
+  rotate: false
+  xy: 988, 395
+  size: 271, 102
+  orig: 271, 102
+  offset: 0, 0
+  index: -1
+x2_obk5sub_3
+  rotate: false
+  xy: 2, 374
+  size: 507, 62
+  orig: 507, 62
+  offset: 0, 0
+  index: -1
+x2_obk5sub_4
+  rotate: true
+  xy: 1261, 390
+  size: 107, 32
+  orig: 107, 32
+  offset: 0, 0
+  index: -1

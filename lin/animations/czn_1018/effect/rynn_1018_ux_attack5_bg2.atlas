@@ -1,0 +1,40 @@
+rynn_1018_ux_attack5_bg2.png
+size: 800, 560
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+flash
+  rotate: false
+  xy: 537, 300
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+impact100
+  rotate: false
+  xy: 240, 2
+  size: 236, 554
+  orig: 236, 554
+  offset: 0, 0
+  index: -1
+impact98_b
+  rotate: false
+  xy: 2, 2
+  size: 236, 554
+  orig: 236, 554
+  offset: 0, 0
+  index: -1
+line2
+  rotate: false
+  xy: 478, 44
+  size: 57, 512
+  orig: 57, 512
+  offset: 0, 0
+  index: -1
+slaughter_st1_att1_ray1
+  rotate: false
+  xy: 537, 179
+  size: 140, 119
+  orig: 140, 119
+  offset: 0, 0
+  index: -1

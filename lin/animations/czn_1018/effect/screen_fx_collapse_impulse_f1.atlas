@@ -1,0 +1,12 @@
+screen_impulse.png
+size: 248, 268
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+heal_1_1
+  rotate: false
+  xy: 2, 2
+  size: 242, 261
+  orig: 242, 261
+  offset: 0, 0
+  index: -1

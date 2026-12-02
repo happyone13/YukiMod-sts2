@@ -1,0 +1,26 @@
+rynn_1018_ux_attack2_2_target2_f.png
+size: 1104, 616
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+flare3
+  rotate: false
+  xy: 604, 260
+  size: 495, 351
+  orig: 495, 351
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 604, 2
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+shock3
+  rotate: false
+  xy: 2, 11
+  size: 600, 600
+  orig: 600, 600
+  offset: 0, 0
+  index: -1

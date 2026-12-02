@@ -1,0 +1,19 @@
+ui_gacha_scene_02_ui_left_02.png
+size: 328, 40
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+bar2
+  rotate: false
+  xy: 292, 2
+  size: 27, 31
+  orig: 27, 31
+  offset: 0, 0
+  index: -1
+bar3
+  rotate: false
+  xy: 2, 2
+  size: 288, 31
+  orig: 288, 31
+  offset: 0, 0
+  index: -1

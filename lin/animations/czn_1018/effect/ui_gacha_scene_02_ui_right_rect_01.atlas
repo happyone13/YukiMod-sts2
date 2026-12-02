@@ -1,0 +1,12 @@
+ui_gacha_scene_02_ui_right_rect_01.png
+size: 320, 96
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+rect1
+  rotate: false
+  xy: 2, 2
+  size: 314, 88
+  orig: 314, 88
+  offset: 0, 0
+  index: -1

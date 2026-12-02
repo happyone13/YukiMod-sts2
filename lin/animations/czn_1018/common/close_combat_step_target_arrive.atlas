@@ -1,0 +1,153 @@
+
+close_combat_step_target_arrive.png
+size: 1876,524
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+b_cloud1
+  rotate: true
+  xy: 626, 2
+  size: 218, 107
+  orig: 218, 107
+  offset: 0, 0
+  index: -1
+cloud11_1
+  rotate: true
+  xy: 920, 267
+  size: 255, 141
+  orig: 255, 141
+  offset: 0, 0
+  index: -1
+cloud11_2
+  rotate: true
+  xy: 923, 10
+  size: 255, 141
+  orig: 255, 141
+  offset: 0, 0
+  index: -1
+cloud14_1
+  rotate: true
+  xy: 2, 191
+  size: 331, 306
+  orig: 331, 306
+  offset: 0, 0
+  index: -1
+cloud14_2
+  rotate: true
+  xy: 310, 191
+  size: 331, 306
+  orig: 331, 306
+  offset: 0, 0
+  index: -1
+glow1
+  rotate: false
+  xy: 618, 222
+  size: 300, 300
+  orig: 300, 300
+  offset: 0, 0
+  index: -1
+sl7_0001
+  rotate: true
+  xy: 2, 3
+  size: 186, 206
+  orig: 186, 206
+  offset: 0, 0
+  index: -1
+sl7_0002
+  rotate: true
+  xy: 210, 3
+  size: 186, 206
+  orig: 186, 206
+  offset: 0, 0
+  index: -1
+sl7_0003
+  rotate: true
+  xy: 418, 3
+  size: 186, 206
+  orig: 186, 206
+  offset: 0, 0
+  index: -1
+sl7_0004
+  rotate: false
+  xy: 735, 14
+  size: 186, 206
+  orig: 186, 206
+  offset: 0, 0
+  index: -1
+sl7_0005
+  rotate: false
+  xy: 1681, 316
+  size: 186, 206
+  orig: 186, 206
+  offset: 0, 0
+  index: -1
+sl8_0001
+  rotate: false
+  xy: 1063, 291
+  size: 204, 231
+  orig: 204, 231
+  offset: 0, 0
+  index: -1
+sl8_0002
+  rotate: false
+  xy: 1066, 58
+  size: 204, 231
+  orig: 204, 231
+  offset: 0, 0
+  index: -1
+sl8_0003
+  rotate: false
+  xy: 1269, 291
+  size: 204, 231
+  orig: 204, 231
+  offset: 0, 0
+  index: -1
+sl8_0004
+  rotate: false
+  xy: 1272, 58
+  size: 204, 231
+  orig: 204, 231
+  offset: 0, 0
+  index: -1
+sl8_0005
+  rotate: false
+  xy: 1475, 291
+  size: 204, 231
+  orig: 204, 231
+  offset: 0, 0
+  index: -1
+smoke_1
+  rotate: false
+  xy: 1681, 133
+  size: 182, 181
+  orig: 182, 181
+  offset: 0, 0
+  index: -1
+smoke_4
+  rotate: false
+  xy: 1634, 14
+  size: 181, 117
+  orig: 181, 117
+  offset: 0, 0
+  index: -1
+wind2
+  rotate: true
+  xy: 1478, 173
+  size: 116, 167
+  orig: 116, 167
+  offset: 0, 0
+  index: -1
+wind3
+  rotate: true
+  xy: 1478, 11
+  size: 120, 154
+  orig: 120, 154
+  offset: 0, 0
+  index: -1
+wind4
+  rotate: true
+  xy: 1817, 60
+  size: 71, 57
+  orig: 71, 57
+  offset: 0, 0
+  index: -1

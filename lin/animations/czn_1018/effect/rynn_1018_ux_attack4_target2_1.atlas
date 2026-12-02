@@ -1,0 +1,138 @@
+rynn_1018_ux_attack4_target2_1.png
+size: 2024, 1608
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+adelheid_wind_10_01
+  rotate: true
+  xy: 2, 22
+  size: 180, 493
+  orig: 180, 493
+  offset: 0, 0
+  index: -1
+adelheid_wind_10_02
+  rotate: false
+  xy: 1822, 1109
+  size: 180, 493
+  orig: 180, 493
+  offset: 0, 0
+  index: -1
+adelheid_wind_10_03
+  rotate: true
+  xy: 497, 22
+  size: 180, 493
+  orig: 180, 493
+  offset: 0, 0
+  index: -1
+adelheid_wind_11_01
+  rotate: false
+  xy: 1822, 737
+  size: 200, 370
+  orig: 200, 370
+  offset: 0, 0
+  index: -1
+adelheid_wind_11_02
+  rotate: true
+  xy: 992, 2
+  size: 200, 370
+  orig: 200, 370
+  offset: 0, 0
+  index: -1
+adelheid_wind_11_03
+  rotate: true
+  xy: 1364, 2
+  size: 200, 370
+  orig: 200, 370
+  offset: 0, 0
+  index: -1
+adelheid_wind_11_04
+  rotate: false
+  xy: 1762, 352
+  size: 200, 370
+  orig: 200, 370
+  offset: 0, 0
+  index: -1
+flash
+  rotate: false
+  xy: 1762, 94
+  size: 256, 256
+  orig: 256, 256
+  offset: 0, 0
+  index: -1
+x2_obk1_1
+  rotate: false
+  xy: 2, 724
+  size: 258, 878
+  orig: 258, 878
+  offset: 0, 0
+  index: -1
+x2_obk1_2
+  rotate: false
+  xy: 262, 724
+  size: 258, 878
+  orig: 258, 878
+  offset: 0, 0
+  index: -1
+x2_obk1_3
+  rotate: false
+  xy: 522, 724
+  size: 258, 878
+  orig: 258, 878
+  offset: 0, 0
+  index: -1
+x2_obk1_4
+  rotate: false
+  xy: 782, 724
+  size: 258, 878
+  orig: 258, 878
+  offset: 0, 0
+  index: -1
+x2_obk1_b
+  rotate: true
+  xy: 2, 464
+  size: 258, 878
+  orig: 258, 878
+  offset: 0, 0
+  index: -1
+x2_obk1_b2
+  rotate: false
+  xy: 1042, 724
+  size: 258, 878
+  orig: 258, 878
+  offset: 0, 0
+  index: -1
+x2_obk1sub_1
+  rotate: true
+  xy: 2, 204
+  size: 258, 878
+  orig: 258, 878
+  offset: 0, 0
+  index: -1
+x2_obk1sub_2
+  rotate: false
+  xy: 1302, 724
+  size: 258, 878
+  orig: 258, 878
+  offset: 0, 0
+  index: -1
+x2_obk1sub_3
+  rotate: false
+  xy: 1562, 724
+  size: 258, 878
+  orig: 258, 878
+  offset: 0, 0
+  index: -1
+x2_obk1sub_4
+  rotate: true
+  xy: 882, 464
+  size: 258, 878
+  orig: 258, 878
+  offset: 0, 0
+  index: -1
+x2_obk1sub_5
+  rotate: true
+  xy: 882, 204
+  size: 258, 878
+  orig: 258, 878
+  offset: 0, 0
+  index: -1
