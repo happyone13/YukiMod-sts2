@@ -2,7 +2,7 @@ using chizuruCharacter.chizuruCharacterCode.Character;
 using chizuruCharacter.chizuruCharacterCode.Settings;
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Players;
-using STS2RitsuLib;
+using YukiMod.YukiModCode.Mechanics.Settings;
 
 namespace chizuruCharacter.chizuruCharacterCode.Services;
 
@@ -333,38 +333,16 @@ public static class ChizuruAudioService
     }
 
     /// <summary>
-    /// 从 RitsuLib 数据存储读取用户设置的 SFX 音量倍率（0.0 ~ 1.0），默认 0.7
+    /// 遵循 YukiMod 全局音量倍率（0.0 ~ 1.0）
     /// </summary>
-    private static double GetSfxVolume()
-    {
-        try
-        {
-            var store = RitsuLibFramework.GetDataStore(ChizuruMainFile.HostModId);
-            var settings = store.Get<ChizuruSettingsData>(ChizuruMainFile.SettingsDataKey);
-            return settings?.SfxVolume ?? 0.7;
-        }
-        catch
-        {
-            return 0.7;
-        }
-    }
+    private static double GetSfxVolume() =>
+        Mathf.Clamp(YukiModSharedSettings.VoiceVolume, 0f, 1f);
 
     /// <summary>
-    /// 从 RitsuLib 数据存储读取用户设置的语音音量倍率（0.0 ~ 1.0），默认 1.0
+    /// 遵循 YukiMod 全局音量倍率（0.0 ~ 1.0）
     /// </summary>
-    private static double GetVoiceVolume()
-    {
-        try
-        {
-            var store = RitsuLibFramework.GetDataStore(ChizuruMainFile.HostModId);
-            var settings = store.Get<ChizuruSettingsData>(ChizuruMainFile.SettingsDataKey);
-            return settings?.VoiceVolume ?? 1.0;
-        }
-        catch
-        {
-            return 1.0;
-        }
-    }
+    private static double GetVoiceVolume() =>
+        Mathf.Clamp(YukiModSharedSettings.VoiceVolume, 0f, 1f);
 
     /// <summary>
     /// Hit 语音冷却跟踪

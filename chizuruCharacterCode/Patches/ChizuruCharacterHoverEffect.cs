@@ -1,5 +1,6 @@
 using chizuruCharacter.chizuruCharacterCode.Character;
 using chizuruCharacter.chizuruCharacterCode.Services;
+using chizuruCharacter.chizuruCharacterCode.Settings;
 using chizuruCharacter.chizuruCharacterCode.Timeline;
 using Godot;
 using HarmonyLib;
@@ -53,7 +54,7 @@ internal static class ChizuruCharacterHoverEffect
     private static bool IsChizuruOffensiveCard(CardModel card)
     {
         if (!IsChizuruCard(card)) return false;
-        return card.Type == CardType.Attack;
+        return card is YukiMod.YukiModCode.Cards.JuHe;
     }
 
     private static NCreature? GetCreatureNode(CardModel card)
@@ -219,7 +220,7 @@ internal static class ChizuruCharacterHoverEffect
             QueueSpineAnimation(creatureNode, "b_idle", loop: true);
 
             var room = NCombatRoom.Instance;
-            if (room != null)
+            if (room != null && ChizuruVfxSettings.IsAttackVfxEnabled)
             {
                 var container = room.CombatVfxContainer;
                 if (container != null)
@@ -268,7 +269,7 @@ internal static class ChizuruCharacterHoverEffect
             QueueSpineAnimation(creatureNode, "idle", loop: true);
 
             var room = NCombatRoom.Instance;
-            if (room != null)
+            if (room != null && ChizuruVfxSettings.IsAttackVfxEnabled)
             {
                 var container = room.CombatVfxContainer;
                 if (container != null)

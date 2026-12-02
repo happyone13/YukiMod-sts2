@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="SpineSkeletonDataResource" path="res://chizuruCharacter/animations/cards/cards.tres" id="1_skeleton"]
+[ext_resource type="Material" path="res://lin/materials/Shader_pma.tres" id="2_pma"]
+
+[node name="VisualRoot" type="Node2D"]
+
+[node name="Portrait" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("1_skeleton")
+normal_material = ExtResource("2_pma")
+preview_skin = "default"
+preview_animation = "b_idle"
+preview_frame = false
+preview_time = 0.0
+position = Vector2(201.0, -1.0)
+scale = Vector2(1.4, 1.4)

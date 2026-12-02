@@ -73,6 +73,7 @@ internal static class ChizuruSkin
                 VfxConfigRegistry.LoadAllConfigs();
             }
             VfxPreloader.PreloadAll();
+            ChizuruBattleReady.Preload();
         }
         catch (Exception ex)
         {
@@ -235,6 +236,7 @@ internal static class ChizuruSkin
         }
 
         EnsurePreloaded();
+        ChizuruBattleReady.HideForCinematic();
         bool onHitCalled = false;
         try
         {

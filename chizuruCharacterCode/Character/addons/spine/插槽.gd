@@ -1,6 +1,6 @@
 
 @tool
-class_name 插槽 extends Node2D
+extends Node2D
 
 @export var 切换名:String = "":
 	set(value):

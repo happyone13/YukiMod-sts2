@@ -1,3 +1,7 @@
+using chizuruCharacter.chizuruCharacterCode.Vfx;
+using lin.Audio;
+using lin.Settings;
+using lin.Vfx;
 using STS2RitsuLib;
 using STS2RitsuLib.Interop;
 using STS2RitsuLib.Patching.Core;
@@ -19,6 +23,7 @@ internal static class YukiRitsuMigration
         MainFile.Logger.Info("[YukiRitsuMigration] Initializing RitsuLib integration.");
         ModTypeDiscoveryHub.RegisterModAssembly(MainFile.ModId, assembly);
         YukiRitsuContentRegistration.Register(assembly);
+        LinVisualSettings.Register();
         RegisterSettingsPage();
         RegisterOptionalPatchers();
         MainFile.Logger.Info("[YukiRitsuMigration] RitsuLib integration initialized.");
@@ -72,6 +77,8 @@ internal static class YukiRitsuMigration
                                     if (!value)
                                     {
                                         YukiBattleReadyOverlay.NotifyCombatEnded();
+                                        LinBattleReady.ApplyPortraitSetting(false);
+                                        ChizuruBattleReady.OnCombatEnded();
                                     }
                                 }))
                         .AddToggle(
@@ -94,7 +101,14 @@ internal static class YukiRitsuMigration
                             BoolBinding(
                                 "dynamic_card_portraits",
                                 () => YukiModSharedSettings.DynamicCardPortraitsEnabled,
-                                value => YukiModSharedSettings.SetDynamicCardPortraitsEnabled(value, persist: true)));
+                                value => YukiModSharedSettings.SetDynamicCardPortraitsEnabled(value, persist: true)))
+                        .AddChoice(
+                            "lin_voice_language",
+                            ModSettingsText.Literal("凛皮肤语音语言"),
+                            LinVisualSettings.CreateVoiceLanguageBinding(),
+                            LinVoiceLanguages.CreateSettingsOptions(),
+                            ModSettingsText.Literal("仅对凛皮肤生效，支持日/韩/中三语切换。"),
+                            presentation: ModSettingsChoicePresentation.Dropdown);
                 });
 
                 page.AddSection("gameplay", section =>

@@ -1,6 +1,6 @@
 
 @tool
-class_name NoRotation extends Node2D
+extends Node2D
 
 @export var 旋转:bool = true
 @export var 缩放:bool = true
