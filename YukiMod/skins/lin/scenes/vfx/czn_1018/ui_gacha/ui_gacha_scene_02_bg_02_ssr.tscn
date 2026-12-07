@@ -1,0 +1,215 @@
+[gd_scene load_steps=29 format=3]
+
+[ext_resource type="Script" path="res://YukiMod/skins/lin/scenes/vfx/cfx_player.gd" id="1_ext"]
+[ext_resource type="SpineSkeletonDataResource" path="res://YukiMod/skins/lin/animations/czn_1018/effect/ui_gacha_scene_02_bg_02_skel_data.tres" id="2_ext"]
+[ext_resource type="Texture2D" path="res://YukiMod/skins/lin/images/czn_1018/particle/ui_gacha_scene_star2.png" id="3_ext"]
+[ext_resource type="Texture2D" path="res://YukiMod/skins/lin/images/czn_1018/particle/pati_03.png" id="4_ext"]
+
+[sub_resource type="CanvasItemMaterial" id="1_sub"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="2_sub"]
+colors = PackedColorArray(0.972549, 0.72156864, 1, 1, 0.6, 0.3647059, 0.9764706, 1)
+
+[sub_resource type="GradientTexture1D" id="3_sub"]
+gradient = SubResource("2_sub")
+
+[sub_resource type="Curve" id="4_sub"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(1, 0.08571429), 0.0, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="5_sub"]
+curve = SubResource("4_sub")
+
+[sub_resource type="ParticleProcessMaterial" id="6_sub"]
+lifetime_randomness = 0.76923077
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(300, 100, 0)
+spread = 180.0
+gravity = Vector3(0, -20, 0)
+scale_min = 0.96153843
+scale_max = 2.4038463
+scale_curve = SubResource("5_sub")
+color_ramp = SubResource("3_sub")
+
+[sub_resource type="CanvasItemMaterial" id="7_sub"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="8_sub"]
+offsets = PackedFloat32Array(0, 0.61409396, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="9_sub"]
+gradient = SubResource("8_sub")
+
+[sub_resource type="Curve" id="10_sub"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(1, 0.25), 0.0, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="11_sub"]
+curve = SubResource("10_sub")
+
+[sub_resource type="ParticleProcessMaterial" id="12_sub"]
+lifetime_randomness = 0.66666667
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(1600, 50, 0)
+direction = Vector3(0.17364818, -0.9848077, 0)
+spread = 0.0
+initial_velocity_min = 100.0
+initial_velocity_max = 300.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.24038462
+scale_max = 0.91346157
+scale_curve = SubResource("11_sub")
+color_ramp = SubResource("9_sub")
+
+[sub_resource type="CanvasItemMaterial" id="13_sub"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="14_sub"]
+offsets = PackedFloat32Array(0, 0.61409396, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="15_sub"]
+gradient = SubResource("14_sub")
+
+[sub_resource type="Curve" id="16_sub"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(1, 0.25), 0.0, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="17_sub"]
+curve = SubResource("16_sub")
+
+[sub_resource type="ParticleProcessMaterial" id="18_sub"]
+lifetime_randomness = 0.66666667
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(1600, 50, 0)
+direction = Vector3(0.17364818, -0.9848077, 0)
+spread = 0.0
+initial_velocity_min = 40.0
+initial_velocity_max = 80.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.24038462
+scale_max = 0.91346157
+scale_curve = SubResource("17_sub")
+color_ramp = SubResource("15_sub")
+
+[sub_resource type="CanvasItemMaterial" id="19_sub"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="20_sub"]
+offsets = PackedFloat32Array(0, 0.61409396, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="21_sub"]
+gradient = SubResource("20_sub")
+
+[sub_resource type="Curve" id="22_sub"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(1, 0.25), 0.0, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="23_sub"]
+curve = SubResource("22_sub")
+
+[sub_resource type="ParticleProcessMaterial" id="24_sub"]
+lifetime_randomness = 0.66666667
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(1600, 50, 0)
+direction = Vector3(0.17364818, -0.9848077, 0)
+spread = 0.0
+initial_velocity_min = 40.0
+initial_velocity_max = 200.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.5
+scale_max = 1.9
+scale_curve = SubResource("23_sub")
+color_ramp = SubResource("21_sub")
+
+[node name="ui_gacha_scene_02_bg_02_ssr" type="Node2D"]
+script = ExtResource("1_ext")
+metadata/czn_source = "ui_gacha_scene_02_bg_02_ssr.cfx"
+
+[node name="01_ui_gacha_scene_02_bg_02" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("2_ext")
+preview_skin = "default"
+preview_animation = "ssr_loop"
+preview_frame = false
+preview_time = 0.0
+z_index = -1
+metadata/cfx_z = -1
+metadata/cfx_source = "ui_gacha_scene_02_bg_02"
+metadata/cfx_delay = Vector2(0, 0)
+metadata/cfx_lifetime = Vector2(0, 0)
+metadata/cfx_animation = "ssr_loop"
+metadata/cfx_loop = true
+metadata/cfx_speed = 1
+
+[node name="02_ui_gacha_scene_02_pati1" type="Node2D" parent="."]
+position = Vector2(600, -200)
+metadata/cfx_z = 0
+metadata/cfx_source = "ui_gacha_scene_02_pati1"
+metadata/cfx_delay = Vector2(0.8, 0.8)
+metadata/cfx_lifetime = Vector2(0, 0)
+
+[node name="Emitter_01_gacha_colorblend_0" type="GPUParticles2D" parent="02_ui_gacha_scene_02_pati1"]
+material = SubResource("1_sub")
+amount = 39
+texture = ExtResource("3_ext")
+lifetime = 1.3
+visibility_rect = Rect2(-2048, -2048, 4096, 4096)
+process_material = SubResource("6_sub")
+metadata/cfx_emitter_delay = Vector2(0, 0)
+metadata/cfx_emitter_index = 1
+metadata/cfx_emitter_duration = 0.7
+metadata/cfx_burning_type = 0
+
+[node name="03_ui_gacha_scene_02_bg_02_pati" type="Node2D" parent="."]
+z_index = -1
+position = Vector2(0, 350)
+metadata/cfx_z = -1
+metadata/cfx_source = "ui_gacha_scene_02_bg_02_pati"
+metadata/cfx_delay = Vector2(1.7, 1.7)
+metadata/cfx_lifetime = Vector2(0, 0)
+
+[node name="Emitter_01_fast_colorblend_0" type="GPUParticles2D" parent="03_ui_gacha_scene_02_bg_02_pati"]
+material = SubResource("7_sub")
+amount = 37
+texture = ExtResource("3_ext")
+lifetime = 1.2
+visibility_rect = Rect2(-2048, -2048, 4096, 4096)
+local_coords = true
+process_material = SubResource("12_sub")
+metadata/cfx_emitter_delay = Vector2(0, 0)
+metadata/cfx_emitter_index = 1
+metadata/cfx_emitter_duration = -1
+metadata/cfx_burning_type = 0
+
+[node name="Emitter_02_slow_colorblend_0" type="GPUParticles2D" parent="03_ui_gacha_scene_02_bg_02_pati"]
+material = SubResource("13_sub")
+amount = 45
+texture = ExtResource("3_ext")
+lifetime = 1.5
+visibility_rect = Rect2(-2048, -2048, 4096, 4096)
+local_coords = true
+process_material = SubResource("18_sub")
+metadata/cfx_emitter_delay = Vector2(0, 0)
+metadata/cfx_emitter_index = 2
+metadata/cfx_emitter_duration = -1
+metadata/cfx_burning_type = 0
+
+[node name="Emitter_03_slow_colorblend_0" type="GPUParticles2D" parent="03_ui_gacha_scene_02_bg_02_pati"]
+material = SubResource("19_sub")
+amount = 45
+texture = ExtResource("4_ext")
+lifetime = 1.5
+visibility_rect = Rect2(-2048, -2048, 4096, 4096)
+local_coords = true
+process_material = SubResource("24_sub")
+metadata/cfx_emitter_delay = Vector2(0, 0)
+metadata/cfx_emitter_index = 3
+metadata/cfx_emitter_duration = -1
+metadata/cfx_burning_type = 0

@@ -1,0 +1,45 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Texture2D" path="res://YukiMod/skins/chizuru/images/vfx/pati_03.png" id="pati_03"]
+[ext_resource type="Material" path="res://YukiMod/skins/chizuru/themes/canvas_item_material_additive_shared.tres" id="shared_additive_mat"]
+
+[sub_resource type="Gradient" id="Gradient_box"]
+offsets = PackedFloat32Array(0, 0.04, 0.08, 0.1, 0.12, 0.15, 0.2, 0.23, 0.26, 0.29, 0.32, 0.36, 0.39, 0.43, 0.46, 0.5, 0.53, 0.57, 0.6, 0.63, 0.66, 0.69, 0.7273919, 0.76, 0.8, 0.83)
+colors = PackedColorArray(1, 1, 0.94, 1, 1, 0.12156863, 0.9411765, 0.12941177, 1, 0.31764707, 0.9882353, 1, 1, 0.7804368, 0.9897309, 0.07, 0.7132496, 0.097681485, 0.99999994, 1, 1, 0.65386534, 0.98408276, 0.08, 0.7520297, 0.0006258923, 0.7886969, 1, 0.41977704, 0.21142647, 0.5331741, 0.050980393, 0.40898615, 0.00089783105, 0.56112826, 1, 0.53966016, 0.0014490244, 0.7185709, 0.050980393, 0.77822244, 0.00041373193, 0.76573884, 1, 0.9070213, 0.43750384, 0.9836703, 0.07, 0.99059814, 0.31383997, 0.99999994, 1, 0.89195025, 0.41923743, 1, 0.06, 1, 0.2680378, 0.9881206, 1, 1, 0.28016746, 0.9349764, 0.07, 0.9794478, 0.2601595, 0.99999994, 1, 0.99999994, 0.21619412, 0.9634606, 0.1, 0.99999994, 0.22421068, 0.9301309, 0.1, 0.9999998, 0.16124606, 0.969515, 1, 1, 0.12839538, 0.96182376, 0.08, 0.90416557, 0.31288126, 1, 0.1, 0.99640554, 0.0007146454, 0.97922486, 1, 0.99999994, 0.091056295, 0.9360284, 0.1, 0.99865776, 0.00069943606, 0.97826964, 1, 0.99520856, 0.00078510883, 0.9895837, 0)
+metadata/_snap_count = 60
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_box"]
+gradient = SubResource("Gradient_box")
+width = 64
+
+[sub_resource type="Curve" id="Curve_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_scale"]
+width = 64
+curve = SubResource("Curve_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_box"]
+particle_flag_disable_z = true
+emission_shape_scale = Vector3(400, 10, 1)
+emission_shape = 3
+emission_box_extents = Vector3(1, 1, 1)
+spread = 10.0
+initial_velocity_min = 40.0
+initial_velocity_max = 80.0
+scale_max = 2.0
+scale_curve = SubResource("CurveTexture_scale")
+color_ramp = SubResource("GradientTexture_box")
+
+[node name="U1AttackPlayPati2" type="Node2D"]
+
+[node name="BoxParticles" type="GPUParticles2D" parent="."]
+material = ExtResource("shared_additive_mat")
+emitting = false
+amount = 15
+texture = ExtResource("pati_03")
+lifetime = 0.9
+one_shot = true
+explosiveness = 0.8
+process_material = SubResource("ParticleProcessMaterial_box")

@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="SpineSkeletonDataResource" path="res://YukiMod/skins/lin/animations/czn_1018/model/1018_skel_data.tres" id="1_r4ud3"]
+[ext_resource type="Script" path="res://YukiModCode/Skins/Lin/Characters/LinMerchantCharacter.cs" id="2_merchant"]
+[ext_resource type="Material" path="res://YukiMod/skins/lin/materials/Shader_pma.tres" id="3_pma"]
+
+[node name="linCharacterMerchant" type="Node2D"]
+script = ExtResource("2_merchant")
+
+[node name="Visuals" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("1_r4ud3")
+normal_material = ExtResource("3_pma")
+preview_skin = "Default"
+preview_animation = "victory"
+preview_frame = false
+preview_time = 0.0
+scale = Vector2(1.6, 1.6)

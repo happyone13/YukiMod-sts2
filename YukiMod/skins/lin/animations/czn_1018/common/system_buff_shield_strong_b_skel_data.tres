@@ -1,0 +1,9 @@
+[gd_resource type="SpineSkeletonDataResource" load_steps=3 format=3]
+
+[ext_resource type="SpineAtlasResource" path="res://YukiMod/skins/lin/animations/czn_1018/common/system_buff_shield_strong_b.atlas" id="1_a"]
+[ext_resource type="SpineSkeletonFileResource" path="res://YukiMod/skins/lin/animations/czn_1018/common/system_buff_shield_strong_b.skel" id="2_s"]
+
+[resource]
+atlas_res = ExtResource("1_a")
+skeleton_file_res = ExtResource("2_s")
+default_mix = 0.05

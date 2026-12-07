@@ -1,0 +1,23 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://YukiMod/skins/lin/scenes/vfx/cfx_player.gd" id="1_ext"]
+[ext_resource type="SpineSkeletonDataResource" path="res://YukiMod/skins/lin/animations/czn_1018/effect/rynn_1018_u3_attack_play_b_skel_data.tres" id="2_ext"]
+
+[node name="rynn_1018_u3_attack_play_b" type="Node2D"]
+script = ExtResource("1_ext")
+metadata/czn_source = "rynn_1018_u3_attack_play_b.cfx"
+
+[node name="01_u3_attack_play_b" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("2_ext")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = false
+preview_time = 0.0
+scale = Vector2(1.4, 1.4)
+metadata/cfx_z = 0
+metadata/cfx_source = "rynn_1018_u3_attack_play_b"
+metadata/cfx_delay = Vector2(0, 0)
+metadata/cfx_lifetime = Vector2(0, 0)
+metadata/cfx_animation = "animation"
+metadata/cfx_loop = false
+metadata/cfx_speed = 1

@@ -1,0 +1,9 @@
+[gd_resource type="SpineSkeletonDataResource" load_steps=3 format=3]
+
+[ext_resource type="SpineAtlasResource" path="res://YukiMod/skins/chizuru/images/vfx/ui/card/ui_card_spark_crosslight_01.atlas" id="1_iq4a5"]
+[ext_resource type="SpineSkeletonFileResource" path="res://YukiMod/skins/chizuru/images/vfx/ui/card/ui_card_spark_crosslight_01.skel" id="2_7uud6"]
+
+[resource]
+atlas_res = ExtResource("1_iq4a5")
+skeleton_file_res = ExtResource("2_7uud6")
+default_mix = 0.05

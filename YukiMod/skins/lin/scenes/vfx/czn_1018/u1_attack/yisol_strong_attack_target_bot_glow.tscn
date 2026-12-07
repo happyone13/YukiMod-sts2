@@ -1,0 +1,41 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://YukiMod/skins/lin/scenes/vfx/cfx_player.gd" id="1_ext"]
+[ext_resource type="SpineSkeletonDataResource" path="res://YukiMod/skins/lin/animations/czn_1018/effect/yisol_job_attack_play_botglow_skel_data.tres" id="2_ext"]
+[ext_resource type="SpineSkeletonDataResource" path="res://YukiMod/skins/lin/animations/czn_1018/effect/yisol_job_attack_play_botglow2_skel_data.tres" id="3_ext"]
+
+[node name="yisol_strong_attack_target_bot_glow" type="Node2D"]
+script = ExtResource("1_ext")
+metadata/czn_source = "yisol_strong_attack_target_bot_glow.cfx"
+
+[node name="01_yisol_job_attack_play_botglow" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("2_ext")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = false
+preview_time = 0.0
+z_index = -2001
+scale = Vector2(1.4, 1.4)
+metadata/cfx_z = -2001
+metadata/cfx_source = "yisol_job_attack_play_botglow"
+metadata/cfx_delay = Vector2(0, 0)
+metadata/cfx_lifetime = Vector2(0, 0)
+metadata/cfx_animation = "animation"
+metadata/cfx_loop = false
+metadata/cfx_speed = 1
+
+[node name="02_yisol_job_attack_play_botglow2" type="SpineSprite" parent="."]
+skeleton_data_res = ExtResource("3_ext")
+preview_skin = "default"
+preview_animation = "animation"
+preview_frame = false
+preview_time = 0.0
+z_index = -2000
+scale = Vector2(1.4, 1.4)
+metadata/cfx_z = -2000
+metadata/cfx_source = "yisol_job_attack_play_botglow2"
+metadata/cfx_delay = Vector2(0, 0)
+metadata/cfx_lifetime = Vector2(0, 0)
+metadata/cfx_animation = "animation"
+metadata/cfx_loop = false
+metadata/cfx_speed = 1

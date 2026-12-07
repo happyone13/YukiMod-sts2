@@ -1,0 +1,1911 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://YukiModCode/Skins/Chizuru/Character/addons/spine/插槽.gd" id="1"]
+[ext_resource type="Texture2D" path="res://YukiMod/skins/chizuru/animations/vfx/chizuru_1060_u1_attack/chizuru_1060_u1_attack_target3_f.png" id="chizuru_1060_u1_attack_target3_f.png"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_delc3"]
+blend_mode = 1
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fe7sm"]
+atlas = ExtResource("chizuru_1060_u1_attack_target3_f.png")
+region = Rect2(105, 2, 210, 210)
+margin = Rect2(23, 23, 46, 46)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rb8gv"]
+atlas = ExtResource("chizuru_1060_u1_attack_target3_f.png")
+region = Rect2(302, 423, 35, 286)
+margin = Rect2(2, 7, 5, 39)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_kvyi7"]
+blend_mode = 1
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_n563f"]
+blend_mode = 1
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_3at2x"]
+blend_mode = 1
+
+[sub_resource type="Animation" id="Animation_2fgc3"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton2D/root/pivot/black/bone58/chiz_black_12_1:切换名")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [""]
+}
+tracks/1/type = "bezier"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Skeleton2D/root/pivot/black/bone58/chiz_black_12_1:modulate:r")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/2/type = "bezier"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Skeleton2D/root/pivot/black/bone58/chiz_black_12_1:modulate:g")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/3/type = "bezier"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Skeleton2D/root/pivot/black/bone58/chiz_black_12_1:modulate:b")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/4/type = "bezier"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Skeleton2D/root/pivot/black/bone58/chiz_black_12_1:modulate:a")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Skeleton2D/root/pivot/black/bone57/black_particle_9:切换名")
+tracks/5/interp = 0
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [""]
+}
+tracks/6/type = "bezier"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Skeleton2D/root/pivot/black/bone57/black_particle_9:modulate:r")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/7/type = "bezier"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Skeleton2D/root/pivot/black/bone57/black_particle_9:modulate:g")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/8/type = "bezier"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Skeleton2D/root/pivot/black/bone57/black_particle_9:modulate:b")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/9/type = "bezier"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Skeleton2D/root/pivot/black/bone57/black_particle_9:modulate:a")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Skeleton2D/root/pivot/wind/bone67/dust_b_idle_2_3:切换名")
+tracks/10/interp = 0
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [""]
+}
+tracks/11/type = "bezier"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Skeleton2D/root/pivot/wind/bone67/dust_b_idle_2_3:modulate:r")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/12/type = "bezier"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Skeleton2D/root/pivot/wind/bone67/dust_b_idle_2_3:modulate:g")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/13/type = "bezier"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Skeleton2D/root/pivot/wind/bone67/dust_b_idle_2_3:modulate:b")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/14/type = "bezier"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Skeleton2D/root/pivot/wind/bone67/dust_b_idle_2_3:modulate:a")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Skeleton2D/root/pivot/wind/bone61/dust_b_idle_2_1:切换名")
+tracks/15/interp = 0
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [""]
+}
+tracks/16/type = "bezier"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Skeleton2D/root/pivot/wind/bone61/dust_b_idle_2_1:modulate:r")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/17/type = "bezier"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("Skeleton2D/root/pivot/wind/bone61/dust_b_idle_2_1:modulate:g")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/18/type = "bezier"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Skeleton2D/root/pivot/wind/bone61/dust_b_idle_2_1:modulate:b")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/19/type = "bezier"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Skeleton2D/root/pivot/wind/bone61/dust_b_idle_2_1:modulate:a")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/20/type = "value"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("Skeleton2D/root/pivot/wind/bone62/dust_b_idle_2_2:切换名")
+tracks/20/interp = 0
+tracks/20/loop_wrap = true
+tracks/20/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [""]
+}
+tracks/21/type = "bezier"
+tracks/21/imported = false
+tracks/21/enabled = true
+tracks/21/path = NodePath("Skeleton2D/root/pivot/wind/bone62/dust_b_idle_2_2:modulate:r")
+tracks/21/interp = 1
+tracks/21/loop_wrap = true
+tracks/21/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/22/type = "bezier"
+tracks/22/imported = false
+tracks/22/enabled = true
+tracks/22/path = NodePath("Skeleton2D/root/pivot/wind/bone62/dust_b_idle_2_2:modulate:g")
+tracks/22/interp = 1
+tracks/22/loop_wrap = true
+tracks/22/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/23/type = "bezier"
+tracks/23/imported = false
+tracks/23/enabled = true
+tracks/23/path = NodePath("Skeleton2D/root/pivot/wind/bone62/dust_b_idle_2_2:modulate:b")
+tracks/23/interp = 1
+tracks/23/loop_wrap = true
+tracks/23/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/24/type = "bezier"
+tracks/24/imported = false
+tracks/24/enabled = true
+tracks/24/path = NodePath("Skeleton2D/root/pivot/wind/bone62/dust_b_idle_2_2:modulate:a")
+tracks/24/interp = 1
+tracks/24/loop_wrap = true
+tracks/24/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/25/type = "value"
+tracks/25/imported = false
+tracks/25/enabled = true
+tracks/25/path = NodePath("Skeleton2D/root/pivot/glow/bone28/flash16:切换名")
+tracks/25/interp = 0
+tracks/25/loop_wrap = true
+tracks/25/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [""]
+}
+tracks/26/type = "bezier"
+tracks/26/imported = false
+tracks/26/enabled = true
+tracks/26/path = NodePath("Skeleton2D/root/pivot/glow/bone28/flash16:modulate:r")
+tracks/26/interp = 1
+tracks/26/loop_wrap = true
+tracks/26/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/27/type = "bezier"
+tracks/27/imported = false
+tracks/27/enabled = true
+tracks/27/path = NodePath("Skeleton2D/root/pivot/glow/bone28/flash16:modulate:g")
+tracks/27/interp = 1
+tracks/27/loop_wrap = true
+tracks/27/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/28/type = "bezier"
+tracks/28/imported = false
+tracks/28/enabled = true
+tracks/28/path = NodePath("Skeleton2D/root/pivot/glow/bone28/flash16:modulate:b")
+tracks/28/interp = 1
+tracks/28/loop_wrap = true
+tracks/28/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/29/type = "bezier"
+tracks/29/imported = false
+tracks/29/enabled = true
+tracks/29/path = NodePath("Skeleton2D/root/pivot/glow/bone28/flash16:modulate:a")
+tracks/29/interp = 1
+tracks/29/loop_wrap = true
+tracks/29/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/30/type = "bezier"
+tracks/30/imported = false
+tracks/30/enabled = true
+tracks/30/path = NodePath("Skeleton2D/root:position:x")
+tracks/30/interp = 1
+tracks/30/loop_wrap = true
+tracks/30/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/31/type = "bezier"
+tracks/31/imported = false
+tracks/31/enabled = true
+tracks/31/path = NodePath("Skeleton2D/root:position:y")
+tracks/31/interp = 1
+tracks/31/loop_wrap = true
+tracks/31/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/32/type = "bezier"
+tracks/32/imported = false
+tracks/32/enabled = true
+tracks/32/path = NodePath("Skeleton2D/root:rotation")
+tracks/32/interp = 1
+tracks/32/loop_wrap = true
+tracks/32/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/33/type = "bezier"
+tracks/33/imported = false
+tracks/33/enabled = true
+tracks/33/path = NodePath("Skeleton2D/root:scale:x")
+tracks/33/interp = 1
+tracks/33/loop_wrap = true
+tracks/33/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/34/type = "bezier"
+tracks/34/imported = false
+tracks/34/enabled = true
+tracks/34/path = NodePath("Skeleton2D/root:scale:y")
+tracks/34/interp = 1
+tracks/34/loop_wrap = true
+tracks/34/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/35/type = "bezier"
+tracks/35/imported = false
+tracks/35/enabled = true
+tracks/35/path = NodePath("Skeleton2D/root/pivot:position:x")
+tracks/35/interp = 1
+tracks/35/loop_wrap = true
+tracks/35/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/36/type = "bezier"
+tracks/36/imported = false
+tracks/36/enabled = true
+tracks/36/path = NodePath("Skeleton2D/root/pivot:position:y")
+tracks/36/interp = 1
+tracks/36/loop_wrap = true
+tracks/36/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/37/type = "bezier"
+tracks/37/imported = false
+tracks/37/enabled = true
+tracks/37/path = NodePath("Skeleton2D/root/pivot:rotation")
+tracks/37/interp = 1
+tracks/37/loop_wrap = true
+tracks/37/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/38/type = "bezier"
+tracks/38/imported = false
+tracks/38/enabled = true
+tracks/38/path = NodePath("Skeleton2D/root/pivot:scale:x")
+tracks/38/interp = 1
+tracks/38/loop_wrap = true
+tracks/38/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/39/type = "bezier"
+tracks/39/imported = false
+tracks/39/enabled = true
+tracks/39/path = NodePath("Skeleton2D/root/pivot:scale:y")
+tracks/39/interp = 1
+tracks/39/loop_wrap = true
+tracks/39/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/40/type = "bezier"
+tracks/40/imported = false
+tracks/40/enabled = true
+tracks/40/path = NodePath("Skeleton2D/root/pivot/glow:position:x")
+tracks/40/interp = 1
+tracks/40/loop_wrap = true
+tracks/40/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/41/type = "bezier"
+tracks/41/imported = false
+tracks/41/enabled = true
+tracks/41/path = NodePath("Skeleton2D/root/pivot/glow:position:y")
+tracks/41/interp = 1
+tracks/41/loop_wrap = true
+tracks/41/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/42/type = "bezier"
+tracks/42/imported = false
+tracks/42/enabled = true
+tracks/42/path = NodePath("Skeleton2D/root/pivot/glow:rotation")
+tracks/42/interp = 1
+tracks/42/loop_wrap = true
+tracks/42/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/43/type = "bezier"
+tracks/43/imported = false
+tracks/43/enabled = true
+tracks/43/path = NodePath("Skeleton2D/root/pivot/glow:scale:x")
+tracks/43/interp = 1
+tracks/43/loop_wrap = true
+tracks/43/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/44/type = "bezier"
+tracks/44/imported = false
+tracks/44/enabled = true
+tracks/44/path = NodePath("Skeleton2D/root/pivot/glow:scale:y")
+tracks/44/interp = 1
+tracks/44/loop_wrap = true
+tracks/44/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/45/type = "bezier"
+tracks/45/imported = false
+tracks/45/enabled = true
+tracks/45/path = NodePath("Skeleton2D/root/pivot/black:position:x")
+tracks/45/interp = 1
+tracks/45/loop_wrap = true
+tracks/45/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/46/type = "bezier"
+tracks/46/imported = false
+tracks/46/enabled = true
+tracks/46/path = NodePath("Skeleton2D/root/pivot/black:position:y")
+tracks/46/interp = 1
+tracks/46/loop_wrap = true
+tracks/46/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/47/type = "bezier"
+tracks/47/imported = false
+tracks/47/enabled = true
+tracks/47/path = NodePath("Skeleton2D/root/pivot/black:rotation")
+tracks/47/interp = 1
+tracks/47/loop_wrap = true
+tracks/47/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/48/type = "bezier"
+tracks/48/imported = false
+tracks/48/enabled = true
+tracks/48/path = NodePath("Skeleton2D/root/pivot/black:scale:x")
+tracks/48/interp = 1
+tracks/48/loop_wrap = true
+tracks/48/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/49/type = "bezier"
+tracks/49/imported = false
+tracks/49/enabled = true
+tracks/49/path = NodePath("Skeleton2D/root/pivot/black:scale:y")
+tracks/49/interp = 1
+tracks/49/loop_wrap = true
+tracks/49/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/50/type = "bezier"
+tracks/50/imported = false
+tracks/50/enabled = true
+tracks/50/path = NodePath("Skeleton2D/root/pivot/glow/bone28:position:x")
+tracks/50/interp = 1
+tracks/50/loop_wrap = true
+tracks/50/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/51/type = "bezier"
+tracks/51/imported = false
+tracks/51/enabled = true
+tracks/51/path = NodePath("Skeleton2D/root/pivot/glow/bone28:position:y")
+tracks/51/interp = 1
+tracks/51/loop_wrap = true
+tracks/51/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/52/type = "bezier"
+tracks/52/imported = false
+tracks/52/enabled = true
+tracks/52/path = NodePath("Skeleton2D/root/pivot/glow/bone28:rotation")
+tracks/52/interp = 1
+tracks/52/loop_wrap = true
+tracks/52/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/53/type = "bezier"
+tracks/53/imported = false
+tracks/53/enabled = true
+tracks/53/path = NodePath("Skeleton2D/root/pivot/glow/bone28:scale:x")
+tracks/53/interp = 1
+tracks/53/loop_wrap = true
+tracks/53/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/54/type = "bezier"
+tracks/54/imported = false
+tracks/54/enabled = true
+tracks/54/path = NodePath("Skeleton2D/root/pivot/glow/bone28:scale:y")
+tracks/54/interp = 1
+tracks/54/loop_wrap = true
+tracks/54/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/55/type = "bezier"
+tracks/55/imported = false
+tracks/55/enabled = true
+tracks/55/path = NodePath("Skeleton2D/root/pivot/black/bone57:position:x")
+tracks/55/interp = 1
+tracks/55/loop_wrap = true
+tracks/55/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/56/type = "bezier"
+tracks/56/imported = false
+tracks/56/enabled = true
+tracks/56/path = NodePath("Skeleton2D/root/pivot/black/bone57:position:y")
+tracks/56/interp = 1
+tracks/56/loop_wrap = true
+tracks/56/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/57/type = "bezier"
+tracks/57/imported = false
+tracks/57/enabled = true
+tracks/57/path = NodePath("Skeleton2D/root/pivot/black/bone57:rotation")
+tracks/57/interp = 1
+tracks/57/loop_wrap = true
+tracks/57/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/58/type = "bezier"
+tracks/58/imported = false
+tracks/58/enabled = true
+tracks/58/path = NodePath("Skeleton2D/root/pivot/black/bone57:scale:x")
+tracks/58/interp = 1
+tracks/58/loop_wrap = true
+tracks/58/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/59/type = "bezier"
+tracks/59/imported = false
+tracks/59/enabled = true
+tracks/59/path = NodePath("Skeleton2D/root/pivot/black/bone57:scale:y")
+tracks/59/interp = 1
+tracks/59/loop_wrap = true
+tracks/59/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/60/type = "bezier"
+tracks/60/imported = false
+tracks/60/enabled = true
+tracks/60/path = NodePath("Skeleton2D/root/pivot/black/bone58:position:x")
+tracks/60/interp = 1
+tracks/60/loop_wrap = true
+tracks/60/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/61/type = "bezier"
+tracks/61/imported = false
+tracks/61/enabled = true
+tracks/61/path = NodePath("Skeleton2D/root/pivot/black/bone58:position:y")
+tracks/61/interp = 1
+tracks/61/loop_wrap = true
+tracks/61/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/62/type = "bezier"
+tracks/62/imported = false
+tracks/62/enabled = true
+tracks/62/path = NodePath("Skeleton2D/root/pivot/black/bone58:rotation")
+tracks/62/interp = 1
+tracks/62/loop_wrap = true
+tracks/62/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/63/type = "bezier"
+tracks/63/imported = false
+tracks/63/enabled = true
+tracks/63/path = NodePath("Skeleton2D/root/pivot/black/bone58:scale:x")
+tracks/63/interp = 1
+tracks/63/loop_wrap = true
+tracks/63/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/64/type = "bezier"
+tracks/64/imported = false
+tracks/64/enabled = true
+tracks/64/path = NodePath("Skeleton2D/root/pivot/black/bone58:scale:y")
+tracks/64/interp = 1
+tracks/64/loop_wrap = true
+tracks/64/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/65/type = "bezier"
+tracks/65/imported = false
+tracks/65/enabled = true
+tracks/65/path = NodePath("Skeleton2D/root/pivot/wind:position:x")
+tracks/65/interp = 1
+tracks/65/loop_wrap = true
+tracks/65/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/66/type = "bezier"
+tracks/66/imported = false
+tracks/66/enabled = true
+tracks/66/path = NodePath("Skeleton2D/root/pivot/wind:position:y")
+tracks/66/interp = 1
+tracks/66/loop_wrap = true
+tracks/66/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/67/type = "bezier"
+tracks/67/imported = false
+tracks/67/enabled = true
+tracks/67/path = NodePath("Skeleton2D/root/pivot/wind:rotation")
+tracks/67/interp = 1
+tracks/67/loop_wrap = true
+tracks/67/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/68/type = "bezier"
+tracks/68/imported = false
+tracks/68/enabled = true
+tracks/68/path = NodePath("Skeleton2D/root/pivot/wind:scale:x")
+tracks/68/interp = 1
+tracks/68/loop_wrap = true
+tracks/68/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/69/type = "bezier"
+tracks/69/imported = false
+tracks/69/enabled = true
+tracks/69/path = NodePath("Skeleton2D/root/pivot/wind:scale:y")
+tracks/69/interp = 1
+tracks/69/loop_wrap = true
+tracks/69/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/70/type = "bezier"
+tracks/70/imported = false
+tracks/70/enabled = true
+tracks/70/path = NodePath("Skeleton2D/root/pivot/wind/bone61:position:x")
+tracks/70/interp = 1
+tracks/70/loop_wrap = true
+tracks/70/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/71/type = "bezier"
+tracks/71/imported = false
+tracks/71/enabled = true
+tracks/71/path = NodePath("Skeleton2D/root/pivot/wind/bone61:position:y")
+tracks/71/interp = 1
+tracks/71/loop_wrap = true
+tracks/71/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/72/type = "bezier"
+tracks/72/imported = false
+tracks/72/enabled = true
+tracks/72/path = NodePath("Skeleton2D/root/pivot/wind/bone61:rotation")
+tracks/72/interp = 1
+tracks/72/loop_wrap = true
+tracks/72/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/73/type = "bezier"
+tracks/73/imported = false
+tracks/73/enabled = true
+tracks/73/path = NodePath("Skeleton2D/root/pivot/wind/bone61:scale:x")
+tracks/73/interp = 1
+tracks/73/loop_wrap = true
+tracks/73/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/74/type = "bezier"
+tracks/74/imported = false
+tracks/74/enabled = true
+tracks/74/path = NodePath("Skeleton2D/root/pivot/wind/bone61:scale:y")
+tracks/74/interp = 1
+tracks/74/loop_wrap = true
+tracks/74/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/75/type = "bezier"
+tracks/75/imported = false
+tracks/75/enabled = true
+tracks/75/path = NodePath("Skeleton2D/root/pivot/wind/bone62:position:x")
+tracks/75/interp = 1
+tracks/75/loop_wrap = true
+tracks/75/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/76/type = "bezier"
+tracks/76/imported = false
+tracks/76/enabled = true
+tracks/76/path = NodePath("Skeleton2D/root/pivot/wind/bone62:position:y")
+tracks/76/interp = 1
+tracks/76/loop_wrap = true
+tracks/76/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/77/type = "bezier"
+tracks/77/imported = false
+tracks/77/enabled = true
+tracks/77/path = NodePath("Skeleton2D/root/pivot/wind/bone62:rotation")
+tracks/77/interp = 1
+tracks/77/loop_wrap = true
+tracks/77/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/78/type = "bezier"
+tracks/78/imported = false
+tracks/78/enabled = true
+tracks/78/path = NodePath("Skeleton2D/root/pivot/wind/bone62:scale:x")
+tracks/78/interp = 1
+tracks/78/loop_wrap = true
+tracks/78/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/79/type = "bezier"
+tracks/79/imported = false
+tracks/79/enabled = true
+tracks/79/path = NodePath("Skeleton2D/root/pivot/wind/bone62:scale:y")
+tracks/79/interp = 1
+tracks/79/loop_wrap = true
+tracks/79/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/80/type = "bezier"
+tracks/80/imported = false
+tracks/80/enabled = true
+tracks/80/path = NodePath("Skeleton2D/root/pivot/wind/bone67:position:x")
+tracks/80/interp = 1
+tracks/80/loop_wrap = true
+tracks/80/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/81/type = "bezier"
+tracks/81/imported = false
+tracks/81/enabled = true
+tracks/81/path = NodePath("Skeleton2D/root/pivot/wind/bone67:position:y")
+tracks/81/interp = 1
+tracks/81/loop_wrap = true
+tracks/81/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/82/type = "bezier"
+tracks/82/imported = false
+tracks/82/enabled = true
+tracks/82/path = NodePath("Skeleton2D/root/pivot/wind/bone67:rotation")
+tracks/82/interp = 1
+tracks/82/loop_wrap = true
+tracks/82/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/83/type = "bezier"
+tracks/83/imported = false
+tracks/83/enabled = true
+tracks/83/path = NodePath("Skeleton2D/root/pivot/wind/bone67:scale:x")
+tracks/83/interp = 1
+tracks/83/loop_wrap = true
+tracks/83/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/84/type = "bezier"
+tracks/84/imported = false
+tracks/84/enabled = true
+tracks/84/path = NodePath("Skeleton2D/root/pivot/wind/bone67:scale:y")
+tracks/84/interp = 1
+tracks/84/loop_wrap = true
+tracks/84/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0)
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_5mrfk"]
+_data = {
+&"RESET": SubResource("Animation_2fgc3")
+}
+
+[sub_resource type="Animation" id="Animation_8geup"]
+length = 0.7333
+tracks/0/type = "bezier"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton2D/root/pivot/wind/bone62/dust_b_idle_2_2:modulate:r")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.2333)
+}
+tracks/1/type = "bezier"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Skeleton2D/root/pivot/wind/bone62/dust_b_idle_2_2:modulate:g")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.2333)
+}
+tracks/2/type = "bezier"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Skeleton2D/root/pivot/wind/bone62/dust_b_idle_2_2:modulate:b")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.2333)
+}
+tracks/3/type = "bezier"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Skeleton2D/root/pivot/wind/bone62/dust_b_idle_2_2:modulate:a")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(0.49411765, 0, 0, 0, 0, 0.42352942, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.2333)
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Skeleton2D/root/pivot/wind/bone62/dust_b_idle_2_2:切换名")
+tracks/4/interp = 0
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.1667),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": ["", "dust_b_idle_2_5", "dust_b_idle_2_5_2"]
+}
+tracks/5/type = "bezier"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Skeleton2D/root/pivot/wind/bone67/dust_b_idle_2_3:modulate:r")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.2333)
+}
+tracks/6/type = "bezier"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Skeleton2D/root/pivot/wind/bone67/dust_b_idle_2_3:modulate:g")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.2333)
+}
+tracks/7/type = "bezier"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Skeleton2D/root/pivot/wind/bone67/dust_b_idle_2_3:modulate:b")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.2333)
+}
+tracks/8/type = "bezier"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Skeleton2D/root/pivot/wind/bone67/dust_b_idle_2_3:modulate:a")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(0.49411765, 0, 0, 0, 0, 0.42352942, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.2333)
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Skeleton2D/root/pivot/wind/bone67/dust_b_idle_2_3:切换名")
+tracks/9/interp = 0
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.1333),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": ["", "dust_b_idle_2_1", "dust_b_idle_2_1_2"]
+}
+tracks/10/type = "bezier"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Skeleton2D/root/pivot/wind/bone61/dust_b_idle_2_1:modulate:r")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.2)
+}
+tracks/11/type = "bezier"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Skeleton2D/root/pivot/wind/bone61/dust_b_idle_2_1:modulate:g")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.2)
+}
+tracks/12/type = "bezier"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Skeleton2D/root/pivot/wind/bone61/dust_b_idle_2_1:modulate:b")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.2)
+}
+tracks/13/type = "bezier"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Skeleton2D/root/pivot/wind/bone61/dust_b_idle_2_1:modulate:a")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(0.45882353, 0, 0, 0, 0, 0.42352942, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.2)
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Skeleton2D/root/pivot/wind/bone61/dust_b_idle_2_1:切换名")
+tracks/14/interp = 0
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 0.1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": ["", "dust_b_idle_2_1_2"]
+}
+tracks/15/type = "bezier"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Skeleton2D/root/pivot/glow/bone28/flash16:modulate:r")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0),
+"points": PackedFloat32Array(0.9843137, 0, 0, 0, 0, 0.9843137, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.0667, 0.5, 0.7333)
+}
+tracks/16/type = "bezier"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Skeleton2D/root/pivot/glow/bone28/flash16:modulate:g")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0),
+"points": PackedFloat32Array(0.6392157, 0, 0, 0, 0, 0.6156863, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.0667, 0.5, 0.7333)
+}
+tracks/17/type = "bezier"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("Skeleton2D/root/pivot/glow/bone28/flash16:modulate:b")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0.7490196, 0, 0, 0, 0, 0.6392157, 0, 0, 0, 0, 0.5019608, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.0667, 0.5, 0.7333)
+}
+tracks/18/type = "bezier"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Skeleton2D/root/pivot/glow/bone28/flash16:modulate:a")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0, 0, 0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0.6901961, 0, 0, 0, 0, 0.1882353, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.0667, 0.5, 0.7333)
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Skeleton2D/root/pivot/glow/bone28/flash16:切换名")
+tracks/19/interp = 0
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(0, 0.0333),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": ["", "flash"]
+}
+tracks/20/type = "bezier"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("Skeleton2D/root/pivot/black/bone58/chiz_black_12_1:modulate:r")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(0.11372549, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.1)
+}
+tracks/21/type = "bezier"
+tracks/21/imported = false
+tracks/21/enabled = true
+tracks/21/path = NodePath("Skeleton2D/root/pivot/black/bone58/chiz_black_12_1:modulate:g")
+tracks/21/interp = 1
+tracks/21/loop_wrap = true
+tracks/21/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(0.11372549, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.1)
+}
+tracks/22/type = "bezier"
+tracks/22/imported = false
+tracks/22/enabled = true
+tracks/22/path = NodePath("Skeleton2D/root/pivot/black/bone58/chiz_black_12_1:modulate:b")
+tracks/22/interp = 1
+tracks/22/loop_wrap = true
+tracks/22/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(0.24313726, 0, 0, 0, 0, 0.14509805, 0, 0, 0, 0, 0.14509805, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.1)
+}
+tracks/23/type = "bezier"
+tracks/23/imported = false
+tracks/23/enabled = true
+tracks/23/path = NodePath("Skeleton2D/root/pivot/black/bone58/chiz_black_12_1:modulate:a")
+tracks/23/interp = 1
+tracks/23/loop_wrap = true
+tracks/23/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0.68235296, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.1)
+}
+tracks/24/type = "value"
+tracks/24/imported = false
+tracks/24/enabled = true
+tracks/24/path = NodePath("Skeleton2D/root/pivot/black/bone58/chiz_black_12_1:切换名")
+tracks/24/interp = 0
+tracks/24/loop_wrap = true
+tracks/24/keys = {
+"times": PackedFloat32Array(0, 0.0667, 0.1333),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": ["", "chiz_black_12_01", "<null>"]
+}
+tracks/25/type = "bezier"
+tracks/25/imported = false
+tracks/25/enabled = true
+tracks/25/path = NodePath("Skeleton2D/root/pivot/black/bone57/black_particle_9:modulate:r")
+tracks/25/interp = 1
+tracks/25/loop_wrap = true
+tracks/25/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0.05882353, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0333)
+}
+tracks/26/type = "bezier"
+tracks/26/imported = false
+tracks/26/enabled = true
+tracks/26/path = NodePath("Skeleton2D/root/pivot/black/bone57/black_particle_9:modulate:g")
+tracks/26/interp = 1
+tracks/26/loop_wrap = true
+tracks/26/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0.05882353, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0333)
+}
+tracks/27/type = "bezier"
+tracks/27/imported = false
+tracks/27/enabled = true
+tracks/27/path = NodePath("Skeleton2D/root/pivot/black/bone57/black_particle_9:modulate:b")
+tracks/27/interp = 1
+tracks/27/loop_wrap = true
+tracks/27/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0.19607843, 0, 0, 0, 0, 0.14509805, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0333)
+}
+tracks/28/type = "bezier"
+tracks/28/imported = false
+tracks/28/enabled = true
+tracks/28/path = NodePath("Skeleton2D/root/pivot/black/bone57/black_particle_9:modulate:a")
+tracks/28/interp = 1
+tracks/28/loop_wrap = true
+tracks/28/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0333)
+}
+tracks/29/type = "value"
+tracks/29/imported = false
+tracks/29/enabled = true
+tracks/29/path = NodePath("Skeleton2D/root/pivot/black/bone57/black_particle_9:切换名")
+tracks/29/interp = 0
+tracks/29/loop_wrap = true
+tracks/29/keys = {
+"times": PackedFloat32Array(0, 0.0667, 0.1333),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": ["", "black_particle_9", "<null>"]
+}
+tracks/30/type = "value"
+tracks/30/imported = false
+tracks/30/enabled = true
+tracks/30/path = NodePath("Skeleton2D/root/pivot/wind/bone62/dust_b_idle_2_2/dust_b_idle_2_5:polygon")
+tracks/30/interp = 1
+tracks/30/loop_wrap = true
+tracks/30/keys = {
+"times": PackedFloat32Array(0.0667, 0.2333),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [PackedVector2Array(86.41, -31.09, 109.03, -17.44, 127.96, 1.13, 144.55, 22.78, 144.55, 49.17, 144.55, 71.09, 123.47, 71.09, 110.19, 45.04, 97.45, 29.29, 80.99, 16.37, 66.2, 9.51, 52.49, 4.43, 38.63, 1.74, 22.93, 1.28, 8.76, 2.45, -4.95, 4.63, -24.66, 9.6, -49.18, 18.23, -70.43, 25.78, -89.99, 35.17, -110.81, 45.09, -129.9, 56.64, -153.45, 71.09, -153.45, 28.43, -153.45, 5.16, -142.79, -1.23, -126.53, -9.44, -101.41, -22.18, -75.57, -31.64, -51, -36.74, -24.97, -40.91, 0.87, -40.91, 22.91, -40.91, 42.56, -40.91, 66.04, -40.91, 134.46, 45.61, 122.44, 23.96, 105.6, 2.8, 88.15, -10.7, 69.47, -20.92, 51.36, -26.47, 32.09, -30.85, 13.4, -32.6, -9.96, -31.73, -32.15, -26.76, -57.19, -20.24, -80.33, -11.87, -103.98, -1.94, -124.42, 9.45, -141.72, 20.06), PackedVector2Array(101.88763, -22.40921, 124.85138, -6.1825104, 143.02002, 16.59697, 154.40965, 40.843803, 152.70384, 63.71069, 152.70384, 85.630684, 131.62384, 85.630684, 119.29232, 59.51468, 109.42847, 42.70792, 101.13054, 33.368988, 82.18029, 19.559631, 73.453445, 12.045589, 56.67839, 4.1704597, 38.72914, 1.5209999, 17.60667, 1.86483, 8.2892, 3.2866402, -32.32899, 13.84846, -61.24152, 23.236649, -73.64402, 28.447762, -100.09671, 41.45033, -117.70269, 48.70257, -142.90912, 63.229168, -171.56822, 81.6563, -183.98788, 50.00911, -178.69464, 21.73326, -152.57045, 5.48228, -126.53, -9.44, -101.41, -22.18, -75.57, -31.64, -55.09724, -36.819733, -29.842579, -42.10756, -7.78815, -44.54614, 17.17061, -46.39917, 38.34907, -45.6048, 66.04, -40.91, 142.61385, 60.150692, 135.22276, 39.05769, 123.511986, 19.46468, 108.40593, 4.32045, 86.87984, -11.84713, 61.66326, -22.70884, 42.76649, -28.51647, 18.36686, -33.513107, -4.99314, -32.64311, -32.15, -26.76, -57.19, -20.24, -84.76963, -10.05648, -115.31235, 3.4860897, -133.33755, 13.88968, -162.06247, 33.33975)]
+}
+tracks/31/type = "value"
+tracks/31/imported = false
+tracks/31/enabled = true
+tracks/31/path = NodePath("Skeleton2D/root/pivot/wind/bone62/dust_b_idle_2_2/dust_b_idle_2_5_2:polygon")
+tracks/31/interp = 1
+tracks/31/loop_wrap = true
+tracks/31/keys = {
+"times": PackedFloat32Array(0.0667, 0.2333),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [PackedVector2Array(86.41, -31.09, 109.03, -17.44, 127.96, 1.13, 144.55, 22.78, 144.55, 49.17, 144.55, 71.09, 123.47, 71.09, 110.19, 45.04, 97.45, 29.29, 80.99, 16.37, 66.2, 9.51, 52.49, 4.43, 38.63, 1.74, 22.93, 1.28, 8.76, 2.45, -4.95, 4.63, -24.66, 9.6, -49.18, 18.23, -70.43, 25.78, -89.99, 35.17, -110.81, 45.09, -129.9, 56.64, -153.45, 71.09, -153.45, 28.43, -153.45, 5.16, -142.79, -1.23, -126.53, -9.44, -101.41, -22.18, -75.57, -31.64, -51, -36.74, -24.97, -40.91, 0.87, -40.91, 22.91, -40.91, 42.56, -40.91, 66.04, -40.91, 134.46, 45.61, 122.44, 23.96, 105.6, 2.8, 88.15, -10.7, 69.47, -20.92, 51.36, -26.47, 32.09, -30.85, 13.4, -32.6, -9.96, -31.73, -32.15, -26.76, -57.19, -20.24, -80.33, -11.87, -103.98, -1.94, -124.42, 9.45, -141.72, 20.06), PackedVector2Array(101.88763, -22.40921, 124.85138, -6.1825104, 143.02002, 16.59697, 154.40965, 40.843803, 152.70384, 63.71069, 152.70384, 85.630684, 131.62384, 85.630684, 119.29232, 59.51468, 109.42847, 42.70792, 101.13054, 33.368988, 82.18029, 19.559631, 73.453445, 12.045589, 56.67839, 4.1704597, 38.72914, 1.5209999, 17.60667, 1.86483, 8.2892, 3.2866402, -32.32899, 13.84846, -61.24152, 23.236649, -73.64402, 28.447762, -100.09671, 41.45033, -117.70269, 48.70257, -142.90912, 63.229168, -171.56822, 81.6563, -183.98788, 50.00911, -178.69464, 21.73326, -152.57045, 5.48228, -126.53, -9.44, -101.41, -22.18, -75.57, -31.64, -55.09724, -36.819733, -29.842579, -42.10756, -7.78815, -44.54614, 17.17061, -46.39917, 38.34907, -45.6048, 66.04, -40.91, 142.61385, 60.150692, 135.22276, 39.05769, 123.511986, 19.46468, 108.40593, 4.32045, 86.87984, -11.84713, 61.66326, -22.70884, 42.76649, -28.51647, 18.36686, -33.513107, -4.99314, -32.64311, -32.15, -26.76, -57.19, -20.24, -84.76963, -10.05648, -115.31235, 3.4860897, -133.33755, 13.88968, -162.06247, 33.33975)]
+}
+tracks/32/type = "value"
+tracks/32/imported = false
+tracks/32/enabled = true
+tracks/32/path = NodePath("Skeleton2D/root/pivot/wind/bone67/dust_b_idle_2_3/dust_b_idle_2_1:polygon")
+tracks/32/interp = 1
+tracks/32/loop_wrap = true
+tracks/32/keys = {
+"times": PackedFloat32Array(0.0667, 0.2333),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [PackedVector2Array(46.05, -103.44, 31.29, -88.4, 22.01, -71.92, 14.99, -59.15, 11.15, -45.55, 8.43, -31.31, 6.34, -15.16, 7.46, 2.67, 10.66, 16.91, 15.3, 32.4, 23.94, 51.12, 32.9, 68.4, 41.38, 84.88, 46.05, 93.04, 46.05, 116.31, 38.45, 148.59, 14.38, 148.59, -1.24, 133.11, -15.34, 112.39, -26.84, 92.37, -38.38, 67.71, -46.19, 44.28, -52.3, 21.7, -54.95, 1.57, -54.95, -25.45, -54.95, -51.4, -54.95, -78.38, -54.95, -118.41, -43.63, -118.41, -28.27, -118.41, 18.53, -118.41, 46.05, -118.41, 33.94, 106.08, 18.75, 92.13, 5.42, 73.22, -3.88, 54, -11.6, 32.44, -15.04, 13.7, -16, -5.39, -14.87, -25.31, -12.17, -43.99, -6.1, -62.66, 1.55, -77.96, 12.13, -91.69, 26.98, -105.86, 21.89, 129.84, 8.93, 114, -4.99, 94.08, -17.95, 70.56, -26.59, 52.08, -35.71, 28.81, -39.79, 8.88, -43.87, -15.26, -44.59, -38.78, -44.59, -63.71, -40.27, -84.83, -35.23, -102.35, -49.87, -100.53), PackedVector2Array(61.607727, -152.19008, 42.95298, -130.24564, 30.152, -107.612015, 18.5838, -85.44234, 12.78274, -65.93165, 10.06274, -51.69165, 5.73355, -19.52929, 8.14346, 2.48252, 11.94991, 21.09181, 19.04816, 43.66585, 30.10948, 73.777084, 39.951443, 87.59221, 54.43137, 115.67141, 63.88165, 131.96744, 63.88165, 155.23744, 61.27926, 194.29706, 37.20926, 194.29706, 16.59165, 172.03745, -2.2886305, 143.18141, -16.63146, 118.75438, -31.328562, 86.90221, -42.441837, 55.54585, -52.3, 21.7, -55.55645, -2.7992897, -54.79925, -38.621193, -53.31726, -71.781654, -50.74976, -100.30305, -39.392273, -167.16008, -28.072271, -167.16008, -12.712271, -167.16008, 34.08773, -167.16008, 61.607727, -167.16008, 51.77165, 145.00745, 31.801369, 122.92141, 15.62854, 99.604385, 3.1714396, 73.19221, -7.8518405, 43.70585, -14.2734, 17.07057, -16.60645, -9.75929, -14.71925, -38.48119, -10.53726, -64.37165, -2.5061998, -88.95234, 9.692, -113.65202, 23.79298, -133.53564, 42.537727, -154.61008, 44.71926, 175.54706, 26.76165, 152.92744, 8.06137, 124.871414, -7.741461, 96.94438, -19.53856, 71.27221, -31.96184, 40.07585, -39.79, 8.88, -44.476448, -19.62929, -42.95726, -59.16165, -40.9962, -90.002335, -32.128, -120.52202, -23.56702, -144.19563, -38.20702, -142.37564)]
+}
+tracks/33/type = "value"
+tracks/33/imported = false
+tracks/33/enabled = true
+tracks/33/path = NodePath("Skeleton2D/root/pivot/wind/bone67/dust_b_idle_2_3/dust_b_idle_2_1_2:polygon")
+tracks/33/interp = 1
+tracks/33/loop_wrap = true
+tracks/33/keys = {
+"times": PackedFloat32Array(0.0667, 0.2333),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [PackedVector2Array(46.05, -103.44, 31.29, -88.4, 22.01, -71.92, 14.99, -59.15, 11.15, -45.55, 8.43, -31.31, 6.34, -15.16, 7.46, 2.67, 10.66, 16.91, 15.3, 32.4, 23.94, 51.12, 32.9, 68.4, 41.38, 84.88, 46.05, 93.04, 46.05, 116.31, 38.45, 148.59, 14.38, 148.59, -1.24, 133.11, -15.34, 112.39, -26.84, 92.37, -38.38, 67.71, -46.19, 44.28, -52.3, 21.7, -54.95, 1.57, -54.95, -25.45, -54.95, -51.4, -54.95, -78.38, -54.95, -118.41, -43.63, -118.41, -28.27, -118.41, 18.53, -118.41, 46.05, -118.41, 33.94, 106.08, 18.75, 92.13, 5.42, 73.22, -3.88, 54, -11.6, 32.44, -15.04, 13.7, -16, -5.39, -14.87, -25.31, -12.17, -43.99, -6.1, -62.66, 1.55, -77.96, 12.13, -91.69, 26.98, -105.86, 21.89, 129.84, 8.93, 114, -4.99, 94.08, -17.95, 70.56, -26.59, 52.08, -35.71, 28.81, -39.79, 8.88, -43.87, -15.26, -44.59, -38.78, -44.59, -63.71, -40.27, -84.83, -35.23, -102.35, -49.87, -100.53), PackedVector2Array(61.607727, -152.19008, 42.95298, -130.24564, 30.152, -107.612015, 18.5838, -85.44234, 12.78274, -65.93165, 10.06274, -51.69165, 5.73355, -19.52929, 8.14346, 2.48252, 11.94991, 21.09181, 19.04816, 43.66585, 30.10948, 73.777084, 39.951443, 87.59221, 54.43137, 115.67141, 63.88165, 131.96744, 63.88165, 155.23744, 61.27926, 194.29706, 37.20926, 194.29706, 16.59165, 172.03745, -2.2886305, 143.18141, -16.63146, 118.75438, -31.328562, 86.90221, -42.441837, 55.54585, -52.3, 21.7, -55.55645, -2.7992897, -54.79925, -38.621193, -53.31726, -71.781654, -50.74976, -100.30305, -39.392273, -167.16008, -28.072271, -167.16008, -12.712271, -167.16008, 34.08773, -167.16008, 61.607727, -167.16008, 51.77165, 145.00745, 31.801369, 122.92141, 15.62854, 99.604385, 3.1714396, 73.19221, -7.8518405, 43.70585, -14.2734, 17.07057, -16.60645, -9.75929, -14.71925, -38.48119, -10.53726, -64.37165, -2.5061998, -88.95234, 9.692, -113.65202, 23.79298, -133.53564, 42.537727, -154.61008, 44.71926, 175.54706, 26.76165, 152.92744, 8.06137, 124.871414, -7.741461, 96.94438, -19.53856, 71.27221, -31.96184, 40.07585, -39.79, 8.88, -44.476448, -19.62929, -42.95726, -59.16165, -40.9962, -90.002335, -32.128, -120.52202, -23.56702, -144.19563, -38.20702, -142.37564)]
+}
+tracks/34/type = "value"
+tracks/34/imported = false
+tracks/34/enabled = true
+tracks/34/path = NodePath("Skeleton2D/root/pivot/wind/bone61/dust_b_idle_2_1/dust_b_idle_2_1:polygon")
+tracks/34/interp = 1
+tracks/34/loop_wrap = true
+tracks/34/keys = {
+"times": PackedFloat32Array(0.0333, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [PackedVector2Array(46.05, -103.44, 31.29, -88.4, 22.01, -71.92, 14.99, -59.15, 11.15, -45.55, 8.43, -31.31, 6.34, -15.16, 7.46, 2.67, 10.66, 16.91, 15.3, 32.4, 23.94, 51.12, 32.9, 68.4, 41.38, 84.88, 46.05, 93.04, 46.05, 116.31, 38.45, 148.59, 14.38, 148.59, -1.24, 133.11, -15.34, 112.39, -26.84, 92.37, -38.38, 67.71, -46.19, 44.28, -52.3, 21.7, -54.95, 1.57, -54.95, -25.45, -54.95, -51.4, -54.95, -78.38, -54.95, -118.41, -43.63, -118.41, -28.27, -118.41, 18.53, -118.41, 46.05, -118.41, 33.94, 106.08, 18.75, 92.13, 5.42, 73.22, -3.88, 54, -11.6, 32.44, -15.04, 13.7, -16, -5.39, -14.87, -25.31, -12.17, -43.99, -6.1, -62.66, 1.55, -77.96, 12.13, -91.69, 26.98, -105.86, 21.89, 129.84, 8.93, 114, -4.99, 94.08, -17.95, 70.56, -26.59, 52.08, -35.71, 28.81, -39.79, 8.88, -43.87, -15.26, -44.59, -38.78, -44.59, -63.71, -40.27, -84.83, -35.23, -102.35, -49.87, -100.53), PackedVector2Array(61.607727, -152.19008, 42.95298, -130.24564, 30.152, -107.612015, 18.5838, -85.44234, 12.78274, -65.93165, 10.06274, -51.69165, 5.73355, -19.52929, 8.14346, 2.48252, 11.94991, 21.09181, 19.04816, 43.66585, 30.10948, 73.777084, 39.951443, 87.59221, 54.43137, 115.67141, 63.88165, 131.96744, 63.88165, 155.23744, 61.27926, 194.29706, 37.20926, 194.29706, 16.59165, 172.03745, -2.2886305, 143.18141, -16.63146, 118.75438, -31.328562, 86.90221, -42.441837, 55.54585, -52.3, 21.7, -55.55645, -2.7992897, -54.79925, -38.621193, -53.31726, -71.781654, -50.74976, -100.30305, -39.392273, -167.16008, -28.072271, -167.16008, -12.712271, -167.16008, 34.08773, -167.16008, 61.607727, -167.16008, 51.77165, 145.00745, 31.801369, 122.92141, 15.62854, 99.604385, 3.1714396, 73.19221, -7.8518405, 43.70585, -14.2734, 17.07057, -16.60645, -9.75929, -14.71925, -38.48119, -10.53726, -64.37165, -2.5061998, -88.95234, 9.692, -113.65202, 23.79298, -133.53564, 42.537727, -154.61008, 44.71926, 175.54706, 26.76165, 152.92744, 8.06137, 124.871414, -7.741461, 96.94438, -19.53856, 71.27221, -31.96184, 40.07585, -39.79, 8.88, -44.476448, -19.62929, -42.95726, -59.16165, -40.9962, -90.002335, -32.128, -120.52202, -23.56702, -144.19563, -38.20702, -142.37564)]
+}
+tracks/35/type = "value"
+tracks/35/imported = false
+tracks/35/enabled = true
+tracks/35/path = NodePath("Skeleton2D/root/pivot/wind/bone61/dust_b_idle_2_1/dust_b_idle_2_1_2:polygon")
+tracks/35/interp = 1
+tracks/35/loop_wrap = true
+tracks/35/keys = {
+"times": PackedFloat32Array(0.0333, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [PackedVector2Array(46.05, -103.44, 31.29, -88.4, 22.01, -71.92, 14.99, -59.15, 11.15, -45.55, 8.43, -31.31, 6.34, -15.16, 7.46, 2.67, 10.66, 16.91, 15.3, 32.4, 23.94, 51.12, 32.9, 68.4, 41.38, 84.88, 46.05, 93.04, 46.05, 116.31, 38.45, 148.59, 14.38, 148.59, -1.24, 133.11, -15.34, 112.39, -26.84, 92.37, -38.38, 67.71, -46.19, 44.28, -52.3, 21.7, -54.95, 1.57, -54.95, -25.45, -54.95, -51.4, -54.95, -78.38, -54.95, -118.41, -43.63, -118.41, -28.27, -118.41, 18.53, -118.41, 46.05, -118.41, 33.94, 106.08, 18.75, 92.13, 5.42, 73.22, -3.88, 54, -11.6, 32.44, -15.04, 13.7, -16, -5.39, -14.87, -25.31, -12.17, -43.99, -6.1, -62.66, 1.55, -77.96, 12.13, -91.69, 26.98, -105.86, 21.89, 129.84, 8.93, 114, -4.99, 94.08, -17.95, 70.56, -26.59, 52.08, -35.71, 28.81, -39.79, 8.88, -43.87, -15.26, -44.59, -38.78, -44.59, -63.71, -40.27, -84.83, -35.23, -102.35, -49.87, -100.53), PackedVector2Array(61.607727, -152.19008, 42.95298, -130.24564, 30.152, -107.612015, 18.5838, -85.44234, 12.78274, -65.93165, 10.06274, -51.69165, 5.73355, -19.52929, 8.14346, 2.48252, 11.94991, 21.09181, 19.04816, 43.66585, 30.10948, 73.777084, 39.951443, 87.59221, 54.43137, 115.67141, 63.88165, 131.96744, 63.88165, 155.23744, 61.27926, 194.29706, 37.20926, 194.29706, 16.59165, 172.03745, -2.2886305, 143.18141, -16.63146, 118.75438, -31.328562, 86.90221, -42.441837, 55.54585, -52.3, 21.7, -55.55645, -2.7992897, -54.79925, -38.621193, -53.31726, -71.781654, -50.74976, -100.30305, -39.392273, -167.16008, -28.072271, -167.16008, -12.712271, -167.16008, 34.08773, -167.16008, 61.607727, -167.16008, 51.77165, 145.00745, 31.801369, 122.92141, 15.62854, 99.604385, 3.1714396, 73.19221, -7.8518405, 43.70585, -14.2734, 17.07057, -16.60645, -9.75929, -14.71925, -38.48119, -10.53726, -64.37165, -2.5061998, -88.95234, 9.692, -113.65202, 23.79298, -133.53564, 42.537727, -154.61008, 44.71926, 175.54706, 26.76165, 152.92744, 8.06137, 124.871414, -7.741461, 96.94438, -19.53856, 71.27221, -31.96184, 40.07585, -39.79, 8.88, -44.476448, -19.62929, -42.95726, -59.16165, -40.9962, -90.002335, -32.128, -120.52202, -23.56702, -144.19563, -38.20702, -142.37564)]
+}
+tracks/36/type = "value"
+tracks/36/imported = false
+tracks/36/enabled = true
+tracks/36/path = NodePath("Skeleton2D/root/pivot/black/bone57/black_particle_9/black_particle_9:polygon")
+tracks/36/interp = 1
+tracks/36/loop_wrap = true
+tracks/36/keys = {
+"times": PackedFloat32Array(0.0333, 0.1333),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [PackedVector2Array(23.89, -112.35, 40.69, -90.17, 51.93, -63.37, 56.66, -33.82, 58.23, -1.51, 54.69, 31.98, 49.56, 63.89, 36.49, 110.05, 11.24, 129.17, -6.91, 128.53, -28.51, 100.01, -49.31, 72.56, -47.63, 52.42, -47.79, 28.42, -50.82, -0.23, -54.19, -28.87, -57.56, -56.17, -60.96, -78.32, -34.67, -98.24, 3.99, -127.53, 6.22, -92.53, 8.59, -63.76, 10.16, -31.46, 11.35, 0.06, 10.95, 30.4, 8.19, 62.71, 2.68, 97.38, 27.5, 82.41, 33.41, 47.34, 36.96, 13.46, 37.74, -15.3, 34.59, -46.82, 30.26, -81.49, -25.35, 73.34, -25.33, 44.86, -25.46, 14.73, -27.93, -16.51, -29.57, -42.81, -31.63, -73.64), PackedVector2Array(1.2818394, -132.21109, 40.69, -90.17, 51.93, -63.37, 56.66, -33.82, 58.23, -1.51, 54.69, 31.98, 49.56, 63.89, 36.49, 110.05, 7.0516496, 142.99171, -12.25004, 147.56108, -30.71076, 125.97159, -43.15893, 103.00587, -33.41315, 71.35553, -26.61211, 39.56111, -21.02145, -5.66994, -25.834259, -38.66948, -37.57953, -69.706955, -49.33625, -89.91565, -30.299328, -111.18828, -12.9515705, -132.36165, 2.0553699, -100.66372, 8.96643, -75.70793, 13.722839, -37.97087, 14.80018, -9.142659, 13.4838295, 18.93931, 9.84948, 53.923347, -2.6600401, 116.41108, 24.3408, 101.181526, 33.41, 47.34, 36.96, 13.46, 38.7555, -22.45448, 32.00547, -58.82126, 17.237011, -100.70292, -21.055351, 100.01651, -12.18934, 60.339172, -4.431839, 11.82168, -2.2392502, -23.21958, -7.361599, -58.100002, -16.1288, -82.92422)]
+}
+tracks/37/type = "bezier"
+tracks/37/imported = false
+tracks/37/enabled = true
+tracks/37/path = NodePath("Skeleton2D/root/pivot/black/bone57:position:x")
+tracks/37/interp = 1
+tracks/37/loop_wrap = true
+tracks/37/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(-95.94, 0, 0, 0, 0, -102.34, 0, 0, 0.0082, -570.5127, -929.17, -0.076, 82.683, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.1333)
+}
+tracks/38/type = "bezier"
+tracks/38/imported = false
+tracks/38/enabled = true
+tracks/38/path = NodePath("Skeleton2D/root/pivot/black/bone57:position:y")
+tracks/38/interp = 1
+tracks/38/loop_wrap = true
+tracks/38/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(-24.44, 0, 0, 0, 0, -26.06, 0, 0, 0.0082, 221.421, 294.84, -0.076, -32.09, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.1333)
+}
+tracks/39/type = "bezier"
+tracks/39/imported = false
+tracks/39/enabled = true
+tracks/39/path = NodePath("Skeleton2D/root/pivot/black/bone57:rotation")
+tracks/39/interp = 1
+tracks/39/loop_wrap = true
+tracks/39/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(-1.1416199, 0, 0, 0, 0, -1.2177162, 0, 0, 0.0082, 0.092729345, -1.0833259, -0.076, -0.013439035, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.1333)
+}
+tracks/40/type = "bezier"
+tracks/40/imported = false
+tracks/40/enabled = true
+tracks/40/path = NodePath("Skeleton2D/root/pivot/black/bone57:scale:x")
+tracks/40/interp = 1
+tracks/40/loop_wrap = true
+tracks/40/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(0.757, 0, 0, 0, 0, 0.741, 0, 0, 0.0082, 1.12677, 2.374, -0.076, -0.1633, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.1333)
+}
+tracks/41/type = "bezier"
+tracks/41/imported = false
+tracks/41/enabled = true
+tracks/41/path = NodePath("Skeleton2D/root/pivot/black/bone57:scale:y")
+tracks/41/interp = 1
+tracks/41/loop_wrap = true
+tracks/41/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(1.443, 0, 0, 0, 0, 1.472, 0, 0, 0.0082, 1.14885, 3.137, -0.076, -0.1665, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.1333)
+}
+tracks/42/type = "bezier"
+tracks/42/imported = false
+tracks/42/enabled = true
+tracks/42/path = NodePath("Skeleton2D/root/pivot/black/bone58:position:x")
+tracks/42/interp = 1
+tracks/42/loop_wrap = true
+tracks/42/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(89.51, 0, 0, 0, 0, 101.44, 0, 0, 0.0027306, 212.4648, 409.36, -0.025308, -30.792, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.1)
+}
+tracks/43/type = "bezier"
+tracks/43/imported = false
+tracks/43/enabled = true
+tracks/43/path = NodePath("Skeleton2D/root/pivot/black/bone58:position:y")
+tracks/43/interp = 1
+tracks/43/loop_wrap = true
+tracks/43/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(-132.2, 0, 0, 0, 0, -149.82, 0, 0, 0.0027306, 37.9362, -94.84, -0.025308, -5.498, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.1)
+}
+tracks/44/type = "bezier"
+tracks/44/imported = false
+tracks/44/enabled = true
+tracks/44/path = NodePath("Skeleton2D/root/pivot/black/bone58:rotation")
+tracks/44/interp = 1
+tracks/44/loop_wrap = true
+tracks/44/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0.35238197, 0, 0, 0, 0, 0.39933133, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0667)
+}
+tracks/45/type = "bezier"
+tracks/45/imported = false
+tracks/45/enabled = true
+tracks/45/path = NodePath("Skeleton2D/root/pivot/black/bone58:scale:x")
+tracks/45/interp = 1
+tracks/45/loop_wrap = true
+tracks/45/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(5.212, 0, 0, 0, 0, 5.774, 0, 0, 0.0027306, 2.25492, 9.042, -0.025308, -0.3268, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.1)
+}
+tracks/46/type = "bezier"
+tracks/46/imported = false
+tracks/46/enabled = true
+tracks/46/path = NodePath("Skeleton2D/root/pivot/black/bone58:scale:y")
+tracks/46/interp = 1
+tracks/46/loop_wrap = true
+tracks/46/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(2.22, 0, 0, 0, 0, 2.383, 0, 0, 0.0027306, 0.93081, 3.732, -0.025308, -0.1349, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.1)
+}
+tracks/47/type = "bezier"
+tracks/47/imported = false
+tracks/47/enabled = true
+tracks/47/path = NodePath("Skeleton2D/root/pivot/wind/bone61:position:x")
+tracks/47/interp = 1
+tracks/47/loop_wrap = true
+tracks/47/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(-21.24, 0, 0, 0, 0, -22.66, 0, 0, 0.0136694, 77.8872, 90.22, -0.126692, -11.288, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.2)
+}
+tracks/48/type = "bezier"
+tracks/48/imported = false
+tracks/48/enabled = true
+tracks/48/path = NodePath("Skeleton2D/root/pivot/wind/bone61:position:y")
+tracks/48/interp = 1
+tracks/48/loop_wrap = true
+tracks/48/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(-67.59, 0, 0, 0, 0, -72.1, 0, 0, 0.0136694, 132.9216, 120.54, -0.126692, -19.264, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.2)
+}
+tracks/49/type = "bezier"
+tracks/49/imported = false
+tracks/49/enabled = true
+tracks/49/path = NodePath("Skeleton2D/root/pivot/wind/bone61:rotation")
+tracks/49/interp = 1
+tracks/49/loop_wrap = true
+tracks/49/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(-1.5885987, 0, 0, 0, 0, -1.6945401, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0333)
+}
+tracks/50/type = "bezier"
+tracks/50/imported = false
+tracks/50/enabled = true
+tracks/50/path = NodePath("Skeleton2D/root/pivot/wind/bone61:scale:x")
+tracks/50/interp = 1
+tracks/50/loop_wrap = true
+tracks/50/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(1.252, 0, 0, 0, 0, 1.268, 0, 0, 0.0136694, 1.80504, 3.884, -0.126692, -0.2616, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.2)
+}
+tracks/51/type = "bezier"
+tracks/51/imported = false
+tracks/51/enabled = true
+tracks/51/path = NodePath("Skeleton2D/root/pivot/wind/bone61:scale:y")
+tracks/51/interp = 1
+tracks/51/loop_wrap = true
+tracks/51/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(1.594, 0, 0, 0, 0, 1.634, 0, 0, 0.0136694, 2.32461, 5.003, -0.126692, -0.3369, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.2)
+}
+tracks/52/type = "bezier"
+tracks/52/imported = false
+tracks/52/enabled = true
+tracks/52/path = NodePath("Skeleton2D/root/pivot/wind/bone62:position:x")
+tracks/52/interp = 1
+tracks/52/loop_wrap = true
+tracks/52/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(-19.18, 0, 0, 0, 0, -21.74, 0, 0, 0.0136612, -542.6367, -808.17, -0.126616, 78.643, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.2333)
+}
+tracks/53/type = "bezier"
+tracks/53/imported = false
+tracks/53/enabled = true
+tracks/53/path = NodePath("Skeleton2D/root/pivot/wind/bone62:position:y")
+tracks/53/interp = 1
+tracks/53/loop_wrap = true
+tracks/53/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(-24.94, 0, 0, 0, 0, -28.26, 0, 0, 0.0136612, -12.4131, -46.25, -0.126616, 1.799, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.2333)
+}
+tracks/54/type = "bezier"
+tracks/54/imported = false
+tracks/54/enabled = true
+tracks/54/path = NodePath("Skeleton2D/root/pivot/wind/bone62:rotation")
+tracks/54/interp = 1
+tracks/54/loop_wrap = true
+tracks/54/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(-2.0207422, 0, 0, 0, 0, -2.290221, 0, 0, 0.0136612, 0.07478561, -2.1818361, -0.126616, -0.010838495, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.2333)
+}
+tracks/55/type = "bezier"
+tracks/55/imported = false
+tracks/55/enabled = true
+tracks/55/path = NodePath("Skeleton2D/root/pivot/wind/bone62:scale:x")
+tracks/55/interp = 1
+tracks/55/loop_wrap = true
+tracks/55/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(1.186, 0, 0, 0, 0, 1.211, 0, 0, 0.0136612, 1.70844, 3.687, -0.126616, -0.2476, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.2333)
+}
+tracks/56/type = "bezier"
+tracks/56/imported = false
+tracks/56/enabled = true
+tracks/56/path = NodePath("Skeleton2D/root/pivot/wind/bone62:scale:y")
+tracks/56/interp = 1
+tracks/56/loop_wrap = true
+tracks/56/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(1.186, 0, 0, 0, 0, 1.211, 0, 0, 0.0136612, 1.70844, 3.687, -0.126616, -0.2476, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.2333)
+}
+tracks/57/type = "bezier"
+tracks/57/imported = false
+tracks/57/enabled = true
+tracks/57/path = NodePath("Skeleton2D/root/pivot/wind/bone67:position:x")
+tracks/57/interp = 1
+tracks/57/loop_wrap = true
+tracks/57/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(36.22, 0, 0, 0, 0, 41.05, 0, 0, 0.0136612, 215.0661, 352.74, -0.126616, -31.169, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.2333)
+}
+tracks/58/type = "bezier"
+tracks/58/imported = false
+tracks/58/enabled = true
+tracks/58/path = NodePath("Skeleton2D/root/pivot/wind/bone67:position:y")
+tracks/58/interp = 1
+tracks/58/loop_wrap = true
+tracks/58/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(-128.95, 0, 0, 0, 0, -146.15, 0, 0, 0.0136612, -256.6455, -518.1, -0.126616, 37.195, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.2333)
+}
+tracks/59/type = "bezier"
+tracks/59/imported = false
+tracks/59/enabled = true
+tracks/59/path = NodePath("Skeleton2D/root/pivot/wind/bone67:rotation")
+tracks/59/interp = 1
+tracks/59/loop_wrap = true
+tracks/59/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(2.030167, 0, 0, 0, 0, 2.300693, 0, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0667)
+}
+tracks/60/type = "bezier"
+tracks/60/imported = false
+tracks/60/enabled = true
+tracks/60/path = NodePath("Skeleton2D/root/pivot/wind/bone67:scale:x")
+tracks/60/interp = 1
+tracks/60/loop_wrap = true
+tracks/60/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(1.237, 0, 0, 0, 0, 1.268, 0, 0, 0.0136612, 3.58593, 6.465, -0.126616, -0.5197, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.2333)
+}
+tracks/61/type = "bezier"
+tracks/61/imported = false
+tracks/61/enabled = true
+tracks/61/path = NodePath("Skeleton2D/root/pivot/wind/bone67:scale:y")
+tracks/61/interp = 1
+tracks/61/loop_wrap = true
+tracks/61/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(1.559, 0, 0, 0, 0, 1.634, 0, 0, 0.0136612, 2.02998, 4.576, -0.126616, -0.2942, 0, 0),
+"times": PackedFloat32Array(0, 0.0667, 0.2333)
+}
+tracks/62/type = "bezier"
+tracks/62/imported = false
+tracks/62/enabled = true
+tracks/62/path = NodePath("Skeleton2D/root/pivot/glow/bone28:position:x")
+tracks/62/interp = 1
+tracks/62/loop_wrap = true
+tracks/62/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(-3.11, 0, 0, 0, 0, -3.32, 0, 0, 0.0574, 0, -3.32, -0.532, 0, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.7333)
+}
+tracks/63/type = "bezier"
+tracks/63/imported = false
+tracks/63/enabled = true
+tracks/63/path = NodePath("Skeleton2D/root/pivot/glow/bone28:position:y")
+tracks/63/interp = 1
+tracks/63/loop_wrap = true
+tracks/63/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(-249, 0, 0, 0, 0, -265.6, 0, 0, 0.0574, -91.8045, -398.65, -0.532, 13.305, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.7333)
+}
+tracks/64/type = "bezier"
+tracks/64/imported = false
+tracks/64/enabled = true
+tracks/64/path = NodePath("Skeleton2D/root/pivot/glow/bone28:scale:x")
+tracks/64/interp = 1
+tracks/64/loop_wrap = true
+tracks/64/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(8.148, 0, 0, 0, 0, 8.624, 0, 0, 0.0574, 2.97321, 12.933, -0.532, -0.4309, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.7333)
+}
+tracks/65/type = "bezier"
+tracks/65/imported = false
+tracks/65/enabled = true
+tracks/65/path = NodePath("Skeleton2D/root/pivot/glow/bone28:scale:y")
+tracks/65/interp = 1
+tracks/65/loop_wrap = true
+tracks/65/keys = {
+"handle_modes": PackedInt32Array(0, 0, 0),
+"points": PackedFloat32Array(7.213, 0, 0, 0, 0, 7.628, 0, 0, 0.0574, 2.6289, 11.438, -0.532, -0.381, 0, 0),
+"times": PackedFloat32Array(0, 0.0333, 0.7333)
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_4cq1j"]
+_data = {
+&"animation": SubResource("Animation_8geup")
+}
+
+[node name="Node2D" type="Node2D"]
+
+[node name="Skeleton2D" type="Skeleton2D" parent="."]
+scale = Vector2(1.4, 1.4)
+
+[node name="root" type="Bone2D" parent="Skeleton2D"]
+rest = Transform2D(1, 0, 0, 1, 0, 0)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="pivot" type="Bone2D" parent="Skeleton2D/root"]
+rest = Transform2D(1, 0, 0, 1, 0, 0)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="glow" type="Bone2D" parent="Skeleton2D/root/pivot"]
+rest = Transform2D(1, 0, 0, 1, 0, 0)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="bone28" type="Bone2D" parent="Skeleton2D/root/pivot/glow"]
+rest = Transform2D(1, 0, 0, 1, 0, 0)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="flash16" type="Node2D" parent="Skeleton2D/root/pivot/glow/bone28"]
+z_index = 5
+z_as_relative = false
+material = SubResource("CanvasItemMaterial_delc3")
+script = ExtResource("1")
+
+[node name="flash" type="Sprite2D" parent="Skeleton2D/root/pivot/glow/bone28/flash16"]
+visible = false
+use_parent_material = true
+texture = SubResource("AtlasTexture_fe7sm")
+
+[node name="black" type="Bone2D" parent="Skeleton2D/root/pivot"]
+rest = Transform2D(1, 0, 0, 1, 0, 0)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="bone57" type="Bone2D" parent="Skeleton2D/root/pivot/black"]
+rest = Transform2D(1, 0, 0, 1, 0, 0)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="black_particle_9" type="Node2D" parent="Skeleton2D/root/pivot/black/bone57"]
+z_index = 1
+z_as_relative = false
+script = ExtResource("1")
+
+[node name="black_particle_9" type="Polygon2D" parent="Skeleton2D/root/pivot/black/bone57/black_particle_9"]
+visible = false
+texture = ExtResource("chizuru_1060_u1_attack_target3_f.png")
+texture_offset = Vector2(2, 272)
+polygon = PackedVector2Array(23.89, -112.35, 40.69, -90.17, 51.93, -63.37, 56.66, -33.82, 58.23, -1.51, 54.69, 31.98, 49.56, 63.89, 36.49, 110.05, 11.24, 129.17, -6.91, 128.53, -28.51, 100.01, -49.31, 72.56, -47.63, 52.42, -47.79, 28.42, -50.82, -0.23, -54.19, -28.87, -57.56, -56.17, -60.96, -78.32, -34.67, -98.24, 3.99, -127.53, 6.22, -92.53, 8.59, -63.76, 10.16, -31.46, 11.35, 0.06, 10.95, 30.4, 8.19, 62.71, 2.68, 97.38, 27.5, 82.41, 33.41, 47.34, 36.96, 13.46, 37.74, -15.3, 34.59, -46.82, 30.26, -81.49, -25.35, 73.34, -25.33, 44.86, -25.46, 14.73, -27.93, -16.51, -29.57, -42.81, -31.63, -73.64)
+uv = PackedVector2Array(169.9983, 24.10397, 169.9983, 51.93232, 162.775, 80.08253, 148.7007, 106.49386, 130.4495, 133.19778, 107.4026, 157.7532, 84.0497, 180.10156, 45.7555, 209, 14.0845, 209, 0, 197.52171, 0.0017, 161.75137, 0.0017, 127.31026, 13.4997, 112.27689, 27.8664, 93.04262, 42.7448, 68.37644, 57.3546, 43.50962, 71.1501, 19.71497, 81.8125, 0, 114.7976, 0, 163.302, 0, 143.9458, 29.24537, 128.4639, 53.60014, 110.2127, 80.30616, 92.123, 106.14483, 73.491, 130.08997, 51.7854, 154.1793, 26.4537, 178.48808, 55.2806, 181.53949, 81.1631, 157.15546, 104.4497, 132.28654, 122.4442, 109.83577, 138.9631, 82.8058, 156.4442, 52.55096, 18.6269, 142.39587, 35.8377, 119.70475, 53.9291, 95.60914, 70.8237, 69.2208, 85.3961, 47.26117, 102.3689, 21.44758)
+polygons = [[38.0, 17.0, 18.0], [16.0, 17.0, 38.0], [20.0, 18.0, 19.0], [20.0, 19.0, 0.0], [38.0, 18.0, 20.0], [37.0, 16.0, 38.0], [15.0, 16.0, 37.0], [32.0, 20.0, 0.0], [1.0, 32.0, 0.0], [21.0, 38.0, 20.0], [21.0, 20.0, 32.0], [37.0, 38.0, 21.0], [36.0, 15.0, 37.0], [14.0, 15.0, 36.0], [2.0, 32.0, 1.0], [22.0, 37.0, 21.0], [36.0, 37.0, 22.0], [31.0, 21.0, 32.0], [31.0, 32.0, 2.0], [22.0, 21.0, 31.0], [35.0, 14.0, 36.0], [13.0, 14.0, 35.0], [23.0, 36.0, 22.0], [35.0, 36.0, 23.0], [3.0, 31.0, 2.0], [30.0, 22.0, 31.0], [30.0, 31.0, 3.0], [23.0, 22.0, 30.0], [34.0, 13.0, 35.0], [12.0, 13.0, 34.0], [24.0, 35.0, 23.0], [34.0, 35.0, 24.0], [29.0, 23.0, 30.0], [24.0, 23.0, 29.0], [4.0, 30.0, 3.0], [29.0, 30.0, 4.0], [33.0, 12.0, 34.0], [11.0, 12.0, 33.0], [25.0, 34.0, 24.0], [33.0, 34.0, 25.0], [28.0, 24.0, 29.0], [25.0, 24.0, 28.0], [5.0, 29.0, 4.0], [28.0, 29.0, 5.0], [10.0, 11.0, 33.0], [26.0, 33.0, 25.0], [10.0, 33.0, 26.0], [6.0, 28.0, 5.0], [27.0, 25.0, 28.0], [27.0, 28.0, 6.0], [26.0, 25.0, 27.0], [9.0, 10.0, 26.0], [8.0, 9.0, 26.0], [8.0, 26.0, 27.0], [7.0, 8.0, 27.0], [7.0, 27.0, 6.0]]
+internal_vertex_count = 19
+
+[node name="bone58" type="Bone2D" parent="Skeleton2D/root/pivot/black"]
+rest = Transform2D(1, 0, 0, 1, 0, 0)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="chiz_black_12_1" type="Node2D" parent="Skeleton2D/root/pivot/black/bone58"]
+z_as_relative = false
+script = ExtResource("1")
+
+[node name="chiz_black_12_01" type="Sprite2D" parent="Skeleton2D/root/pivot/black/bone58/chiz_black_12_1"]
+visible = false
+texture = SubResource("AtlasTexture_rb8gv")
+
+[node name="wind" type="Bone2D" parent="Skeleton2D/root/pivot"]
+rest = Transform2D(1, 0, 0, 1, 0, 0)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="bone61" type="Bone2D" parent="Skeleton2D/root/pivot/wind"]
+rest = Transform2D(1, 0, 0, 1, 0, 0)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="dust_b_idle_2_1" type="Node2D" parent="Skeleton2D/root/pivot/wind/bone61"]
+z_index = 3
+z_as_relative = false
+material = SubResource("CanvasItemMaterial_kvyi7")
+script = ExtResource("1")
+
+[node name="dust_b_idle_2_1" type="Polygon2D" parent="Skeleton2D/root/pivot/wind/bone61/dust_b_idle_2_1"]
+visible = false
+use_parent_material = true
+texture = ExtResource("chizuru_1060_u1_attack_target3_f.png")
+texture_offset = Vector2(174, 214)
+polygon = PackedVector2Array(46.05, -103.44, 31.29, -88.4, 22.01, -71.92, 14.99, -59.15, 11.15, -45.55, 8.43, -31.31, 6.34, -15.16, 7.46, 2.67, 10.66, 16.91, 15.3, 32.4, 23.94, 51.12, 32.9, 68.4, 41.38, 84.88, 46.05, 93.04, 46.05, 116.31, 38.45, 148.59, 14.38, 148.59, -1.24, 133.11, -15.34, 112.39, -26.84, 92.37, -38.38, 67.71, -46.19, 44.28, -52.3, 21.7, -54.95, 1.57, -54.95, -25.45, -54.95, -51.4, -54.95, -78.38, -54.95, -118.41, -43.63, -118.41, -28.27, -118.41, 18.53, -118.41, 46.05, -118.41, 33.94, 106.08, 18.75, 92.13, 5.42, 73.22, -3.88, 54, -11.6, 32.44, -15.04, 13.7, -16, -5.39, -14.87, -25.31, -12.17, -43.99, -6.1, -62.66, 1.55, -77.96, 12.13, -91.69, 26.98, -105.86, 21.89, 129.84, 8.93, 114, -4.99, 94.08, -17.95, 70.56, -26.59, 52.08, -35.71, 28.81, -39.79, 8.88, -43.87, -15.26, -44.59, -38.78, -44.59, -63.71, -40.27, -84.83, -35.23, -102.35, -49.87, -100.53)
+uv = PackedVector2Array(101, 14.96802, 86.24491, 30.00813, 76.96402, 46.48737, 69.93947, 59.26065, 66.09945, 72.86163, 63.37952, 87.10074, 61.29892, 103.25157, 62.41901, 121.0845, 65.61869, 135.32361, 70.25863, 150.81496, 78.89918, 169.53432, 87.85889, 186.81456, 96.33885, 203.2938, 101, 211.45332, 101, 234.7197, 93.40884, 267, 69.33246, 267, 53.71281, 251.51933, 39.61826, 230.80548, 28.11638, 210.78316, 16.57208, 186.11769, 8.76276, 162.68578, 2.6563, 140.10825, 0.00101, 119.98446, 0.00101, 92.95872, 0.00101, 67.01433, 0, 40.03398, 0, 0, 11.32917, 0, 26.68824, 0, 73.48861, 0, 101, 0, 88.89313, 224.48827, 73.70273, 210.5375, 60.37275, 191.62857, 51.07368, 172.40991, 43.35324, 150.84966, 39.91318, 132.10893, 38.9557, 113.01576, 40.08084, 93.09756, 42.78158, 74.42358, 48.85572, 55.74693, 56.50647, 40.44783, 67.08117, 26.72403, 81.9312, 12.549, 76.84888, 248.2566, 63.88856, 232.4155, 49.96874, 212.49728, 37.00842, 188.97726, 28.36888, 170.49551, 19.24858, 147.21579, 15.16818, 127.29492, 11.08879, 103.15278, 10.36866, 79.63275, 10.36866, 54.69762, 14.68843, 33.57792, 19.72833, 16.05738, 5.08131, 17.88366)
+polygons = [[44.0, 30.0, 31.0], [29.0, 30.0, 44.0], [44.0, 31.0, 0.0], [56.0, 28.0, 29.0], [57.0, 27.0, 28.0], [57.0, 28.0, 56.0], [43.0, 29.0, 44.0], [56.0, 29.0, 43.0], [1.0, 44.0, 0.0], [43.0, 44.0, 1.0], [55.0, 57.0, 56.0], [26.0, 27.0, 57.0], [26.0, 57.0, 55.0], [42.0, 56.0, 43.0], [55.0, 56.0, 42.0], [2.0, 43.0, 1.0], [42.0, 43.0, 2.0], [54.0, 26.0, 55.0], [41.0, 55.0, 42.0], [54.0, 55.0, 41.0], [3.0, 42.0, 2.0], [41.0, 42.0, 3.0], [25.0, 26.0, 54.0], [4.0, 41.0, 3.0], [40.0, 54.0, 41.0], [40.0, 41.0, 4.0], [53.0, 25.0, 54.0], [53.0, 54.0, 40.0], [5.0, 40.0, 4.0], [24.0, 25.0, 53.0], [39.0, 53.0, 40.0], [39.0, 40.0, 5.0], [52.0, 53.0, 39.0], [24.0, 53.0, 52.0], [6.0, 39.0, 5.0], [38.0, 52.0, 39.0], [38.0, 39.0, 6.0], [23.0, 24.0, 52.0], [38.0, 6.0, 7.0], [51.0, 52.0, 38.0], [23.0, 52.0, 51.0], [37.0, 38.0, 7.0], [51.0, 38.0, 37.0], [37.0, 7.0, 8.0], [22.0, 23.0, 51.0], [50.0, 51.0, 37.0], [22.0, 51.0, 50.0], [36.0, 37.0, 8.0], [36.0, 8.0, 9.0], [50.0, 37.0, 36.0], [21.0, 22.0, 50.0], [49.0, 50.0, 36.0], [21.0, 50.0, 49.0], [35.0, 36.0, 9.0], [35.0, 9.0, 10.0], [49.0, 36.0, 35.0], [20.0, 21.0, 49.0], [48.0, 49.0, 35.0], [20.0, 49.0, 48.0], [34.0, 35.0, 10.0], [34.0, 10.0, 11.0], [48.0, 35.0, 34.0], [33.0, 34.0, 11.0], [33.0, 11.0, 12.0], [19.0, 20.0, 48.0], [47.0, 48.0, 34.0], [47.0, 34.0, 33.0], [19.0, 48.0, 47.0], [32.0, 33.0, 12.0], [32.0, 12.0, 13.0], [18.0, 19.0, 47.0], [46.0, 47.0, 33.0], [46.0, 33.0, 32.0], [18.0, 47.0, 46.0], [32.0, 13.0, 14.0], [45.0, 46.0, 32.0], [45.0, 32.0, 14.0], [17.0, 18.0, 46.0], [17.0, 46.0, 45.0], [16.0, 17.0, 45.0], [15.0, 45.0, 14.0], [16.0, 45.0, 15.0]]
+internal_vertex_count = 26
+
+[node name="dust_b_idle_2_1_2" type="Polygon2D" parent="Skeleton2D/root/pivot/wind/bone61/dust_b_idle_2_1"]
+visible = false
+use_parent_material = true
+texture = ExtResource("chizuru_1060_u1_attack_target3_f.png")
+texture_offset = Vector2(2, 3)
+polygon = PackedVector2Array(46.05, -103.44, 31.29, -88.4, 22.01, -71.92, 14.99, -59.15, 11.15, -45.55, 8.43, -31.31, 6.34, -15.16, 7.46, 2.67, 10.66, 16.91, 15.3, 32.4, 23.94, 51.12, 32.9, 68.4, 41.38, 84.88, 46.05, 93.04, 46.05, 116.31, 38.45, 148.59, 14.38, 148.59, -1.24, 133.11, -15.34, 112.39, -26.84, 92.37, -38.38, 67.71, -46.19, 44.28, -52.3, 21.7, -54.95, 1.57, -54.95, -25.45, -54.95, -51.4, -54.95, -78.38, -54.95, -118.41, -43.63, -118.41, -28.27, -118.41, 18.53, -118.41, 46.05, -118.41, 33.94, 106.08, 18.75, 92.13, 5.42, 73.22, -3.88, 54, -11.6, 32.44, -15.04, 13.7, -16, -5.39, -14.87, -25.31, -12.17, -43.99, -6.1, -62.66, 1.55, -77.96, 12.13, -91.69, 26.98, -105.86, 21.89, 129.84, 8.93, 114, -4.99, 94.08, -17.95, 70.56, -26.59, 52.08, -35.71, 28.81, -39.79, 8.88, -43.87, -15.26, -44.59, -38.78, -44.59, -63.71, -40.27, -84.83, -35.23, -102.35, -49.87, -100.53)
+uv = PackedVector2Array(101, 14.96802, 86.24491, 30.00813, 76.96402, 46.48737, 69.93947, 59.26065, 66.09945, 72.86163, 63.37952, 87.10074, 61.29892, 103.25157, 62.41901, 121.0845, 65.61869, 135.32361, 70.25863, 150.81496, 78.89918, 169.53432, 87.85889, 186.81456, 96.33885, 203.2938, 101, 211.45332, 101, 234.7197, 93.40884, 267, 69.33246, 267, 53.71281, 251.51933, 39.61826, 230.80548, 28.11638, 210.78316, 16.57208, 186.11769, 8.76276, 162.68578, 2.6563, 140.10825, 0.00101, 119.98446, 0.00101, 92.95872, 0.00101, 67.01433, 0, 40.03398, 0, 0, 11.32917, 0, 26.68824, 0, 73.48861, 0, 101, 0, 88.89313, 224.48827, 73.70273, 210.5375, 60.37275, 191.62857, 51.07368, 172.40991, 43.35324, 150.84966, 39.91318, 132.10893, 38.9557, 113.01576, 40.08084, 93.09756, 42.78158, 74.42358, 48.85572, 55.74693, 56.50647, 40.44783, 67.08117, 26.72403, 81.9312, 12.549, 76.84888, 248.2566, 63.88856, 232.4155, 49.96874, 212.49728, 37.00842, 188.97726, 28.36888, 170.49551, 19.24858, 147.21579, 15.16818, 127.29492, 11.08879, 103.15278, 10.36866, 79.63275, 10.36866, 54.69762, 14.68843, 33.57792, 19.72833, 16.05738, 5.08131, 17.88366)
+polygons = [[44.0, 30.0, 31.0], [29.0, 30.0, 44.0], [44.0, 31.0, 0.0], [56.0, 28.0, 29.0], [57.0, 27.0, 28.0], [57.0, 28.0, 56.0], [43.0, 29.0, 44.0], [56.0, 29.0, 43.0], [1.0, 44.0, 0.0], [43.0, 44.0, 1.0], [55.0, 57.0, 56.0], [26.0, 27.0, 57.0], [26.0, 57.0, 55.0], [42.0, 56.0, 43.0], [55.0, 56.0, 42.0], [2.0, 43.0, 1.0], [42.0, 43.0, 2.0], [54.0, 26.0, 55.0], [41.0, 55.0, 42.0], [54.0, 55.0, 41.0], [3.0, 42.0, 2.0], [41.0, 42.0, 3.0], [25.0, 26.0, 54.0], [4.0, 41.0, 3.0], [40.0, 54.0, 41.0], [40.0, 41.0, 4.0], [53.0, 25.0, 54.0], [53.0, 54.0, 40.0], [5.0, 40.0, 4.0], [24.0, 25.0, 53.0], [39.0, 53.0, 40.0], [39.0, 40.0, 5.0], [52.0, 53.0, 39.0], [24.0, 53.0, 52.0], [6.0, 39.0, 5.0], [38.0, 52.0, 39.0], [38.0, 39.0, 6.0], [23.0, 24.0, 52.0], [38.0, 6.0, 7.0], [51.0, 52.0, 38.0], [23.0, 52.0, 51.0], [37.0, 38.0, 7.0], [51.0, 38.0, 37.0], [37.0, 7.0, 8.0], [22.0, 23.0, 51.0], [50.0, 51.0, 37.0], [22.0, 51.0, 50.0], [36.0, 37.0, 8.0], [36.0, 8.0, 9.0], [50.0, 37.0, 36.0], [21.0, 22.0, 50.0], [49.0, 50.0, 36.0], [21.0, 50.0, 49.0], [35.0, 36.0, 9.0], [35.0, 9.0, 10.0], [49.0, 36.0, 35.0], [20.0, 21.0, 49.0], [48.0, 49.0, 35.0], [20.0, 49.0, 48.0], [34.0, 35.0, 10.0], [34.0, 10.0, 11.0], [48.0, 35.0, 34.0], [33.0, 34.0, 11.0], [33.0, 11.0, 12.0], [19.0, 20.0, 48.0], [47.0, 48.0, 34.0], [47.0, 34.0, 33.0], [19.0, 48.0, 47.0], [32.0, 33.0, 12.0], [32.0, 12.0, 13.0], [18.0, 19.0, 47.0], [46.0, 47.0, 33.0], [46.0, 33.0, 32.0], [18.0, 47.0, 46.0], [32.0, 13.0, 14.0], [45.0, 46.0, 32.0], [45.0, 32.0, 14.0], [17.0, 18.0, 46.0], [17.0, 46.0, 45.0], [16.0, 17.0, 45.0], [15.0, 45.0, 14.0], [16.0, 45.0, 15.0]]
+internal_vertex_count = 26
+
+[node name="bone62" type="Bone2D" parent="Skeleton2D/root/pivot/wind"]
+rest = Transform2D(1, 0, 0, 1, 0, 0)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="dust_b_idle_2_2" type="Node2D" parent="Skeleton2D/root/pivot/wind/bone62"]
+z_index = 4
+z_as_relative = false
+material = SubResource("CanvasItemMaterial_n563f")
+script = ExtResource("1")
+
+[node name="dust_b_idle_2_5" type="Polygon2D" parent="Skeleton2D/root/pivot/wind/bone62/dust_b_idle_2_2"]
+visible = false
+use_parent_material = true
+texture = ExtResource("chizuru_1060_u1_attack_target3_f.png")
+texture_offset = Vector2(2, 597)
+polygon = PackedVector2Array(86.41, -31.09, 109.03, -17.44, 127.96, 1.13, 144.55, 22.78, 144.55, 49.17, 144.55, 71.09, 123.47, 71.09, 110.19, 45.04, 97.45, 29.29, 80.99, 16.37, 66.2, 9.51, 52.49, 4.43, 38.63, 1.74, 22.93, 1.28, 8.76, 2.45, -4.95, 4.63, -24.66, 9.6, -49.18, 18.23, -70.43, 25.78, -89.99, 35.17, -110.81, 45.09, -129.9, 56.64, -153.45, 71.09, -153.45, 28.43, -153.45, 5.16, -142.79, -1.23, -126.53, -9.44, -101.41, -22.18, -75.57, -31.64, -51, -36.74, -24.97, -40.91, 0.87, -40.91, 22.91, -40.91, 42.56, -40.91, 66.04, -40.91, 134.46, 45.61, 122.44, 23.96, 105.6, 2.8, 88.15, -10.7, 69.47, -20.92, 51.36, -26.47, 32.09, -30.85, 13.4, -32.6, -9.96, -31.73, -32.15, -26.76, -57.19, -20.24, -80.33, -11.87, -103.98, -1.94, -124.42, 9.45, -141.72, 20.06)
+uv = PackedVector2Array(239.86914, 9.8168, 262.48734, 23.47408, 281.41333, 42.03808, 298, 63.69664, 298, 90.08608, 298, 112, 276.92245, 112, 263.64655, 85.95328, 250.9011, 70.20048, 234.44257, 57.27904, 219.6558, 50.4224, 205.9478, 45.33984, 192.08781, 42.65632, 176.38023, 42.19376, 162.21332, 43.35968, 148.5083, 45.53808, 128.7956, 50.50976, 104.27318, 59.14608, 83.0228, 66.69152, 63.46506, 76.08608, 42.64976, 85.9992, 23.55392, 97.54976, 0, 112, 0, 69.33808, 0, 46.07008, 10.6684, 39.68384, 26.93026, 31.47424, 52.0457, 18.73424, 77.88826, 9.27024, 102.45836, 4.17424, 128.48569, 0, 154.32825, 0, 176.35938, 0, 196.01546, 0, 219.49487, 0, 287.91568, 86.51664, 275.8914, 64.87152, 259.05737, 43.70688, 241.60947, 30.20976, 222.92188, 19.98976, 204.8154, 14.4424, 185.54375, 10.06208, 166.85616, 8.3104, 143.49594, 9.18624, 121.30388, 14.15008, 96.25996, 20.67632, 73.12324, 29.04272, 49.47396, 38.9704, 29.03116, 50.35856, 11.73524, 60.97392)
+polygons = [[42.0, 31.0, 32.0], [43.0, 30.0, 31.0], [43.0, 31.0, 42.0], [41.0, 32.0, 33.0], [42.0, 32.0, 41.0], [44.0, 29.0, 30.0], [44.0, 30.0, 43.0], [40.0, 33.0, 34.0], [41.0, 33.0, 40.0], [39.0, 34.0, 0.0], [40.0, 34.0, 39.0], [45.0, 28.0, 29.0], [45.0, 29.0, 44.0], [46.0, 27.0, 28.0], [46.0, 28.0, 45.0], [38.0, 0.0, 1.0], [39.0, 0.0, 38.0], [47.0, 26.0, 27.0], [47.0, 27.0, 46.0], [13.0, 42.0, 41.0], [12.0, 41.0, 40.0], [13.0, 41.0, 12.0], [14.0, 43.0, 42.0], [14.0, 42.0, 13.0], [37.0, 38.0, 1.0], [37.0, 1.0, 2.0], [11.0, 40.0, 39.0], [12.0, 40.0, 11.0], [15.0, 43.0, 14.0], [44.0, 43.0, 15.0], [48.0, 26.0, 47.0], [25.0, 26.0, 48.0], [10.0, 11.0, 39.0], [10.0, 39.0, 38.0], [16.0, 44.0, 15.0], [45.0, 44.0, 16.0], [9.0, 10.0, 38.0], [9.0, 38.0, 37.0], [17.0, 45.0, 16.0], [46.0, 45.0, 17.0], [49.0, 25.0, 48.0], [24.0, 25.0, 49.0], [36.0, 37.0, 2.0], [36.0, 2.0, 3.0], [18.0, 46.0, 17.0], [47.0, 46.0, 18.0], [23.0, 24.0, 49.0], [8.0, 9.0, 37.0], [8.0, 37.0, 36.0], [19.0, 47.0, 18.0], [48.0, 47.0, 19.0], [7.0, 8.0, 36.0], [20.0, 48.0, 19.0], [49.0, 48.0, 20.0], [35.0, 36.0, 3.0], [7.0, 36.0, 35.0], [35.0, 3.0, 4.0], [21.0, 49.0, 20.0], [23.0, 49.0, 21.0], [22.0, 23.0, 21.0], [6.0, 7.0, 35.0], [5.0, 6.0, 35.0], [5.0, 35.0, 4.0]]
+internal_vertex_count = 15
+
+[node name="dust_b_idle_2_5_2" type="Polygon2D" parent="Skeleton2D/root/pivot/wind/bone62/dust_b_idle_2_2"]
+visible = false
+use_parent_material = true
+texture = ExtResource("chizuru_1060_u1_attack_target3_f.png")
+texture_offset = Vector2(2, 483)
+polygon = PackedVector2Array(86.41, -31.09, 109.03, -17.44, 127.96, 1.13, 144.55, 22.78, 144.55, 49.17, 144.55, 71.09, 123.47, 71.09, 110.19, 45.04, 97.45, 29.29, 80.99, 16.37, 66.2, 9.51, 52.49, 4.43, 38.63, 1.74, 22.93, 1.28, 8.76, 2.45, -4.95, 4.63, -24.66, 9.6, -49.18, 18.23, -70.43, 25.78, -89.99, 35.17, -110.81, 45.09, -129.9, 56.64, -153.45, 71.09, -153.45, 28.43, -153.45, 5.16, -142.79, -1.23, -126.53, -9.44, -101.41, -22.18, -75.57, -31.64, -51, -36.74, -24.97, -40.91, 0.87, -40.91, 22.91, -40.91, 42.56, -40.91, 66.04, -40.91, 134.46, 45.61, 122.44, 23.96, 105.6, 2.8, 88.15, -10.7, 69.47, -20.92, 51.36, -26.47, 32.09, -30.85, 13.4, -32.6, -9.96, -31.73, -32.15, -26.76, -57.19, -20.24, -80.33, -11.87, -103.98, -1.94, -124.42, 9.45, -141.72, 20.06)
+uv = PackedVector2Array(239.86914, 9.8168, 262.48734, 23.47408, 281.41333, 42.03808, 298, 63.69664, 298, 90.08608, 298, 112, 276.92245, 112, 263.64655, 85.95328, 250.9011, 70.20048, 234.44257, 57.27904, 219.6558, 50.4224, 205.9478, 45.33984, 192.08781, 42.65632, 176.38023, 42.19376, 162.21332, 43.35968, 148.5083, 45.53808, 128.7956, 50.50976, 104.27318, 59.14608, 83.0228, 66.69152, 63.46506, 76.08608, 42.64976, 85.9992, 23.55392, 97.54976, 0, 112, 0, 69.33808, 0, 46.07008, 10.6684, 39.68384, 26.93026, 31.47424, 52.0457, 18.73424, 77.88826, 9.27024, 102.45836, 4.17424, 128.48569, 0, 154.32825, 0, 176.35938, 0, 196.01546, 0, 219.49487, 0, 287.91568, 86.51664, 275.8914, 64.87152, 259.05737, 43.70688, 241.60947, 30.20976, 222.92188, 19.98976, 204.8154, 14.4424, 185.54375, 10.06208, 166.85616, 8.3104, 143.49594, 9.18624, 121.30388, 14.15008, 96.25996, 20.67632, 73.12324, 29.04272, 49.47396, 38.9704, 29.03116, 50.35856, 11.73524, 60.97392)
+polygons = [[42.0, 31.0, 32.0], [43.0, 30.0, 31.0], [43.0, 31.0, 42.0], [41.0, 32.0, 33.0], [42.0, 32.0, 41.0], [44.0, 29.0, 30.0], [44.0, 30.0, 43.0], [40.0, 33.0, 34.0], [41.0, 33.0, 40.0], [39.0, 34.0, 0.0], [40.0, 34.0, 39.0], [45.0, 28.0, 29.0], [45.0, 29.0, 44.0], [46.0, 27.0, 28.0], [46.0, 28.0, 45.0], [38.0, 0.0, 1.0], [39.0, 0.0, 38.0], [47.0, 26.0, 27.0], [47.0, 27.0, 46.0], [13.0, 42.0, 41.0], [12.0, 41.0, 40.0], [13.0, 41.0, 12.0], [14.0, 43.0, 42.0], [14.0, 42.0, 13.0], [37.0, 38.0, 1.0], [37.0, 1.0, 2.0], [11.0, 40.0, 39.0], [12.0, 40.0, 11.0], [15.0, 43.0, 14.0], [44.0, 43.0, 15.0], [48.0, 26.0, 47.0], [25.0, 26.0, 48.0], [10.0, 11.0, 39.0], [10.0, 39.0, 38.0], [16.0, 44.0, 15.0], [45.0, 44.0, 16.0], [9.0, 10.0, 38.0], [9.0, 38.0, 37.0], [17.0, 45.0, 16.0], [46.0, 45.0, 17.0], [49.0, 25.0, 48.0], [24.0, 25.0, 49.0], [36.0, 37.0, 2.0], [36.0, 2.0, 3.0], [18.0, 46.0, 17.0], [47.0, 46.0, 18.0], [23.0, 24.0, 49.0], [8.0, 9.0, 37.0], [8.0, 37.0, 36.0], [19.0, 47.0, 18.0], [48.0, 47.0, 19.0], [7.0, 8.0, 36.0], [20.0, 48.0, 19.0], [49.0, 48.0, 20.0], [35.0, 36.0, 3.0], [7.0, 36.0, 35.0], [35.0, 3.0, 4.0], [21.0, 49.0, 20.0], [23.0, 49.0, 21.0], [22.0, 23.0, 21.0], [6.0, 7.0, 35.0], [5.0, 6.0, 35.0], [5.0, 35.0, 4.0]]
+internal_vertex_count = 15
+
+[node name="bone67" type="Bone2D" parent="Skeleton2D/root/pivot/wind"]
+rest = Transform2D(1, 0, 0, 1, 0, 0)
+auto_calculate_length_and_angle = false
+length = 16.0
+bone_angle = 0.0
+
+[node name="dust_b_idle_2_3" type="Node2D" parent="Skeleton2D/root/pivot/wind/bone67"]
+z_index = 2
+z_as_relative = false
+material = SubResource("CanvasItemMaterial_3at2x")
+script = ExtResource("1")
+
+[node name="dust_b_idle_2_1" type="Polygon2D" parent="Skeleton2D/root/pivot/wind/bone67/dust_b_idle_2_3"]
+visible = false
+use_parent_material = true
+texture = ExtResource("chizuru_1060_u1_attack_target3_f.png")
+texture_offset = Vector2(174, 214)
+polygon = PackedVector2Array(46.05, -103.44, 31.29, -88.4, 22.01, -71.92, 14.99, -59.15, 11.15, -45.55, 8.43, -31.31, 6.34, -15.16, 7.46, 2.67, 10.66, 16.91, 15.3, 32.4, 23.94, 51.12, 32.9, 68.4, 41.38, 84.88, 46.05, 93.04, 46.05, 116.31, 38.45, 148.59, 14.38, 148.59, -1.24, 133.11, -15.34, 112.39, -26.84, 92.37, -38.38, 67.71, -46.19, 44.28, -52.3, 21.7, -54.95, 1.57, -54.95, -25.45, -54.95, -51.4, -54.95, -78.38, -54.95, -118.41, -43.63, -118.41, -28.27, -118.41, 18.53, -118.41, 46.05, -118.41, 33.94, 106.08, 18.75, 92.13, 5.42, 73.22, -3.88, 54, -11.6, 32.44, -15.04, 13.7, -16, -5.39, -14.87, -25.31, -12.17, -43.99, -6.1, -62.66, 1.55, -77.96, 12.13, -91.69, 26.98, -105.86, 21.89, 129.84, 8.93, 114, -4.99, 94.08, -17.95, 70.56, -26.59, 52.08, -35.71, 28.81, -39.79, 8.88, -43.87, -15.26, -44.59, -38.78, -44.59, -63.71, -40.27, -84.83, -35.23, -102.35, -49.87, -100.53)
+uv = PackedVector2Array(101, 14.96802, 86.24491, 30.00813, 76.96402, 46.48737, 69.93947, 59.26065, 66.09945, 72.86163, 63.37952, 87.10074, 61.29892, 103.25157, 62.41901, 121.0845, 65.61869, 135.32361, 70.25863, 150.81496, 78.89918, 169.53432, 87.85889, 186.81456, 96.33885, 203.2938, 101, 211.45332, 101, 234.7197, 93.40884, 267, 69.33246, 267, 53.71281, 251.51933, 39.61826, 230.80548, 28.11638, 210.78316, 16.57208, 186.11769, 8.76276, 162.68578, 2.6563, 140.10825, 0.00101, 119.98446, 0.00101, 92.95872, 0.00101, 67.01433, 0, 40.03398, 0, 0, 11.32917, 0, 26.68824, 0, 73.48861, 0, 101, 0, 88.89313, 224.48827, 73.70273, 210.5375, 60.37275, 191.62857, 51.07368, 172.40991, 43.35324, 150.84966, 39.91318, 132.10893, 38.9557, 113.01576, 40.08084, 93.09756, 42.78158, 74.42358, 48.85572, 55.74693, 56.50647, 40.44783, 67.08117, 26.72403, 81.9312, 12.549, 76.84888, 248.2566, 63.88856, 232.4155, 49.96874, 212.49728, 37.00842, 188.97726, 28.36888, 170.49551, 19.24858, 147.21579, 15.16818, 127.29492, 11.08879, 103.15278, 10.36866, 79.63275, 10.36866, 54.69762, 14.68843, 33.57792, 19.72833, 16.05738, 5.08131, 17.88366)
+polygons = [[44.0, 30.0, 31.0], [29.0, 30.0, 44.0], [44.0, 31.0, 0.0], [56.0, 28.0, 29.0], [57.0, 27.0, 28.0], [57.0, 28.0, 56.0], [43.0, 29.0, 44.0], [56.0, 29.0, 43.0], [1.0, 44.0, 0.0], [43.0, 44.0, 1.0], [55.0, 57.0, 56.0], [26.0, 27.0, 57.0], [26.0, 57.0, 55.0], [42.0, 56.0, 43.0], [55.0, 56.0, 42.0], [2.0, 43.0, 1.0], [42.0, 43.0, 2.0], [54.0, 26.0, 55.0], [41.0, 55.0, 42.0], [54.0, 55.0, 41.0], [3.0, 42.0, 2.0], [41.0, 42.0, 3.0], [25.0, 26.0, 54.0], [4.0, 41.0, 3.0], [40.0, 54.0, 41.0], [40.0, 41.0, 4.0], [53.0, 25.0, 54.0], [53.0, 54.0, 40.0], [5.0, 40.0, 4.0], [24.0, 25.0, 53.0], [39.0, 53.0, 40.0], [39.0, 40.0, 5.0], [52.0, 53.0, 39.0], [24.0, 53.0, 52.0], [6.0, 39.0, 5.0], [38.0, 52.0, 39.0], [38.0, 39.0, 6.0], [23.0, 24.0, 52.0], [38.0, 6.0, 7.0], [51.0, 52.0, 38.0], [23.0, 52.0, 51.0], [37.0, 38.0, 7.0], [51.0, 38.0, 37.0], [37.0, 7.0, 8.0], [22.0, 23.0, 51.0], [50.0, 51.0, 37.0], [22.0, 51.0, 50.0], [36.0, 37.0, 8.0], [36.0, 8.0, 9.0], [50.0, 37.0, 36.0], [21.0, 22.0, 50.0], [49.0, 50.0, 36.0], [21.0, 50.0, 49.0], [35.0, 36.0, 9.0], [35.0, 9.0, 10.0], [49.0, 36.0, 35.0], [20.0, 21.0, 49.0], [48.0, 49.0, 35.0], [20.0, 49.0, 48.0], [34.0, 35.0, 10.0], [34.0, 10.0, 11.0], [48.0, 35.0, 34.0], [33.0, 34.0, 11.0], [33.0, 11.0, 12.0], [19.0, 20.0, 48.0], [47.0, 48.0, 34.0], [47.0, 34.0, 33.0], [19.0, 48.0, 47.0], [32.0, 33.0, 12.0], [32.0, 12.0, 13.0], [18.0, 19.0, 47.0], [46.0, 47.0, 33.0], [46.0, 33.0, 32.0], [18.0, 47.0, 46.0], [32.0, 13.0, 14.0], [45.0, 46.0, 32.0], [45.0, 32.0, 14.0], [17.0, 18.0, 46.0], [17.0, 46.0, 45.0], [16.0, 17.0, 45.0], [15.0, 45.0, 14.0], [16.0, 45.0, 15.0]]
+internal_vertex_count = 26
+
+[node name="dust_b_idle_2_1_2" type="Polygon2D" parent="Skeleton2D/root/pivot/wind/bone67/dust_b_idle_2_3"]
+visible = false
+use_parent_material = true
+texture = ExtResource("chizuru_1060_u1_attack_target3_f.png")
+texture_offset = Vector2(2, 3)
+polygon = PackedVector2Array(46.05, -103.44, 31.29, -88.4, 22.01, -71.92, 14.99, -59.15, 11.15, -45.55, 8.43, -31.31, 6.34, -15.16, 7.46, 2.67, 10.66, 16.91, 15.3, 32.4, 23.94, 51.12, 32.9, 68.4, 41.38, 84.88, 46.05, 93.04, 46.05, 116.31, 38.45, 148.59, 14.38, 148.59, -1.24, 133.11, -15.34, 112.39, -26.84, 92.37, -38.38, 67.71, -46.19, 44.28, -52.3, 21.7, -54.95, 1.57, -54.95, -25.45, -54.95, -51.4, -54.95, -78.38, -54.95, -118.41, -43.63, -118.41, -28.27, -118.41, 18.53, -118.41, 46.05, -118.41, 33.94, 106.08, 18.75, 92.13, 5.42, 73.22, -3.88, 54, -11.6, 32.44, -15.04, 13.7, -16, -5.39, -14.87, -25.31, -12.17, -43.99, -6.1, -62.66, 1.55, -77.96, 12.13, -91.69, 26.98, -105.86, 21.89, 129.84, 8.93, 114, -4.99, 94.08, -17.95, 70.56, -26.59, 52.08, -35.71, 28.81, -39.79, 8.88, -43.87, -15.26, -44.59, -38.78, -44.59, -63.71, -40.27, -84.83, -35.23, -102.35, -49.87, -100.53)
+uv = PackedVector2Array(101, 14.96802, 86.24491, 30.00813, 76.96402, 46.48737, 69.93947, 59.26065, 66.09945, 72.86163, 63.37952, 87.10074, 61.29892, 103.25157, 62.41901, 121.0845, 65.61869, 135.32361, 70.25863, 150.81496, 78.89918, 169.53432, 87.85889, 186.81456, 96.33885, 203.2938, 101, 211.45332, 101, 234.7197, 93.40884, 267, 69.33246, 267, 53.71281, 251.51933, 39.61826, 230.80548, 28.11638, 210.78316, 16.57208, 186.11769, 8.76276, 162.68578, 2.6563, 140.10825, 0.00101, 119.98446, 0.00101, 92.95872, 0.00101, 67.01433, 0, 40.03398, 0, 0, 11.32917, 0, 26.68824, 0, 73.48861, 0, 101, 0, 88.89313, 224.48827, 73.70273, 210.5375, 60.37275, 191.62857, 51.07368, 172.40991, 43.35324, 150.84966, 39.91318, 132.10893, 38.9557, 113.01576, 40.08084, 93.09756, 42.78158, 74.42358, 48.85572, 55.74693, 56.50647, 40.44783, 67.08117, 26.72403, 81.9312, 12.549, 76.84888, 248.2566, 63.88856, 232.4155, 49.96874, 212.49728, 37.00842, 188.97726, 28.36888, 170.49551, 19.24858, 147.21579, 15.16818, 127.29492, 11.08879, 103.15278, 10.36866, 79.63275, 10.36866, 54.69762, 14.68843, 33.57792, 19.72833, 16.05738, 5.08131, 17.88366)
+polygons = [[44.0, 30.0, 31.0], [29.0, 30.0, 44.0], [44.0, 31.0, 0.0], [56.0, 28.0, 29.0], [57.0, 27.0, 28.0], [57.0, 28.0, 56.0], [43.0, 29.0, 44.0], [56.0, 29.0, 43.0], [1.0, 44.0, 0.0], [43.0, 44.0, 1.0], [55.0, 57.0, 56.0], [26.0, 27.0, 57.0], [26.0, 57.0, 55.0], [42.0, 56.0, 43.0], [55.0, 56.0, 42.0], [2.0, 43.0, 1.0], [42.0, 43.0, 2.0], [54.0, 26.0, 55.0], [41.0, 55.0, 42.0], [54.0, 55.0, 41.0], [3.0, 42.0, 2.0], [41.0, 42.0, 3.0], [25.0, 26.0, 54.0], [4.0, 41.0, 3.0], [40.0, 54.0, 41.0], [40.0, 41.0, 4.0], [53.0, 25.0, 54.0], [53.0, 54.0, 40.0], [5.0, 40.0, 4.0], [24.0, 25.0, 53.0], [39.0, 53.0, 40.0], [39.0, 40.0, 5.0], [52.0, 53.0, 39.0], [24.0, 53.0, 52.0], [6.0, 39.0, 5.0], [38.0, 52.0, 39.0], [38.0, 39.0, 6.0], [23.0, 24.0, 52.0], [38.0, 6.0, 7.0], [51.0, 52.0, 38.0], [23.0, 52.0, 51.0], [37.0, 38.0, 7.0], [51.0, 38.0, 37.0], [37.0, 7.0, 8.0], [22.0, 23.0, 51.0], [50.0, 51.0, 37.0], [22.0, 51.0, 50.0], [36.0, 37.0, 8.0], [36.0, 8.0, 9.0], [50.0, 37.0, 36.0], [21.0, 22.0, 50.0], [49.0, 50.0, 36.0], [21.0, 50.0, 49.0], [35.0, 36.0, 9.0], [35.0, 9.0, 10.0], [49.0, 36.0, 35.0], [20.0, 21.0, 49.0], [48.0, 49.0, 35.0], [20.0, 49.0, 48.0], [34.0, 35.0, 10.0], [34.0, 10.0, 11.0], [48.0, 35.0, 34.0], [33.0, 34.0, 11.0], [33.0, 11.0, 12.0], [19.0, 20.0, 48.0], [47.0, 48.0, 34.0], [47.0, 34.0, 33.0], [19.0, 48.0, 47.0], [32.0, 33.0, 12.0], [32.0, 12.0, 13.0], [18.0, 19.0, 47.0], [46.0, 47.0, 33.0], [46.0, 33.0, 32.0], [18.0, 47.0, 46.0], [32.0, 13.0, 14.0], [45.0, 46.0, 32.0], [45.0, 32.0, 14.0], [17.0, 18.0, 46.0], [17.0, 46.0, 45.0], [16.0, 17.0, 45.0], [15.0, 45.0, 14.0], [16.0, 45.0, 15.0]]
+internal_vertex_count = 26
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+callback_mode_process = 0
+libraries = {
+&"": SubResource("AnimationLibrary_5mrfk"),
+&"animations": SubResource("AnimationLibrary_4cq1j")
+}

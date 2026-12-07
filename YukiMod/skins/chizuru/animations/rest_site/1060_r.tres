@@ -1,0 +1,8 @@
+[gd_resource type="SpineSkeletonDataResource" load_steps=3 format=3]
+
+[ext_resource type="SpineAtlasResource" path="res://YukiMod/skins/chizuru/animations/ironclad/1060.atlas" id="1_qnay5"]
+[ext_resource type="SpineSkeletonFileResource" path="res://YukiMod/skins/chizuru/animations/ironclad/1060.skel" id="2_817ng"]
+
+[resource]
+atlas_res = ExtResource("1_qnay5")
+skeleton_file_res = ExtResource("2_817ng")

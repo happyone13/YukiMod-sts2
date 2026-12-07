@@ -1,0 +1,45 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Texture2D" path="res://YukiMod/skins/chizuru/images/vfx/pati_03.png" id="pati_03"]
+[ext_resource type="Material" path="res://YukiMod/skins/chizuru/themes/canvas_item_material_additive_shared.tres" id="shared_additive_mat"]
+
+[sub_resource type="Gradient" id="Gradient_ready"]
+offsets = PackedFloat32Array(0, 0.09, 0.3, 0.65, 1)
+colors = PackedColorArray(0.47119296, 0.0005120149, 0.5565735, 0, 0.81263727, 9.886056e-05, 0.6653872, 0.6901961, 0.9882353, 0.23921569, 0.9411765, 0.70980394, 0.5132131, 0.0007918471, 0.6292275, 0.95, 0.58547723, 0.0012060604, 0.7314636, 0.02)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_ready"]
+gradient = SubResource("Gradient_ready")
+width = 64
+
+[sub_resource type="Curve" id="Curve_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.04), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_scale"]
+width = 64
+curve = SubResource("Curve_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ready"]
+particle_flag_disable_z = true
+emission_shape_scale = Vector3(300, 200, 1)
+emission_shape = 3
+emission_box_extents = Vector3(1, 1, 1)
+direction = Vector3(0, -1, 0)
+spread = 50.0
+initial_velocity_min = 10.0
+initial_velocity_max = 50.0
+tangential_accel_max = 150.0
+scale_min = 1.5
+scale_max = 2.5
+scale_curve = SubResource("CurveTexture_scale")
+color_ramp = SubResource("GradientTexture_ready")
+
+[node name="U1AttackReadyPati1" type="Node2D"]
+
+[node name="MainParticles" type="GPUParticles2D" parent="."]
+material = ExtResource("shared_additive_mat")
+texture = ExtResource("pati_03")
+lifetime = 2.0
+one_shot = true
+explosiveness = 0.8
+process_material = SubResource("ParticleProcessMaterial_ready")

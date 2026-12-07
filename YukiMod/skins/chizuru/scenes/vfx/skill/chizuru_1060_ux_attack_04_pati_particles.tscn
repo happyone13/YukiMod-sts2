@@ -1,0 +1,249 @@
+[gd_scene load_steps=35 format=3]
+
+[ext_resource type="Texture2D" path="res://YukiMod/skins/chizuru/images/vfx/pati_03.png" id="pati_03"]
+[ext_resource type="Texture2D" path="res://YukiMod/skins/chizuru/images/vfx/ticle_01.png" id="ticle_01"]
+[ext_resource type="Texture2D" path="res://YukiMod/skins/chizuru/images/vfx/cross_01.png" id="cross_01"]
+[ext_resource type="Material" path="res://YukiMod/skins/chizuru/themes/canvas_item_material_additive_shared.tres" id="shared_additive_mat"]
+
+[sub_resource type="Gradient" id="Gradient_waspati3_1"]
+offsets = PackedFloat32Array(0, 0.04, 0.08, 0.1, 0.12, 0.15, 0.2, 0.23, 0.26, 0.29, 0.32, 0.36, 0.39, 0.43, 0.46, 0.5, 0.53, 0.57, 0.6, 0.63, 0.66, 0.69, 0.72, 0.76, 0.8, 0.83)
+colors = PackedColorArray(0.757, 0.243, 0.118, 1, 0.6, 0.3, 0.95, 0.13, 0.7, 0.5, 1, 1, 0.55, 0.35, 0.9, 0.07, 0.65, 0.55, 1, 1, 0.5, 0.3, 0.85, 0.05, 0.6, 0.6, 1, 1, 0.45, 0.35, 0.85, 0.08, 0.55, 0.55, 0.95, 1, 0.4, 0.3, 0.8, 0.05, 0.5, 0.5, 0.9, 1, 0.35, 0.25, 0.75, 0.07, 0.45, 0.45, 0.85, 1, 0.3, 0.2, 0.7, 0.07, 0.4, 0.4, 0.8, 1, 0.25, 0.15, 0.65, 0.07, 0.35, 0.35, 0.75, 1, 0.2, 0.1, 0.6, 0.1, 0.3, 0.3, 0.7, 1, 0.15, 0.1, 0.55, 0.1, 0.25, 0.25, 0.65, 1, 0.1, 0.05, 0.5, 0.08, 0.2, 0.2, 0.6, 1, 0.1, 0.05, 0.45, 0.1, 0.15, 0.1, 0.5, 1, 0.05, 0.02, 0.3, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_waspati3_1"]
+gradient = SubResource("Gradient_waspati3_1")
+width = 64
+
+[sub_resource type="Curve" id="Curve_waspati3_1"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_waspati3_1"]
+width = 64
+curve = SubResource("Curve_waspati3_1")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_waspati3_1"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(800, 150, 0)
+direction = Vector3(0, -1, 0)
+spread = 60.0
+initial_velocity_min = 1200.0
+initial_velocity_max = 1800.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.5
+scale_max = 1.0
+scale_curve = SubResource("CurveTexture_waspati3_1")
+color_ramp = SubResource("GradientTexture_waspati3_1")
+
+[sub_resource type="Gradient" id="Gradient_waspati2_1"]
+offsets = PackedFloat32Array(0, 0.04, 0.08, 0.1, 0.12, 0.15, 0.2, 0.23, 0.26, 0.29, 0.32, 0.36, 0.39, 0.43, 0.46, 0.5, 0.53, 0.57, 0.6, 0.63, 0.66, 0.69, 0.72, 0.76, 0.8, 0.83)
+colors = PackedColorArray(0.757, 0.243, 0.118, 1, 0.6, 0.3, 0.95, 0.13, 0.7, 0.5, 1, 1, 0.55, 0.35, 0.9, 0.07, 0.65, 0.55, 1, 1, 0.5, 0.3, 0.85, 0.05, 0.6, 0.6, 1, 1, 0.45, 0.35, 0.85, 0.08, 0.55, 0.55, 0.95, 1, 0.4, 0.3, 0.8, 0.05, 0.5, 0.5, 0.9, 1, 0.35, 0.25, 0.75, 0.07, 0.45, 0.45, 0.85, 1, 0.3, 0.2, 0.7, 0.07, 0.4, 0.4, 0.8, 1, 0.25, 0.15, 0.65, 0.07, 0.35, 0.35, 0.75, 1, 0.2, 0.1, 0.6, 0.1, 0.3, 0.3, 0.7, 1, 0.15, 0.1, 0.55, 0.1, 0.25, 0.25, 0.65, 1, 0.1, 0.05, 0.5, 0.08, 0.2, 0.2, 0.6, 1, 0.1, 0.05, 0.45, 0.1, 0.15, 0.1, 0.5, 1, 0.05, 0.02, 0.3, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_waspati2_1"]
+gradient = SubResource("Gradient_waspati2_1")
+width = 64
+
+[sub_resource type="Curve" id="Curve_waspati2_1"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_waspati2_1"]
+width = 64
+curve = SubResource("Curve_waspati2_1")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_waspati2_1"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(800, 150, 0)
+direction = Vector3(0, -1, 0)
+spread = 60.0
+initial_velocity_min = 2200.0
+initial_velocity_max = 2800.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.2
+scale_max = 0.5
+scale_curve = SubResource("CurveTexture_waspati2_1")
+color_ramp = SubResource("GradientTexture_waspati2_1")
+
+[sub_resource type="Gradient" id="Gradient_waspati2_2"]
+offsets = PackedFloat32Array(0, 0.04, 0.08, 0.1, 0.12, 0.15, 0.2, 0.23, 0.26, 0.29, 0.32, 0.36, 0.39, 0.43, 0.46, 0.5, 0.53, 0.57, 0.6, 0.63, 0.66, 0.69, 0.72, 0.76, 0.8, 0.83)
+colors = PackedColorArray(0.757, 0.243, 0.118, 1, 0.6, 0.3, 0.95, 0.13, 0.7, 0.5, 1, 1, 0.55, 0.35, 0.9, 0.07, 0.65, 0.55, 1, 1, 0.5, 0.3, 0.85, 0.05, 0.6, 0.6, 1, 1, 0.45, 0.35, 0.85, 0.08, 0.55, 0.55, 0.95, 1, 0.4, 0.3, 0.8, 0.05, 0.5, 0.5, 0.9, 1, 0.35, 0.25, 0.75, 0.07, 0.45, 0.45, 0.85, 1, 0.3, 0.2, 0.7, 0.07, 0.4, 0.4, 0.8, 1, 0.25, 0.15, 0.65, 0.07, 0.35, 0.35, 0.75, 1, 0.2, 0.1, 0.6, 0.1, 0.3, 0.3, 0.7, 1, 0.15, 0.1, 0.55, 0.1, 0.25, 0.25, 0.65, 1, 0.1, 0.05, 0.5, 0.08, 0.2, 0.2, 0.6, 1, 0.1, 0.05, 0.45, 0.1, 0.15, 0.1, 0.5, 1, 0.05, 0.02, 0.3, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_waspati2_2"]
+gradient = SubResource("Gradient_waspati2_2")
+width = 64
+
+[sub_resource type="Curve" id="Curve_waspati2_2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_waspati2_2"]
+width = 64
+curve = SubResource("Curve_waspati2_2")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_waspati2_2"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(800, 150, 0)
+direction = Vector3(0, -1, 0)
+spread = 60.0
+initial_velocity_min = 1700.0
+initial_velocity_max = 2300.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.5
+scale_max = 1.5
+scale_curve = SubResource("CurveTexture_waspati2_2")
+color_ramp = SubResource("GradientTexture_waspati2_2")
+
+[sub_resource type="Gradient" id="Gradient_up2"]
+offsets = PackedFloat32Array(0, 0.04, 0.08, 0.1, 0.12, 0.15, 0.2, 0.23, 0.26, 0.29, 0.32, 0.36, 0.39, 0.43, 0.46, 0.5, 0.53, 0.57, 0.6, 0.63, 0.66, 0.69, 0.72, 0.76, 0.8, 0.83)
+colors = PackedColorArray(0.757, 0.243, 0.118, 1, 0.6, 0.3, 0.95, 0.13, 0.7, 0.5, 1, 1, 0.55, 0.35, 0.9, 0.07, 0.65, 0.55, 1, 1, 0.5, 0.3, 0.85, 0.05, 0.6, 0.6, 1, 1, 0.45, 0.35, 0.85, 0.08, 0.55, 0.55, 0.95, 1, 0.4, 0.3, 0.8, 0.05, 0.5, 0.5, 0.9, 1, 0.35, 0.25, 0.75, 0.07, 0.45, 0.45, 0.85, 1, 0.3, 0.2, 0.7, 0.07, 0.4, 0.4, 0.8, 1, 0.25, 0.15, 0.65, 0.07, 0.35, 0.35, 0.75, 1, 0.2, 0.1, 0.6, 0.1, 0.3, 0.3, 0.7, 1, 0.15, 0.1, 0.55, 0.1, 0.25, 0.25, 0.65, 1, 0.1, 0.05, 0.5, 0.08, 0.2, 0.2, 0.6, 1, 0.1, 0.05, 0.45, 0.1, 0.15, 0.1, 0.5, 1, 0.05, 0.02, 0.3, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_up2"]
+gradient = SubResource("Gradient_up2")
+width = 64
+
+[sub_resource type="Curve" id="Curve_up2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_up2"]
+width = 64
+curve = SubResource("Curve_up2")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_up2"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(800, 100, 0)
+direction = Vector3(0, -1, 0)
+spread = 15.0
+initial_velocity_min = 700.0
+initial_velocity_max = 1300.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.8
+scale_max = 2.0
+scale_curve = SubResource("CurveTexture_up2")
+color_ramp = SubResource("GradientTexture_up2")
+
+[sub_resource type="Gradient" id="Gradient_waspati3_2"]
+offsets = PackedFloat32Array(0, 0.04, 0.08, 0.1, 0.12, 0.15, 0.2, 0.23, 0.26, 0.29, 0.32, 0.36, 0.39, 0.43, 0.46, 0.5, 0.53, 0.57, 0.6, 0.63, 0.66, 0.69, 0.72, 0.76, 0.8, 0.83)
+colors = PackedColorArray(0.757, 0.243, 0.118, 1, 0.6, 0.3, 0.95, 0.13, 0.7, 0.5, 1, 1, 0.55, 0.35, 0.9, 0.07, 0.65, 0.55, 1, 1, 0.5, 0.3, 0.85, 0.05, 0.6, 0.6, 1, 1, 0.45, 0.35, 0.85, 0.08, 0.55, 0.55, 0.95, 1, 0.4, 0.3, 0.8, 0.05, 0.5, 0.5, 0.9, 1, 0.35, 0.25, 0.75, 0.07, 0.45, 0.45, 0.85, 1, 0.3, 0.2, 0.7, 0.07, 0.4, 0.4, 0.8, 1, 0.25, 0.15, 0.65, 0.07, 0.35, 0.35, 0.75, 1, 0.2, 0.1, 0.6, 0.1, 0.3, 0.3, 0.7, 1, 0.15, 0.1, 0.55, 0.1, 0.25, 0.25, 0.65, 1, 0.1, 0.05, 0.5, 0.08, 0.2, 0.2, 0.6, 1, 0.1, 0.05, 0.45, 0.1, 0.15, 0.1, 0.5, 1, 0.05, 0.02, 0.3, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_waspati3_2"]
+gradient = SubResource("Gradient_waspati3_2")
+width = 64
+
+[sub_resource type="Curve" id="Curve_waspati3_2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_waspati3_2"]
+width = 64
+curve = SubResource("Curve_waspati3_2")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_waspati3_2"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(800, 150, 0)
+direction = Vector3(0, -1, 0)
+spread = 60.0
+initial_velocity_min = 1200.0
+initial_velocity_max = 1800.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.3
+scale_max = 0.7
+scale_curve = SubResource("CurveTexture_waspati3_2")
+color_ramp = SubResource("GradientTexture_waspati3_2")
+
+[sub_resource type="Gradient" id="Gradient_waspati3_3"]
+offsets = PackedFloat32Array(0, 0.04, 0.08, 0.1, 0.12, 0.15, 0.2, 0.23, 0.26, 0.29, 0.32, 0.36, 0.39, 0.43, 0.46, 0.5, 0.53, 0.57, 0.6, 0.63, 0.66, 0.69, 0.72, 0.76, 0.8, 0.83)
+colors = PackedColorArray(0.757, 0.243, 0.118, 1, 0.6, 0.3, 0.95, 0.13, 0.7, 0.5, 1, 1, 0.55, 0.35, 0.9, 0.07, 0.65, 0.55, 1, 1, 0.5, 0.3, 0.85, 0.05, 0.6, 0.6, 1, 1, 0.45, 0.35, 0.85, 0.08, 0.55, 0.55, 0.95, 1, 0.4, 0.3, 0.8, 0.05, 0.5, 0.5, 0.9, 1, 0.35, 0.25, 0.75, 0.07, 0.45, 0.45, 0.85, 1, 0.3, 0.2, 0.7, 0.07, 0.4, 0.4, 0.8, 1, 0.25, 0.15, 0.65, 0.07, 0.35, 0.35, 0.75, 1, 0.2, 0.1, 0.6, 0.1, 0.3, 0.3, 0.7, 1, 0.15, 0.1, 0.55, 0.1, 0.25, 0.25, 0.65, 1, 0.1, 0.05, 0.5, 0.08, 0.2, 0.2, 0.6, 1, 0.1, 0.05, 0.45, 0.1, 0.15, 0.1, 0.5, 1, 0.05, 0.02, 0.3, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_waspati3_3"]
+gradient = SubResource("Gradient_waspati3_3")
+width = 64
+
+[sub_resource type="Curve" id="Curve_waspati3_3"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_waspati3_3"]
+width = 64
+curve = SubResource("Curve_waspati3_3")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_waspati3_3"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(800, 150, 0)
+direction = Vector3(0, -1, 0)
+spread = 60.0
+initial_velocity_min = 1200.0
+initial_velocity_max = 1800.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.5
+scale_max = 1.5
+scale_curve = SubResource("CurveTexture_waspati3_3")
+color_ramp = SubResource("GradientTexture_waspati3_3")
+
+[node name="UxAttack04Pati" type="Node2D"]
+
+[node name="WasPati3_1" type="GPUParticles2D" parent="."]
+material = ExtResource("shared_additive_mat")
+emitting = false
+amount = 50
+texture = ExtResource("pati_03")
+lifetime = 0.3
+one_shot = true
+explosiveness = 0.8
+process_material = SubResource("ParticleProcessMaterial_waspati3_1")
+
+[node name="WasPati2_1" type="GPUParticles2D" parent="."]
+material = ExtResource("shared_additive_mat")
+emitting = false
+amount = 30
+texture = ExtResource("ticle_01")
+lifetime = 0.4
+one_shot = true
+explosiveness = 0.8
+process_material = SubResource("ParticleProcessMaterial_waspati2_1")
+
+[node name="WasPati2_2" type="GPUParticles2D" parent="."]
+material = ExtResource("shared_additive_mat")
+emitting = false
+amount = 10
+texture = ExtResource("ticle_01")
+lifetime = 0.4
+one_shot = true
+explosiveness = 0.8
+process_material = SubResource("ParticleProcessMaterial_waspati2_2")
+
+[node name="Up2Particles" type="GPUParticles2D" parent="."]
+material = ExtResource("shared_additive_mat")
+position = Vector2(0, -100)
+emitting = false
+amount = 50
+texture = ExtResource("pati_03")
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.5
+process_material = SubResource("ParticleProcessMaterial_up2")
+
+[node name="WasPati3_2" type="GPUParticles2D" parent="."]
+material = ExtResource("shared_additive_mat")
+emitting = false
+amount = 80
+texture = ExtResource("cross_01")
+lifetime = 0.3
+one_shot = true
+explosiveness = 0.8
+process_material = SubResource("ParticleProcessMaterial_waspati3_2")
+
+[node name="WasPati3_3" type="GPUParticles2D" parent="."]
+material = ExtResource("shared_additive_mat")
+emitting = false
+amount = 10
+texture = ExtResource("cross_01")
+lifetime = 0.3
+one_shot = true
+explosiveness = 0.8
+process_material = SubResource("ParticleProcessMaterial_waspati3_3")

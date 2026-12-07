@@ -1,0 +1,9 @@
+[gd_resource type="SpineSkeletonDataResource" load_steps=3 format=3]
+
+[ext_resource type="SpineAtlasResource" path="res://YukiMod/skins/chizuru/animations/vfx/chizuru_1060_attack_target.atlas" id="1_s0sao"]
+[ext_resource type="SpineSkeletonFileResource" path="res://YukiMod/skins/chizuru/animations/vfx/chizuru_1060_attack_target.skel" id="2_hqnsa"]
+
+[resource]
+atlas_res = ExtResource("1_s0sao")
+skeleton_file_res = ExtResource("2_hqnsa")
+default_mix = 0.05

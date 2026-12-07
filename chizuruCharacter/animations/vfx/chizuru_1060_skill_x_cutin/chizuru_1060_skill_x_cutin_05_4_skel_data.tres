@@ -1,9 +1,0 @@
-[gd_resource type="SpineSkeletonDataResource" load_steps=3 format=3 uid="uid://dk70ljndhyqrp"]
-
-[ext_resource type="SpineAtlasResource" uid="uid://d0y0ea4ttcmmv" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_05_4.atlas" id="1_cfjpq"]
-[ext_resource type="SpineSkeletonFileResource" uid="uid://b4o13gpcglw8v" path="res://chizuruCharacter/animations/vfx/chizuru_1060_skill_x_cutin/chizuru_1060_skill_x_cutin_05_4.skel" id="2_fwwrm"]
-
-[resource]
-atlas_res = ExtResource("1_cfjpq")
-skeleton_file_res = ExtResource("2_fwwrm")
-default_mix = 0.05

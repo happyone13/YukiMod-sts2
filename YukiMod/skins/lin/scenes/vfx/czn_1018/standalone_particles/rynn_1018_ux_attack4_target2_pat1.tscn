@@ -1,0 +1,438 @@
+[gd_scene load_steps=32 format=3]
+
+[ext_resource type="Script" path="res://YukiMod/skins/lin/scenes/vfx/cfx_player.gd" id="1_ext"]
+[ext_resource type="Texture2D" path="res://YukiMod/skins/lin/images/czn_1018/particle/pati_03.png" id="2_ext"]
+[ext_resource type="Shader" path="res://YukiMod/skins/lin/shader/cocos_radius_particle.gdshader" id="3_ext"]
+[ext_resource type="Texture2D" path="res://YukiMod/skins/lin/images/czn_1018/particle/feather_03.png" id="4_ext"]
+
+[sub_resource type="CanvasItemMaterial" id="1_sub"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="2_sub"]
+offsets = PackedFloat32Array(0, 0.07718121, 0.2751678, 0.2986577, 0.4463087, 0.57276994, 0.70187795, 0.8028169, 0.8802817, 1)
+colors = PackedColorArray(0.75686276, 0.24313726, 0.11764706, 1, 1, 0.78431374, 0, 1, 1, 0.7058824, 0.2, 1, 0.53081987, 0.17052245, 0.08251086, 1, 1, 0.8666667, 0.12156863, 1, 1, 0.8117647, 0.2, 1, 0.50501533, 0.25007031, 0.022419328, 1, 1, 0.6509804, 0, 1, 1, 0.7176471, 0, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="3_sub"]
+gradient = SubResource("2_sub")
+width = 256
+
+[sub_resource type="ShaderMaterial" id="4_sub"]
+shader = ExtResource("3_ext")
+shader_parameter/angle_degrees = -30
+shader_parameter/angle_variance_degrees = 85
+shader_parameter/start_radius = 110
+shader_parameter/start_radius_variance = 30
+shader_parameter/end_radius = 140
+shader_parameter/end_radius_variance = 50
+shader_parameter/rotate_per_second_degrees = -40
+shader_parameter/rotate_per_second_variance_degrees = 40
+shader_parameter/lifespan_seconds = 0.35
+shader_parameter/lifespan_variance_seconds = 0.25
+shader_parameter/start_size = 200
+shader_parameter/start_size_variance = 150
+shader_parameter/finish_size = 30
+shader_parameter/finish_size_variance = 20
+shader_parameter/rotation_start_degrees = -0
+shader_parameter/rotation_start_variance_degrees = 360
+shader_parameter/rotation_speed_degrees = -0
+shader_parameter/rotation_speed_variance_degrees = 360
+shader_parameter/source_position = Vector2(-300, 300)
+shader_parameter/source_position_variance = Vector2(0, 0)
+shader_parameter/texture_size = 100
+shader_parameter/color_ramp = SubResource("3_sub")
+shader_parameter/use_frozen_emission_transform = false
+
+[sub_resource type="Gradient" id="5_sub"]
+offsets = PackedFloat32Array(0, 0.14553991, 0.8873239, 1)
+colors = PackedColorArray(0.75686276, 0.24313726, 0.11764706, 1, 0.99470835, 0.9343941, 0.62538462, 1, 1, 0.7176471, 0.05882353, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="6_sub"]
+gradient = SubResource("5_sub")
+width = 256
+
+[sub_resource type="ShaderMaterial" id="7_sub"]
+shader = ExtResource("3_ext")
+shader_parameter/angle_degrees = -30
+shader_parameter/angle_variance_degrees = 85
+shader_parameter/start_radius = 110
+shader_parameter/start_radius_variance = 30
+shader_parameter/end_radius = 140
+shader_parameter/end_radius_variance = 50
+shader_parameter/rotate_per_second_degrees = -40
+shader_parameter/rotate_per_second_variance_degrees = 40
+shader_parameter/lifespan_seconds = 0.35
+shader_parameter/lifespan_variance_seconds = 0.25
+shader_parameter/start_size = 200
+shader_parameter/start_size_variance = 150
+shader_parameter/finish_size = 30
+shader_parameter/finish_size_variance = 20
+shader_parameter/rotation_start_degrees = -0
+shader_parameter/rotation_start_variance_degrees = 360
+shader_parameter/rotation_speed_degrees = -0
+shader_parameter/rotation_speed_variance_degrees = 360
+shader_parameter/source_position = Vector2(-300, 300)
+shader_parameter/source_position_variance = Vector2(0, 0)
+shader_parameter/texture_size = 100
+shader_parameter/color_ramp = SubResource("6_sub")
+shader_parameter/use_frozen_emission_transform = false
+
+[sub_resource type="Gradient" id="8_sub"]
+offsets = PackedFloat32Array(0, 0.14553991, 0.8873239, 1)
+colors = PackedColorArray(0.75686276, 0.24313726, 0.11764706, 1, 0.79549268, 0.62580512, 0.99256645, 1, 0.80784315, 0.039215688, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="9_sub"]
+gradient = SubResource("8_sub")
+width = 256
+
+[sub_resource type="ShaderMaterial" id="10_sub"]
+shader = ExtResource("3_ext")
+shader_parameter/angle_degrees = -30
+shader_parameter/angle_variance_degrees = 85
+shader_parameter/start_radius = 110
+shader_parameter/start_radius_variance = 30
+shader_parameter/end_radius = 140
+shader_parameter/end_radius_variance = 50
+shader_parameter/rotate_per_second_degrees = -40
+shader_parameter/rotate_per_second_variance_degrees = 40
+shader_parameter/lifespan_seconds = 0.35
+shader_parameter/lifespan_variance_seconds = 0.25
+shader_parameter/start_size = 200
+shader_parameter/start_size_variance = 150
+shader_parameter/finish_size = 30
+shader_parameter/finish_size_variance = 20
+shader_parameter/rotation_start_degrees = -0
+shader_parameter/rotation_start_variance_degrees = 360
+shader_parameter/rotation_speed_degrees = -0
+shader_parameter/rotation_speed_variance_degrees = 360
+shader_parameter/source_position = Vector2(-300, 300)
+shader_parameter/source_position_variance = Vector2(0, 0)
+shader_parameter/texture_size = 100
+shader_parameter/color_ramp = SubResource("9_sub")
+shader_parameter/use_frozen_emission_transform = false
+
+[sub_resource type="CanvasItemMaterial" id="11_sub"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="12_sub"]
+offsets = PackedFloat32Array(0, 0.07718121, 0.2751678, 0.2986577, 0.4463087, 0.57276994, 0.70187795, 0.8028169, 0.8802817, 1)
+colors = PackedColorArray(0.75686276, 0.24313726, 0.11764706, 1, 1, 0.78431374, 0, 1, 1, 0.7058824, 0.2, 1, 0.53081987, 0.17052245, 0.08251086, 1, 1, 0.8666667, 0.12156863, 1, 1, 0.8117647, 0.2, 1, 0.50501533, 0.25007031, 0.022419328, 1, 1, 0.6509804, 0, 1, 1, 0.7176471, 0, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="13_sub"]
+gradient = SubResource("12_sub")
+width = 256
+
+[sub_resource type="ShaderMaterial" id="14_sub"]
+shader = ExtResource("3_ext")
+shader_parameter/angle_degrees = 65
+shader_parameter/angle_variance_degrees = 35
+shader_parameter/start_radius = 500
+shader_parameter/start_radius_variance = 1
+shader_parameter/end_radius = 550
+shader_parameter/end_radius_variance = 35
+shader_parameter/rotate_per_second_degrees = -40
+shader_parameter/rotate_per_second_variance_degrees = 35
+shader_parameter/lifespan_seconds = 0.3
+shader_parameter/lifespan_variance_seconds = 0.15
+shader_parameter/start_size = 125
+shader_parameter/start_size_variance = 64
+shader_parameter/finish_size = 30
+shader_parameter/finish_size_variance = 20
+shader_parameter/rotation_start_degrees = -90
+shader_parameter/rotation_start_variance_degrees = 360
+shader_parameter/rotation_speed_degrees = -90
+shader_parameter/rotation_speed_variance_degrees = 360
+shader_parameter/source_position = Vector2(0, -0)
+shader_parameter/source_position_variance = Vector2(0, 0)
+shader_parameter/texture_size = 100
+shader_parameter/color_ramp = SubResource("13_sub")
+shader_parameter/use_frozen_emission_transform = false
+
+[sub_resource type="Gradient" id="15_sub"]
+offsets = PackedFloat32Array(0, 0.14553991, 0.8873239, 1)
+colors = PackedColorArray(0.75686276, 0.24313726, 0.11764706, 1, 0.79549268, 0.62580512, 0.99256645, 1, 0.80784315, 0.039215688, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="16_sub"]
+gradient = SubResource("15_sub")
+width = 256
+
+[sub_resource type="ShaderMaterial" id="17_sub"]
+shader = ExtResource("3_ext")
+shader_parameter/angle_degrees = 65
+shader_parameter/angle_variance_degrees = 35
+shader_parameter/start_radius = 500
+shader_parameter/start_radius_variance = 1
+shader_parameter/end_radius = 550
+shader_parameter/end_radius_variance = 35
+shader_parameter/rotate_per_second_degrees = -40
+shader_parameter/rotate_per_second_variance_degrees = 35
+shader_parameter/lifespan_seconds = 0.3
+shader_parameter/lifespan_variance_seconds = 0.15
+shader_parameter/start_size = 125
+shader_parameter/start_size_variance = 64
+shader_parameter/finish_size = 30
+shader_parameter/finish_size_variance = 20
+shader_parameter/rotation_start_degrees = -90
+shader_parameter/rotation_start_variance_degrees = 360
+shader_parameter/rotation_speed_degrees = -90
+shader_parameter/rotation_speed_variance_degrees = 360
+shader_parameter/source_position = Vector2(0, -0)
+shader_parameter/source_position_variance = Vector2(0, 0)
+shader_parameter/texture_size = 100
+shader_parameter/color_ramp = SubResource("16_sub")
+shader_parameter/use_frozen_emission_transform = false
+
+[sub_resource type="Gradient" id="18_sub"]
+offsets = PackedFloat32Array(0, 0.14553991, 0.8873239, 1)
+colors = PackedColorArray(0.75686276, 0.24313726, 0.11764706, 1, 0.99470835, 0.9343941, 0.62538462, 1, 1, 0.7176471, 0.05882353, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="19_sub"]
+gradient = SubResource("18_sub")
+width = 256
+
+[sub_resource type="ShaderMaterial" id="20_sub"]
+shader = ExtResource("3_ext")
+shader_parameter/angle_degrees = 65
+shader_parameter/angle_variance_degrees = 35
+shader_parameter/start_radius = 500
+shader_parameter/start_radius_variance = 1
+shader_parameter/end_radius = 550
+shader_parameter/end_radius_variance = 35
+shader_parameter/rotate_per_second_degrees = -40
+shader_parameter/rotate_per_second_variance_degrees = 35
+shader_parameter/lifespan_seconds = 0.3
+shader_parameter/lifespan_variance_seconds = 0.15
+shader_parameter/start_size = 125
+shader_parameter/start_size_variance = 64
+shader_parameter/finish_size = 30
+shader_parameter/finish_size_variance = 20
+shader_parameter/rotation_start_degrees = -90
+shader_parameter/rotation_start_variance_degrees = 360
+shader_parameter/rotation_speed_degrees = -90
+shader_parameter/rotation_speed_variance_degrees = 360
+shader_parameter/source_position = Vector2(0, -0)
+shader_parameter/source_position_variance = Vector2(0, 0)
+shader_parameter/texture_size = 100
+shader_parameter/color_ramp = SubResource("19_sub")
+shader_parameter/use_frozen_emission_transform = false
+
+[sub_resource type="CanvasItemMaterial" id="21_sub"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="22_sub"]
+offsets = PackedFloat32Array(0, 0.14553991, 0.8873239, 1)
+colors = PackedColorArray(0.75686276, 0.24313726, 0.11764706, 1, 0.99470835, 0.9343941, 0.62538462, 1, 1, 0.8980392, 0.65882355, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="23_sub"]
+gradient = SubResource("22_sub")
+width = 256
+
+[sub_resource type="ShaderMaterial" id="24_sub"]
+shader = ExtResource("3_ext")
+shader_parameter/angle_degrees = 65
+shader_parameter/angle_variance_degrees = 25
+shader_parameter/start_radius = 510
+shader_parameter/start_radius_variance = 15
+shader_parameter/end_radius = 550
+shader_parameter/end_radius_variance = 35
+shader_parameter/rotate_per_second_degrees = -35
+shader_parameter/rotate_per_second_variance_degrees = 35
+shader_parameter/lifespan_seconds = 0.5
+shader_parameter/lifespan_variance_seconds = 0.15
+shader_parameter/start_size = 110
+shader_parameter/start_size_variance = 55
+shader_parameter/finish_size = 30
+shader_parameter/finish_size_variance = 20
+shader_parameter/rotation_start_degrees = -90
+shader_parameter/rotation_start_variance_degrees = 360
+shader_parameter/rotation_speed_degrees = -90
+shader_parameter/rotation_speed_variance_degrees = 360
+shader_parameter/source_position = Vector2(0, -0)
+shader_parameter/source_position_variance = Vector2(0, 0)
+shader_parameter/texture_size = 128
+shader_parameter/color_ramp = SubResource("23_sub")
+shader_parameter/use_frozen_emission_transform = false
+
+[sub_resource type="Gradient" id="25_sub"]
+offsets = PackedFloat32Array(0, 0.14553991, 0.8920188, 1)
+colors = PackedColorArray(0.75686276, 0.24313726, 0.11764706, 1, 0.79158652, 0.62580512, 0.99256645, 1, 0.9254902, 0.61960787, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="26_sub"]
+gradient = SubResource("25_sub")
+width = 256
+
+[sub_resource type="ShaderMaterial" id="27_sub"]
+shader = ExtResource("3_ext")
+shader_parameter/angle_degrees = 65
+shader_parameter/angle_variance_degrees = 25
+shader_parameter/start_radius = 510
+shader_parameter/start_radius_variance = 15
+shader_parameter/end_radius = 550
+shader_parameter/end_radius_variance = 35
+shader_parameter/rotate_per_second_degrees = -35
+shader_parameter/rotate_per_second_variance_degrees = 35
+shader_parameter/lifespan_seconds = 0.5
+shader_parameter/lifespan_variance_seconds = 0.15
+shader_parameter/start_size = 110
+shader_parameter/start_size_variance = 55
+shader_parameter/finish_size = 30
+shader_parameter/finish_size_variance = 20
+shader_parameter/rotation_start_degrees = -90
+shader_parameter/rotation_start_variance_degrees = 360
+shader_parameter/rotation_speed_degrees = -90
+shader_parameter/rotation_speed_variance_degrees = 360
+shader_parameter/source_position = Vector2(0, -0)
+shader_parameter/source_position_variance = Vector2(0, 0)
+shader_parameter/texture_size = 128
+shader_parameter/color_ramp = SubResource("26_sub")
+shader_parameter/use_frozen_emission_transform = false
+
+[node name="rynn_1018_ux_attack4_target2_pat1" type="Node2D"]
+script = ExtResource("1_ext")
+metadata/czn_source = "rynn_1018_ux_attack4_target2_pat1.particle"
+
+[node name="01_ux_attack4_target2_pat1" type="Node2D" parent="."]
+position = Vector2(0, -0)
+rotation = 0
+scale = Vector2(1, 1)
+z_index = 0
+modulate = Color(1, 1, 1, 1)
+metadata/cfx_z = 0
+metadata/cfx_source = "rynn_1018_ux_attack4_target2_pat1"
+metadata/cfx_delay = Vector2(0, 0)
+metadata/cfx_lifetime = Vector2(1, 1)
+
+[node name="Emitter_01_obk1_colorblend_0" type="GPUParticles2D" parent="01_ux_attack4_target2_pat1"]
+emitting = false
+material = SubResource("1_sub")
+process_material = SubResource("4_sub")
+texture = ExtResource("2_ext")
+amount = 3
+lifetime = 0.6
+local_coords = true
+preprocess = 0
+speed_scale = 1
+scale = Vector2(1, 1)
+visibility_rect = Rect2(-2048, -2048, 4096, 4096)
+metadata/cfx_emitter_delay = Vector2(0.1, 0.1)
+metadata/cfx_emitter_index = 1
+metadata/cfx_emitter_duration = -1
+metadata/cfx_burning_type = 1
+
+[node name="Emitter_01_obk1_colorblend_1" type="GPUParticles2D" parent="01_ux_attack4_target2_pat1"]
+emitting = false
+material = SubResource("1_sub")
+process_material = SubResource("7_sub")
+texture = ExtResource("2_ext")
+amount = 3
+lifetime = 0.6
+local_coords = true
+preprocess = 0
+speed_scale = 1
+scale = Vector2(1, 1)
+visibility_rect = Rect2(-2048, -2048, 4096, 4096)
+metadata/cfx_emitter_delay = Vector2(0.1, 0.1)
+metadata/cfx_emitter_index = 1
+metadata/cfx_emitter_duration = -1
+metadata/cfx_burning_type = 1
+
+[node name="Emitter_01_obk1_colorblend_2" type="GPUParticles2D" parent="01_ux_attack4_target2_pat1"]
+emitting = false
+material = SubResource("1_sub")
+process_material = SubResource("10_sub")
+texture = ExtResource("2_ext")
+amount = 3
+lifetime = 0.6
+local_coords = true
+preprocess = 0
+speed_scale = 1
+scale = Vector2(1, 1)
+visibility_rect = Rect2(-2048, -2048, 4096, 4096)
+metadata/cfx_emitter_delay = Vector2(0.1, 0.1)
+metadata/cfx_emitter_index = 1
+metadata/cfx_emitter_duration = -1
+metadata/cfx_burning_type = 1
+
+[node name="Emitter_02_obk2_colorblend_0" type="GPUParticles2D" parent="01_ux_attack4_target2_pat1"]
+emitting = false
+material = SubResource("11_sub")
+process_material = SubResource("14_sub")
+texture = ExtResource("2_ext")
+amount = 6
+lifetime = 0.45
+local_coords = true
+preprocess = 0
+speed_scale = 1
+scale = Vector2(1, 1)
+visibility_rect = Rect2(-2048, -2048, 4096, 4096)
+metadata/cfx_emitter_delay = Vector2(0, 0)
+metadata/cfx_emitter_index = 2
+metadata/cfx_emitter_duration = -1
+metadata/cfx_burning_type = 1
+
+[node name="Emitter_02_obk2_colorblend_1" type="GPUParticles2D" parent="01_ux_attack4_target2_pat1"]
+emitting = false
+material = SubResource("11_sub")
+process_material = SubResource("17_sub")
+texture = ExtResource("2_ext")
+amount = 5
+lifetime = 0.45
+local_coords = true
+preprocess = 0
+speed_scale = 1
+scale = Vector2(1, 1)
+visibility_rect = Rect2(-2048, -2048, 4096, 4096)
+metadata/cfx_emitter_delay = Vector2(0, 0)
+metadata/cfx_emitter_index = 2
+metadata/cfx_emitter_duration = -1
+metadata/cfx_burning_type = 1
+
+[node name="Emitter_02_obk2_colorblend_2" type="GPUParticles2D" parent="01_ux_attack4_target2_pat1"]
+emitting = false
+material = SubResource("11_sub")
+process_material = SubResource("20_sub")
+texture = ExtResource("2_ext")
+amount = 5
+lifetime = 0.45
+local_coords = true
+preprocess = 0
+speed_scale = 1
+scale = Vector2(1, 1)
+visibility_rect = Rect2(-2048, -2048, 4096, 4096)
+metadata/cfx_emitter_delay = Vector2(0, 0)
+metadata/cfx_emitter_index = 2
+metadata/cfx_emitter_duration = -1
+metadata/cfx_burning_type = 1
+
+[node name="Emitter_03_obk2_colorblend_0" type="GPUParticles2D" parent="01_ux_attack4_target2_pat1"]
+emitting = false
+material = SubResource("21_sub")
+process_material = SubResource("24_sub")
+texture = ExtResource("4_ext")
+amount = 2
+lifetime = 0.65
+local_coords = true
+preprocess = 0
+speed_scale = 1
+scale = Vector2(1, 1)
+visibility_rect = Rect2(-2048, -2048, 4096, 4096)
+metadata/cfx_emitter_delay = Vector2(0, 0)
+metadata/cfx_emitter_index = 3
+metadata/cfx_emitter_duration = -1
+metadata/cfx_burning_type = 1
+
+[node name="Emitter_03_obk2_colorblend_1" type="GPUParticles2D" parent="01_ux_attack4_target2_pat1"]
+emitting = false
+material = SubResource("21_sub")
+process_material = SubResource("27_sub")
+texture = ExtResource("4_ext")
+amount = 2
+lifetime = 0.65
+local_coords = true
+preprocess = 0
+speed_scale = 1
+scale = Vector2(1, 1)
+visibility_rect = Rect2(-2048, -2048, 4096, 4096)
+metadata/cfx_emitter_delay = Vector2(0, 0)
+metadata/cfx_emitter_index = 3
+metadata/cfx_emitter_duration = -1
+metadata/cfx_burning_type = 1
