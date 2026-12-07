@@ -15,6 +15,37 @@ public static class YukiCardPileService
         get { return CardPile.MaxCardsInHand; }
     }
 
+    public static IEnumerable<CardModel> GetCombatGeneratablePoolCards(Player player)
+    {
+        var constraint = player.RunState.CardMultiplayerConstraint;
+        var isSingleplayer = player.RunState.Players.Count <= 1
+            && constraint != CardMultiplayerConstraint.MultiplayerOnly;
+
+        return player.Character.CardPool
+            .GetUnlockedCards(player.UnlockState, constraint)
+            .Where(card => IsCombatGeneratableCard(card, isSingleplayer));
+    }
+
+    public static bool IsCombatGeneratableCard(CardModel card, bool isSingleplayer)
+    {
+        if (card.Rarity is not (CardRarity.Basic or CardRarity.Common or CardRarity.Uncommon or CardRarity.Rare))
+        {
+            return false;
+        }
+
+        if (isSingleplayer && card.MultiplayerConstraint == CardMultiplayerConstraint.MultiplayerOnly)
+        {
+            return false;
+        }
+
+        if (!isSingleplayer && card.MultiplayerConstraint == CardMultiplayerConstraint.SingleplayerOnly)
+        {
+            return false;
+        }
+
+        return true;
+    }
+
     public static async Task AddGeneratedCardsToCombat(IEnumerable<CardModel> cards, PileType pileType, Player owner)
     {
         var cardList = cards.ToList();

@@ -10,6 +10,7 @@ using Xunit;
 using YukiMod.YukiModCode.Cards;
 using YukiMod.YukiModCode.Powers;
 using YukiMod.YukiModCode.Patches;
+using YukiMod.YukiModCode.Services;
 using YukiCharacter = YukiMod.YukiModCode.Character.YukiMod;
 
 namespace YukiMod.Tests;
@@ -209,6 +210,27 @@ public sealed class CardReworkTests : CombatTestSuite
         Assert.Equal(before[0] - 4, EnemyAt(0).CurrentHp);
         Assert.Equal(before[1] - 4, EnemyAt(1).CurrentHp);
     }
+
+    [Fact]
+    public void Singleplayer_random_inspiration_and_black_cloud_pools_exclude_ancient_and_multiplayer_cards()
+    {
+        var inspirationPool = YukiCardPileService.GetCombatGeneratablePoolCards(Player)
+            .Where(YukiInspirationService.IsInspirationCard)
+            .ToList();
+        var blackCloudPool = YukiCardPileService.GetCombatGeneratablePoolCards(Player)
+            .Where(YukiBlackCloudService.IsBlackCloudCard)
+            .ToList();
+
+        Assert.NotEmpty(inspirationPool);
+        Assert.NotEmpty(blackCloudPool);
+        Assert.DoesNotContain(inspirationPool, static card => card.Rarity == CardRarity.Ancient);
+        Assert.DoesNotContain(inspirationPool, static card => card is ShenYaZhiZhunBei);
+        Assert.DoesNotContain(inspirationPool, static card => card.MultiplayerConstraint == CardMultiplayerConstraint.MultiplayerOnly);
+        Assert.DoesNotContain(inspirationPool, static card => card is YiShan);
+        Assert.DoesNotContain(blackCloudPool, static card => card.Rarity == CardRarity.Ancient);
+        Assert.DoesNotContain(blackCloudPool, static card => card.MultiplayerConstraint == CardMultiplayerConstraint.MultiplayerOnly);
+        Assert.DoesNotContain(blackCloudPool, static card => card is YongYe);
+    }
 }
 
 public sealed class YiShanMultiplayerTests : CombatTestSuite
@@ -231,5 +253,17 @@ public sealed class YiShanMultiplayerTests : CombatTestSuite
 
         Assert.Empty(PileType.Discard.GetPile(Player).Cards.OfType<YiShan>());
         Assert.Single(PileType.Discard.GetPile(ally).Cards.OfType<YiShan>());
+    }
+
+    [Fact]
+    public void Multiplayer_random_inspiration_pool_allows_multiplayer_cards_but_excludes_ancient()
+    {
+        var inspirationPool = YukiCardPileService.GetCombatGeneratablePoolCards(Player)
+            .Where(YukiInspirationService.IsInspirationCard)
+            .ToList();
+
+        Assert.DoesNotContain(inspirationPool, static card => card.Rarity == CardRarity.Ancient);
+        Assert.DoesNotContain(inspirationPool, static card => card is ShenYaZhiZhunBei);
+        Assert.Contains(inspirationPool, static card => card is YiShan);
     }
 }

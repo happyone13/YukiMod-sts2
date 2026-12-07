@@ -9,6 +9,7 @@ using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect;
 using YukiMod.YukiModCode.Mechanics.Skins;
+using YukiMod.YukiModCode.Services;
 
 namespace YukiMod.YukiModCode.Patches;
 
@@ -105,6 +106,7 @@ public static class YukiCharacterSelectBgToggleButtonPatch
 
 		if (!isYuki)
 		{
+			YukiAudioService.StopSelectVoice();
 			return;
 		}
 
@@ -248,6 +250,7 @@ public static class YukiCharacterSelectBgToggleButtonPatch
 					}
 
 					StopCustomSkinBgFeedback(screen);
+					YukiAudioService.StopSelectVoice();
 					var selectedSkin = YukiSkinRegistry.SetSelectedSkin(targetSkinId, persist: true);
 					Log.Info($"[{YukiModInfo.ModId}] Switched Yuki skin to '{selectedSkin.Id}' ({selectedSkin.ResolvedDisplayName}).");
 					if (_lastSelectedYukiButton != null && GodotObject.IsInstanceValid(_lastSelectedYukiButton))
@@ -267,6 +270,11 @@ public static class YukiCharacterSelectBgToggleButtonPatch
 							EnsureBgPairInjected(screen);
 							ApplyBgVisibility(screen);
 						}
+					}
+
+					if (!selectedSkin.UsesCustomAudio)
+					{
+						YukiAudioService.TryPlaySelectVoice();
 					}
 				}
 				catch (Exception ex)

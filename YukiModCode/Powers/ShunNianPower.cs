@@ -54,7 +54,7 @@ public class ShunNianPower : YukiModPower
             return;
         }
 
-        var candidates = player.Character.CardPool.AllCards
+        var candidates = YukiCardPileService.GetCombatGeneratablePoolCards(player)
             .Where(YukiInspirationService.IsInspirationCard)
             .ToList();
         if (candidates.Count == 0)

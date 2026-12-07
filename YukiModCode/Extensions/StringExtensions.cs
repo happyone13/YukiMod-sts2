@@ -102,7 +102,13 @@ public static class StringExtensions
     public static string BigRelicImagePathOrDefault(this string path)
     {
         var targetPath = path.BigRelicImagePath();
-        return ResourceExists(targetPath) ? targetPath : "relic.png".BigRelicImagePath();
+        if (ResourceExists(targetPath))
+        {
+            return targetPath;
+        }
+
+        var normalPath = path.RelicImagePath();
+        return ResourceExists(normalPath) ? normalPath : "relic.png".BigRelicImagePath();
     }
 
     public static string CharacterUiPath(this string path)

@@ -4,10 +4,8 @@ using BaseLib.Utils;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.HoverTips;
 using MegaCrit.Sts2.Core.Models;
-using STS2RitsuLib.Scaffolding.Content;
 using YukiMod.YukiModCode.Cards;
 using YukiMod.YukiModCode.Character;
-using YukiMod.YukiModCode.Extensions;
 using YukiMod.YukiModCode.HoverTips;
 using YukiMod.YukiModCode.Services;
 
@@ -16,17 +14,10 @@ namespace YukiMod.YukiModCode.Relics;
 [Pool(typeof(YukiModRelicPool))]
 public class YukiStarterRelicPlus : YukiModRelic
 {
-    private const string SharedIconFileName = "yuki_starter_relic.png";
-
     public override RelicRarity Rarity => RelicRarity.Starter;
 
     protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
         [YukiHoverTipFactory.FromNingJu(), HoverTipFactory.FromCard<YueYing>()];
-
-    public override RelicAssetProfile AssetProfile => new(
-        IconPath: SharedIconFileName.RelicImagePathOrDefault(),
-        IconOutlinePath: SharedIconFileName.RelicOutlineImagePathOrDefault(),
-        BigIconPath: SharedIconFileName.BigRelicImagePathOrDefault());
 
     public override async Task BeforeCombatStart()
     {

@@ -55,6 +55,7 @@ public static class YukiAudioService
     };
 
     private static Node? _audioHost;
+    private static AudioStreamPlayer? _activeSelectPlayer;
     private static long _playerCounter;
     private static int _suppressNextAttackSfxCount;
     private static int _suppressNextCastSfxCount;
@@ -82,7 +83,46 @@ public static class YukiAudioService
         if (YukiReplayVisuals.ShouldSkip() && (lower.Contains("attack") || lower.Contains("cast")))
             return true;
 
+        if (string.Equals(path, SelectPath, StringComparison.Ordinal))
+            return TryPlaySelectVoice(linearVolume);
+
         return TryPlay(path, linearVolume);
+    }
+
+    public static bool TryPlaySelectVoice(float linearVolume = 1f)
+    {
+        if (YukiSkinRegistry.ActiveUsesCustomAudio)
+            return false;
+
+        StopSelectVoice();
+        var player = TryPlayAndReturnPlayer(SelectPath, linearVolume);
+        if (player == null)
+            return false;
+
+        _activeSelectPlayer = player;
+        return true;
+    }
+
+    public static void StopSelectVoice()
+    {
+        if (_activeSelectPlayer == null)
+            return;
+
+        try
+        {
+            if (GodotObject.IsInstanceValid(_activeSelectPlayer))
+            {
+                _activeSelectPlayer.Stop();
+                _activeSelectPlayer.QueueFree();
+            }
+        }
+        catch
+        {
+        }
+        finally
+        {
+            _activeSelectPlayer = null;
+        }
     }
 
     public static bool TryPlayDeath(Player? player, float linearVolume = 1f)
@@ -257,16 +297,21 @@ public static class YukiAudioService
 
     private static bool TryPlay(string resourcePath, float linearVolume)
     {
+        return TryPlayAndReturnPlayer(resourcePath, linearVolume) != null;
+    }
+
+    private static AudioStreamPlayer? TryPlayAndReturnPlayer(string resourcePath, float linearVolume)
+    {
         var stream = ResourceLoader.Load<AudioStream>(resourcePath, cacheMode: ResourceLoader.CacheMode.Reuse);
         if (stream == null)
         {
             GD.PushWarning($"[YukiAudio] Failed to load stream: {resourcePath}");
-            return false;
+            return null;
         }
 
         var host = EnsureHostNode();
         if (host == null)
-            return false;
+            return null;
 
         var player = new AudioStreamPlayer
         {
@@ -276,9 +321,14 @@ public static class YukiAudioService
         };
 
         host.AddChild(player);
-        player.Finished += () => player.QueueFree();
+        player.Finished += () =>
+        {
+            if (ReferenceEquals(_activeSelectPlayer, player))
+                _activeSelectPlayer = null;
+            player.QueueFree();
+        };
         player.Play();
-        return true;
+        return player;
     }
 
     private static Node? EnsureHostNode()

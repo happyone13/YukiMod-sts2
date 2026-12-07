@@ -53,7 +53,7 @@ public class HeiYunMiFaChuQiaoPower : YukiModPower, IBlackCloudEnteredListener
             return;
         }
 
-        var candidates = player.Character.CardPool.AllCards
+        var candidates = YukiCardPileService.GetCombatGeneratablePoolCards(player)
             .Where(YukiBlackCloudService.IsBlackCloudCard)
             .ToList();
         if (candidates.Count == 0)
