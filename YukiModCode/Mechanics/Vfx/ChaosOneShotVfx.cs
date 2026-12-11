@@ -9,6 +9,29 @@ public static class ChaosOneShotVfx
     private static readonly HashSet<string> Warned = new(StringComparer.Ordinal);
     private static readonly object SceneCacheLock = new();
     private static readonly Dictionary<string, PackedScene?> SceneCache = new(StringComparer.Ordinal);
+    private static readonly string[] WarmAnimationCandidates = ["animation", "eff_b", "eff_f"];
+
+    internal static void SeedScene(string scenePath, PackedScene? scene)
+    {
+        if (string.IsNullOrWhiteSpace(scenePath) || scene == null)
+            return;
+
+        lock (SceneCacheLock)
+        {
+            SceneCache[scenePath] = scene;
+        }
+    }
+
+    internal static bool IsSceneCached(string scenePath)
+    {
+        if (string.IsNullOrWhiteSpace(scenePath))
+            return false;
+
+        lock (SceneCacheLock)
+        {
+            return SceneCache.TryGetValue(scenePath, out var cached) && cached != null;
+        }
+    }
 
     public static ChaosVfxPrewarmReport Prewarm(IEnumerable<string> scenePaths)
     {
@@ -27,6 +50,14 @@ public static class ChaosOneShotVfx
             if (SceneCache.TryGetValue(scenePath, out var cached))
                 return cached;
         }
+
+        if (YukiBudgetedScenePrewarmer.TryTakeLoadedImmediate(scenePath, out var threadedScene) && threadedScene != null)
+        {
+            lock (SceneCacheLock)
+                SceneCache[scenePath] = threadedScene;
+            return threadedScene;
+        }
+
         try
         {
             var scene = ResourceLoader.Load<PackedScene>(scenePath, "", ResourceLoader.CacheMode.Reuse);
@@ -72,17 +103,26 @@ public static class ChaosOneShotVfx
                 lease.Root.ZIndex = zIndex.Value;
             if (uniformScale.HasValue)
                 lease.Root.Scale *= uniformScale.Value;
-            var sprites = lease.Spines.Where(pair => pair.Sprite.HasAnimation(anim)).ToArray();
-            if (sprites.Length == 0)
+            int matchCount = 0;
+            for (int i = 0; i < lease.Spines.Count; i++)
+            {
+                if (lease.Spines[i].Sprite.HasAnimation(anim))
+                    matchCount++;
+            }
+            if (matchCount == 0)
             {
                 WarnOnce($"anim:{scenePath}:{anim}", $"[{YukiModInfo.ModId}] OneShotVfx missing anim: {anim} in {scenePath}");
                 lease.Return(generation);
                 return;
             }
 
-            int remaining = sprites.Length;
-            foreach (var pair in sprites)
+            int remaining = matchCount;
+            for (int i = 0; i < lease.Spines.Count; i++)
             {
+                var pair = lease.Spines[i];
+                if (!pair.Sprite.HasAnimation(anim))
+                    continue;
+
                 bool completed = false;
                 void Complete()
                 {
@@ -116,16 +156,24 @@ public static class ChaosOneShotVfx
         var scene = GetOrLoadScene(scenePath);
         if (scene == null)
             return null;
-        string[] candidates = ["animation", "eff_b", "eff_f"];
         var lease = OneShotVfxPool.Rent(parent, scenePath, scene);
         int generation = lease.Generation;
         try
         {
             lease.Root.Modulate = new Color(1f, 1f, 1f, warmAlpha);
             int started = 0;
-            foreach (var pair in lease.Spines)
+            for (int i = 0; i < lease.Spines.Count; i++)
             {
-                string? animation = candidates.FirstOrDefault(name => pair.Sprite.HasAnimation(name));
+                var pair = lease.Spines[i];
+                string? animation = null;
+                for (int c = 0; c < WarmAnimationCandidates.Length; c++)
+                {
+                    if (pair.Sprite.HasAnimation(WarmAnimationCandidates[c]))
+                    {
+                        animation = WarmAnimationCandidates[c];
+                        break;
+                    }
+                }
                 if (animation != null)
                 {
                     pair.Sprite.GetAnimationState().SetAnimation(animation, loop: false);

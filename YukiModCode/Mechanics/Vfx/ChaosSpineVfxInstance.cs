@@ -87,6 +87,17 @@ public sealed class ChaosSpineVfxInstance
 		return new ChaosVfxPrewarmReport(paths.Length, loaded);
 	}
 
+	internal static void SeedScene(string scenePath, PackedScene? scene)
+	{
+		if (string.IsNullOrWhiteSpace(scenePath) || scene == null)
+			return;
+
+		lock (SceneCacheLock)
+		{
+			SceneCache[scenePath] = scene;
+		}
+	}
+
 	private static PackedScene? GetOrLoadScene(string scenePath)
 	{
 		lock (SceneCacheLock)
@@ -95,6 +106,15 @@ public sealed class ChaosSpineVfxInstance
 			{
 				return cachedScene;
 			}
+		}
+
+		if (YukiBudgetedScenePrewarmer.TryTakeLoadedImmediate(scenePath, out PackedScene? threadedScene) && threadedScene != null)
+		{
+			lock (SceneCacheLock)
+			{
+				SceneCache[scenePath] = threadedScene;
+			}
+			return threadedScene;
 		}
 
 		PackedScene? scene;

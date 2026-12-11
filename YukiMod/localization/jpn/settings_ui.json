@@ -1,0 +1,19 @@
+{
+  "YUKIMOD.mod_title": "ユキ Mod",
+  "YUKIMOD_USE_BATTLE_READY_OVERLAY.title": "背面立ち絵を有効化",
+  "YUKIMOD_USE_COMBAT_EFFECTS.title": "戦闘エフェクトを有効化",
+  "YUKIMOD_CARD_VISUALS.title": "ビジュアル",
+  "YUKIMOD_USE_DYNAMIC_CARD_PORTRAITS.title": "動的カードイラストを有効化",
+  "YUKIMOD_USE_DYNAMIC_CARD_PORTRAITS.hover.title": "動的カードイラスト",
+  "YUKIMOD_USE_DYNAMIC_CARD_PORTRAITS.hover.desc": "対応カードでSpineの動的イラストを有効にします。オフにしてもユキのカスタムカード枠は維持され、静止画イラストになります。",
+  "YUKIMOD_RITSU_PAGE.title": "ユキ設定",
+  "YUKIMOD_RITSU_PAGE.description": "RitsuLib経由で登録されたYukiModの設定画面です。",
+  "YUKIMOD_RITSU_SECTION_VISUALS.title": "表示",
+  "YUKIMOD_RITSU_BATTLE_READY_OVERLAY.title": "背面立ち絵",
+  "YUKIMOD_RITSU_COMBAT_EFFECTS.title": "戦闘エフェクト",
+  "YUKIMOD_RITSU_ULTIMATE_CINEMATICS.title": "UG / UX 必殺演出",
+  "YUKIMOD_RITSU_DYNAMIC_CARD_PORTRAITS.title": "動的カードイラスト",
+  "YUKIMOD_RITSU_SECTION_GAMEPLAY.title": "ゲームプレイ",
+  "YUKIMOD_RITSU_GLOOMY_ENCOUNTER.title": "旧知の相手",
+  "YUKIMOD_RITSU_GLOOMY_ENCOUNTER.description": "オンにすると、とある旧知の相手と遭遇する可能性があります。"
+}

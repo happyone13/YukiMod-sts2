@@ -11,6 +11,7 @@ using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Vfx;
+using STS2RitsuLib.Patching.Models;
 using YukiMod.YukiModCode.Cards;
 using YukiMod.YukiModCode.Config;
 
@@ -1365,7 +1366,7 @@ public static class YukiCardCustomFramePatch
         return field?.GetValue(cardNode) as T;
     }
 
-    private static bool IsCustomFrameCard(NCard? cardNode)
+    internal static bool IsCustomFrameCard(NCard? cardNode)
     {
         return TryGetCustomFrameCard(cardNode, out _);
     }
@@ -1381,7 +1382,7 @@ public static class YukiCardCustomFramePatch
         portrait.Texture = fallbackTexture;
     }
 
-    private static void ApplyDeferredIfValid(NCard? cardNode)
+    internal static void ApplyDeferredIfValid(NCard? cardNode)
     {
         if (cardNode == null || !GodotObject.IsInstanceValid(cardNode) || !cardNode.IsInsideTree() || !cardNode.IsNodeReady())
             return;
@@ -1389,101 +1390,12 @@ public static class YukiCardCustomFramePatch
         Apply(cardNode);
     }
 
-    [HarmonyPatch(typeof(NCard), "Reload")]
-    public static class ReloadPatch
+    internal static void ApplyFlyVfxDeferred(NCardFlyVfx flyVfx)
     {
-        [HarmonyPrefix]
-        [HarmonyPriority(Priority.First)]
-        public static void Prefix(NCard __instance)
-        {
-            PrepareForBaseVisuals(__instance);
-        }
+        if (CardFlyVfxCardField?.GetValue(flyVfx) is not NCard cardNode)
+            return;
 
-        [HarmonyPostfix]
-        [HarmonyPriority(Priority.Last)]
-        public static void Postfix(NCard __instance)
-        {
-            Apply(__instance);
-        }
-    }
-
-    [HarmonyPatch(typeof(NCard), nameof(NCard.UpdateVisuals))]
-    public static class UpdateVisualsPatch
-    {
-        [HarmonyPrefix]
-        [HarmonyPriority(Priority.First)]
-        public static void Prefix(NCard __instance)
-        {
-            PrepareForBaseVisuals(__instance);
-        }
-
-        [HarmonyPostfix]
-        [HarmonyPriority(Priority.Last)]
-        public static void Postfix(NCard __instance)
-        {
-            Apply(__instance);
-        }
-    }
-
-    [HarmonyPatch(typeof(NCard), "_Ready")]
-    public static class ReadyPatch
-    {
-        [HarmonyPostfix]
-        [HarmonyPriority(Priority.Last)]
-        public static void Postfix(NCard __instance)
-        {
-            Callable.From(() => ApplyDeferredIfValid(__instance)).CallDeferred();
-        }
-    }
-
-    [HarmonyPatch(typeof(NCard), nameof(NCard.OnFreedToPool))]
-    public static class OnFreedToPoolPatch
-    {
-        [HarmonyPrefix]
-        [HarmonyPriority(Priority.First)]
-        public static void Prefix(NCard __instance)
-        {
-            CleanupPooledCard(__instance);
-        }
-    }
-
-    [HarmonyPatch(typeof(NCardPlay), nameof(NCardPlay.CancelPlayCard))]
-    public static class CancelPlayCardPatch
-    {
-        [HarmonyPostfix]
-        [HarmonyPriority(Priority.Last)]
-        public static void Postfix(NCardPlay __instance)
-        {
-            NCard? cardNode = __instance.Holder?.CardNode;
-            if (cardNode == null)
-                return;
-
-            Callable.From(() => ApplyDeferredIfValid(cardNode)).CallDeferred();
-        }
-    }
-
-    [HarmonyPatch(typeof(NCardFlyVfx), "_Ready")]
-    public static class CardFlyVfxReadyPatch
-    {
-        [HarmonyPostfix]
-        [HarmonyPriority(Priority.Last)]
-        public static void Postfix(NCardFlyVfx __instance)
-        {
-            if (CardFlyVfxCardField?.GetValue(__instance) is not NCard cardNode)
-                return;
-
-            Callable.From(() => ApplyDeferredIfValid(cardNode)).CallDeferred();
-        }
-    }
-
-    [HarmonyPatch(typeof(NCard), "UpdateTypePlaqueSizeAndPosition")]
-    public static class UpdateTypePlaqueSizeAndPositionPatch
-    {
-        [HarmonyPrefix]
-        public static bool Prefix(NCard __instance)
-        {
-            return !IsCustomFrameCard(__instance);
-        }
+        Callable.From(() => ApplyDeferredIfValid(cardNode)).CallDeferred();
     }
 
     private readonly record struct NodeLayout(float Left, float Top, float Width, float Height, bool Visible = true)
@@ -1558,5 +1470,146 @@ public static class YukiCardCustomFramePatch
         public bool? RichTextScrollActive { get; init; }
         public bool? RichTextFitContent { get; init; }
         public TextServer.AutowrapMode? RichTextAutowrapMode { get; init; }
+    }
+}
+
+public sealed class YukiCardCustomFrameReloadPatch : IPatchMethod
+{
+    public static string PatchId => "yuki_card_custom_frame_reload";
+    public static bool IsCritical => false;
+    public static string Description => "Refresh Yuki custom card frame during NCard.Reload";
+
+    public static ModPatchTarget[] GetTargets() =>
+    [
+        PatchTarget.Method<NCard>("Reload")
+    ];
+
+    [HarmonyPriority(Priority.First)]
+    public static void Prefix(NCard __instance)
+    {
+        YukiCardCustomFramePatch.PrepareForBaseVisuals(__instance);
+    }
+
+    [HarmonyPriority(Priority.Last)]
+    public static void Postfix(NCard __instance)
+    {
+        YukiCardCustomFramePatch.Apply(__instance);
+    }
+}
+
+public sealed class YukiCardCustomFrameUpdateVisualsPatch : IPatchMethod
+{
+    public static string PatchId => "yuki_card_custom_frame_update_visuals";
+    public static bool IsCritical => false;
+    public static string Description => "Synchronize Yuki custom card frame during NCard.UpdateVisuals";
+
+    public static ModPatchTarget[] GetTargets() =>
+    [
+        PatchTarget.Method<NCard>(nameof(NCard.UpdateVisuals))
+    ];
+
+    [HarmonyPriority(Priority.First)]
+    public static void Prefix(NCard __instance)
+    {
+        YukiCardCustomFramePatch.PrepareForBaseVisuals(__instance);
+    }
+
+    [HarmonyPriority(Priority.Last)]
+    public static void Postfix(NCard __instance)
+    {
+        YukiCardCustomFramePatch.Apply(__instance);
+    }
+}
+
+public sealed class YukiCardCustomFrameReadyPatch : IPatchMethod
+{
+    public static string PatchId => "yuki_card_custom_frame_ready";
+    public static bool IsCritical => false;
+    public static string Description => "Deferred Yuki custom card frame apply when NCard is ready";
+
+    public static ModPatchTarget[] GetTargets() =>
+    [
+        PatchTarget.Method<NCard>("_Ready")
+    ];
+
+    [HarmonyPriority(Priority.Last)]
+    public static void Postfix(NCard __instance)
+    {
+        Callable.From(() => YukiCardCustomFramePatch.ApplyDeferredIfValid(__instance)).CallDeferred();
+    }
+}
+
+public sealed class YukiCardCustomFrameFreedToPoolPatch : IPatchMethod
+{
+    public static string PatchId => "yuki_card_custom_frame_freed_to_pool";
+    public static bool IsCritical => false;
+    public static string Description => "Clean up Yuki custom card frame state when cards return to pool";
+
+    public static ModPatchTarget[] GetTargets() =>
+    [
+        PatchTarget.Method<NCard>(nameof(NCard.OnFreedToPool))
+    ];
+
+    [HarmonyPriority(Priority.First)]
+    public static void Prefix(NCard __instance)
+    {
+        YukiCardCustomFramePatch.CleanupPooledCard(__instance);
+    }
+}
+
+public sealed class YukiCardCustomFrameCancelPlayCardPatch : IPatchMethod
+{
+    public static string PatchId => "yuki_card_custom_frame_cancel_play_card";
+    public static bool IsCritical => false;
+    public static string Description => "Reapply Yuki custom card frame after NCardPlay.CancelPlayCard";
+
+    public static ModPatchTarget[] GetTargets() =>
+    [
+        PatchTarget.Method<NCardPlay>(nameof(NCardPlay.CancelPlayCard))
+    ];
+
+    [HarmonyPriority(Priority.Last)]
+    public static void Postfix(NCardPlay __instance)
+    {
+        NCard? cardNode = __instance.Holder?.CardNode;
+        if (cardNode == null)
+            return;
+
+        Callable.From(() => YukiCardCustomFramePatch.ApplyDeferredIfValid(cardNode)).CallDeferred();
+    }
+}
+
+public sealed class YukiCardCustomFrameFlyVfxReadyPatch : IPatchMethod
+{
+    public static string PatchId => "yuki_card_custom_frame_fly_vfx_ready";
+    public static bool IsCritical => false;
+    public static string Description => "Apply Yuki custom card frame to NCardFlyVfx when ready";
+
+    public static ModPatchTarget[] GetTargets() =>
+    [
+        PatchTarget.Method<NCardFlyVfx>("_Ready")
+    ];
+
+    [HarmonyPriority(Priority.Last)]
+    public static void Postfix(NCardFlyVfx __instance)
+    {
+        YukiCardCustomFramePatch.ApplyFlyVfxDeferred(__instance);
+    }
+}
+
+public sealed class YukiCardCustomFrameTypePlaquePatch : IPatchMethod
+{
+    public static string PatchId => "yuki_card_custom_frame_type_plaque";
+    public static bool IsCritical => false;
+    public static string Description => "Skip vanilla type plaque layout on Yuki custom frame cards";
+
+    public static ModPatchTarget[] GetTargets() =>
+    [
+        PatchTarget.Method<NCard>("UpdateTypePlaqueSizeAndPosition")
+    ];
+
+    public static bool Prefix(NCard __instance)
+    {
+        return !YukiCardCustomFramePatch.IsCustomFrameCard(__instance);
     }
 }

@@ -19,9 +19,21 @@ public static class YukiUgPresentation
     public const string ScenePath = "res://YukiMod/scenes/vfx/ug/presentation.tscn";
     private static PackedScene? _scene;
 
+    public static void SeedScene(PackedScene? scene)
+    {
+        if (scene != null)
+            _scene = scene;
+    }
+
     public static void Preload()
     {
         if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime || !YukiModSharedSettings.CombatEffectsEnabled || !YukiModSharedSettings.UltimateCinematicsEnabled) return;
+        if (_scene != null) return;
+        if (YukiBudgetedScenePrewarmer.TryTakeLoadedImmediate(ScenePath, out var preloaded) && preloaded != null)
+        {
+            _scene = preloaded;
+            return;
+        }
         _scene = ResourceLoader.Load<PackedScene>(ScenePath);
     }
 

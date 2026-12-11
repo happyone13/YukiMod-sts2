@@ -9,6 +9,8 @@ internal static class DynamicPortraitActivity
     {
         public Node.ProcessModeEnum ProcessMode;
         public bool Paused;
+        public bool Applied;
+        public bool LastActive;
     }
 
     private static readonly ConditionalWeakTable<SubViewport, State> States = new();
@@ -41,7 +43,13 @@ internal static class DynamicPortraitActivity
 
     public static void SetActive(SubViewport viewport, bool active)
     {
-        State state = States.GetValue(viewport, node => new State { ProcessMode = node.ProcessMode });
+        State state = States.GetValue(viewport, static node => new State { ProcessMode = node.ProcessMode });
+        if (state.Applied && state.LastActive == active)
+            return;
+
+        state.Applied = true;
+        state.LastActive = active;
+
         if (active)
         {
             if (state.Paused)

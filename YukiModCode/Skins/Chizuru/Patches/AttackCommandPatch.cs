@@ -59,7 +59,11 @@ public static class AttackCommandExecutePatch
         if (attacker == null || !ChizuruSkin.IsActiveFor(attacker))
             return;
 
+#if STS2_115
+        if (__instance.IsSingleTargeted && __instance.SingleTarget is { } target)
+#else
         if (__instance.IsSingleTargeted && __instance._singleTarget is { } target)
+#endif
         {
             ChizuruGenericAttackPatch.SetCurrentAttackTarget(target);
         }

@@ -14,6 +14,7 @@ using MegaCrit.Sts2.Core.Nodes.Screens;
 using MegaCrit.Sts2.Core.Nodes.Screens.Shops;
 using YukiMod.YukiModCode.Cards;
 using YukiMod.YukiModCode.Config;
+using YukiMod.YukiModCode.Mechanics.Vfx;
 
 namespace YukiMod.YukiModCode.Patches;
 
@@ -55,8 +56,12 @@ public static class YukiCardSpinePortraitPatch
         "res://YukiMod/scenes/cards/zhao_jia_dynamic.tscn"
     };
 
-    private static readonly Dictionary<string, PackedScene> SceneCache = new();
-    private static readonly HashSet<string> MissingResourceWarnings = new();
+    private static readonly Dictionary<string, PackedScene> SceneCache = new(System.StringComparer.Ordinal);
+    private static readonly HashSet<string> MissingResourceWarnings = new(System.StringComparer.Ordinal);
+    private static readonly StringName TrailContainerName = new("TrailContainer");
+    private static readonly StringName CombatVfxContainerName = new("CombatVfxContainer");
+    private static readonly StringName BackCombatVfxContainerName = new("BackCombatVfxContainer");
+    private static readonly StringName VfxContainerName = new("VfxContainer");
     private static readonly ConditionalWeakTable<NCard, PortraitVisibilityState> VisibilityStates = new();
     private static readonly FieldInfo? NCardHolderIsHoveredField =
         typeof(NCardHolder).GetField("_isHovered", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -146,14 +151,15 @@ public static class YukiCardSpinePortraitPatch
             Modulate = Colors.White,
             SelfModulate = Colors.White
         };
+        bool isAncientPortrait = ReferenceEquals(AncientPortraitField?.GetValue(cardNode), portrait);
         overlay.SetMeta(
             OverlayTargetSlotMetaKey,
-            ReferenceEquals(AncientPortraitField?.GetValue(cardNode), portrait)
+            isAncientPortrait
                 ? OverlayTargetSlotAncient
                 : OverlayTargetSlotNormal);
 
         YukiCardCustomFramePatch.CaptureBeforePortrait(cardNode);
-        var state = new PortraitVisibilityState(cardNode.Model!, portrait, overlay, subViewport, scenePath);
+        var state = new PortraitVisibilityState(cardNode.Model!, portrait, overlay, viewportContainer, subViewport, scenePath, isAncientPortrait);
         VisibilityStates.Add(cardNode, state);
         portrait.Texture = state.AppliedTexture;
         portrait.ClipContents = true;
@@ -162,13 +168,23 @@ public static class YukiCardSpinePortraitPatch
         portrait.MoveChild(overlay, portrait.GetChildCount() - 1);
         spineInstance.QueueFree();
 
-        SyncOverlayLayout(cardNode, portrait, overlay, subViewport);
+        SyncOverlayLayout(state, force: true);
         subViewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
 
         var updater = new SpinePortraitUpdater();
         updater.Initialize(cardNode, overlay, subViewport);
         overlay.AddChild(updater);
         return true;
+    }
+
+    public static string[] GetDynamicPortraitScenePaths() => DynamicPortraitScenePaths;
+
+    internal static void SeedScene(string scenePath, PackedScene? scene)
+    {
+        if (string.IsNullOrWhiteSpace(scenePath) || scene == null)
+            return;
+
+        SceneCache[scenePath] = scene;
     }
 
     public static void PreloadDynamicPortraitScenes()
@@ -336,6 +352,14 @@ public static class YukiCardSpinePortraitPatch
             return;
         }
 
+        if (VisibilityStates.TryGetValue(cardNode, out var state) &&
+            ReferenceEquals(state.Overlay, container) &&
+            GodotObject.IsInstanceValid(state.Target))
+        {
+            SyncOverlayLayout(state, force: false);
+            return;
+        }
+
         var parentPortrait = ResolveOverlayTargetPortrait(cardNode, container);
         if (parentPortrait != null)
             SyncOverlayLayout(cardNode, parentPortrait, container, subViewport);
@@ -361,6 +385,9 @@ public static class YukiCardSpinePortraitPatch
         if (string.IsNullOrWhiteSpace(scenePath))
             return false;
 
+        if (SceneCache.ContainsKey(scenePath))
+            return true;
+
         if (!ResourceLoader.Exists(scenePath))
         {
             if (MissingResourceWarnings.Add(scenePath))
@@ -376,6 +403,12 @@ public static class YukiCardSpinePortraitPatch
     {
         if (SceneCache.TryGetValue(scenePath, out PackedScene? cachedScene))
             return cachedScene;
+
+        if (YukiBudgetedScenePrewarmer.TryTakeLoadedImmediate(scenePath, out PackedScene? threadedScene) && threadedScene != null)
+        {
+            SceneCache[scenePath] = threadedScene;
+            return threadedScene;
+        }
 
         if (!ResourceLoader.Exists(scenePath))
         {
@@ -446,6 +479,55 @@ public static class YukiCardSpinePortraitPatch
         subViewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
         if (subViewport.Size.X < 1 || subViewport.Size.Y < 1)
             subViewport.Size = new Vector2I(598, 844);
+    }
+
+    private static void SyncOverlayLayout(PortraitVisibilityState state, bool force)
+    {
+        TextureRect portrait = state.Target;
+        Control container = state.Overlay;
+        SubViewport subViewport = state.Viewport;
+        if (!GodotObject.IsInstanceValid(portrait) ||
+            !GodotObject.IsInstanceValid(container) ||
+            !GodotObject.IsInstanceValid(subViewport))
+        {
+            return;
+        }
+
+        bool overlayParentIsPortrait = ReferenceEquals(container.GetParent(), portrait);
+        Vector2 portraitSize = portrait.Size;
+        if (!force &&
+            overlayParentIsPortrait &&
+            state.LayoutSynced &&
+            state.LastSyncedSize == portraitSize &&
+            state.LastParentWasPortrait)
+        {
+            return;
+        }
+
+        Vector2 insetPosition = state.IsAncientPortrait
+            ? new Vector2(AncientOverlayInsetLeft, AncientOverlayInsetTop)
+            : Vector2.Zero;
+        Vector2 insetSize = state.IsAncientPortrait
+            ? new Vector2(
+                Mathf.Max(0.0f, portraitSize.X - AncientOverlayInsetLeft - AncientOverlayInsetRight),
+                Mathf.Max(0.0f, portraitSize.Y - AncientOverlayInsetTop - AncientOverlayInsetBottom))
+            : portraitSize;
+
+        container.Position = overlayParentIsPortrait ? insetPosition : portrait.Position + insetPosition;
+        container.Size = insetSize;
+        container.Scale = overlayParentIsPortrait ? Vector2.One : portrait.Scale;
+        container.Rotation = overlayParentIsPortrait ? 0.0f : portrait.Rotation;
+        container.PivotOffset = Vector2.Zero;
+
+        if (GodotObject.IsInstanceValid(state.ViewportContainer))
+        {
+            state.ViewportContainer.Position = Vector2.Zero;
+            state.ViewportContainer.Size = insetSize;
+        }
+
+        state.LayoutSynced = true;
+        state.LastSyncedSize = portraitSize;
+        state.LastParentWasPortrait = overlayParentIsPortrait;
     }
 
     private static void SyncOverlayLayout(NCard cardNode, TextureRect portrait, Control container, SubViewport subViewport)
@@ -532,11 +614,14 @@ public static class YukiCardSpinePortraitPatch
             {
                 isInspectScreenCard = true;
             }
-            else if (current.GetParent() is NTopBar && string.Equals(current.Name.ToString(), "TrailContainer", System.StringComparison.Ordinal))
+            else if (current.GetParent() is NTopBar && current.Name == TrailContainerName)
             {
                 isFlyAnimationCard = true;
             }
-            else if (current.Name.ToString().EndsWith("VfxContainer", System.StringComparison.Ordinal))
+            else if (current.Name == CombatVfxContainerName ||
+                     current.Name == BackCombatVfxContainerName ||
+                     current.Name == VfxContainerName ||
+                     current.Name.ToString().EndsWith("VfxContainer", System.StringComparison.Ordinal))
             {
                 isFlyAnimationCard = true;
             }
@@ -565,19 +650,31 @@ public static class YukiCardSpinePortraitPatch
             : PortraitField?.GetValue(cardNode) as TextureRect;
     }
 
-    private sealed class PortraitVisibilityState(CardModel model, TextureRect target, Control overlay, SubViewport viewport, string scenePath)
+    private sealed class PortraitVisibilityState(
+        CardModel model,
+        TextureRect target,
+        Control overlay,
+        SubViewportContainer viewportContainer,
+        SubViewport viewport,
+        string scenePath,
+        bool isAncientPortrait)
     {
         public CardModel Model { get; } = model;
         public TextureRect Target { get; } = target;
         public Control Overlay { get; } = overlay;
+        public SubViewportContainer ViewportContainer { get; } = viewportContainer;
         public SubViewport Viewport { get; } = viewport;
         public string ScenePath { get; } = scenePath;
+        public bool IsAncientPortrait { get; } = isAncientPortrait;
         public Texture2D? OriginalTexture { get; } = target.Texture;
         public Texture2D? AppliedTexture { get; } = model.Portrait;
         public bool OriginalClip { get; } = target.ClipContents;
         public bool? ForcedAncient { get; set; }
         public bool PortraitVisible { get; set; }
         public bool AncientPortraitVisible { get; set; }
+        public bool LayoutSynced { get; set; }
+        public Vector2 LastSyncedSize { get; set; }
+        public bool LastParentWasPortrait { get; set; }
     }
 }
 

@@ -2,12 +2,14 @@ using Godot.Bridge;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Logging;
 using MegaCrit.Sts2.Core.Modding;
+using YukiMod.YukiModCode.Config;
 using YukiMod.YukiModCode.Infrastructure;
 using YukiMod.YukiModCode.Migration;
 using YukiMod.YukiModCode.Mechanics.Animation;
 using YukiMod.YukiModCode.Mechanics.Settings;
 using YukiMod.YukiModCode.Mechanics.Skins;
 using YukiMod.YukiModCode.Mechanics.Vfx;
+using YukiMod.YukiModCode.Patches;
 using YukiMod.YukiModCode.Telemetry;
 
 namespace YukiMod;
@@ -32,7 +34,7 @@ public static class MainFile
         GloomyEncounterSharedSettings.RegisterProvider(ModId);
 
         Harmony harmony = new(ModId);
-        harmony.PatchAll();
+        YukiSafeHarmonyPatcher.PatchAllIsolated(harmony, assembly);
         ModelIdDeduplicator.DeduplicateForMod("YUKIMOD_");
     }
 
@@ -43,13 +45,36 @@ public static class MainFile
             YukiSkinRegistry.NotifyPreloadCombat();
             return;
         }
-        if (_characterEffectsPreloaded || !YukiModSharedSettings.CombatEffectsEnabled)
+        if (_characterEffectsPreloaded)
             return;
-        YukiUgPresentation.Preload();
-        YukiUxPresentation.Preload();
-        string[] paths = YukiMeleeTeleportAttackPatch.GetPreloadScenePaths().Distinct(StringComparer.Ordinal).ToArray();
-        ChaosVfxPrewarmReport prewarm = ChaosOneShotVfx.Prewarm(paths) + ChaosSpineVfxInstance.Prewarm(paths);
-        Logger.Info($"[{ModId}] Character VFX prewarm summary. loaded={prewarm.Loaded}/{prewarm.Requested}, failed={prewarm.Failed}");
         _characterEffectsPreloaded = true;
+
+        if (YukiModSharedSettings.CombatEffectsEnabled)
+        {
+            if (YukiModSharedSettings.UltimateCinematicsEnabled)
+            {
+                YukiBudgetedScenePrewarmer.Enqueue(YukiUgPresentation.ScenePath, YukiUgPresentation.SeedScene);
+                YukiBudgetedScenePrewarmer.Enqueue(YukiUxPresentation.ScenePath, YukiUxPresentation.SeedScene);
+            }
+
+            string[] paths = YukiMeleeTeleportAttackPatch.GetPreloadScenePaths()
+                .Where(path => !string.IsNullOrWhiteSpace(path))
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+            YukiBudgetedScenePrewarmer.EnqueueRange(paths, static (path, scene) =>
+            {
+                ChaosOneShotVfx.SeedScene(path, scene);
+                ChaosSpineVfxInstance.SeedScene(path, scene);
+            });
+        }
+
+        if (YukiModConfig.UseDynamicCardPortraits)
+        {
+            YukiBudgetedScenePrewarmer.EnqueueRange(
+                YukiCardSpinePortraitPatch.GetDynamicPortraitScenePaths(),
+                YukiCardSpinePortraitPatch.SeedScene);
+        }
+
+        Logger.Info($"[{ModId}] Scheduled budgeted background VFX & dynamic portrait prewarm.");
     }
 }

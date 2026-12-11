@@ -46,7 +46,21 @@ internal static class YukiRitsuMigration
         presentationPatcher.RegisterPatch<YukiBattleReadyBeforeCardPlayedPrefixPatch>();
         presentationPatcher.RegisterPatch<YukiBattleReadyBeforeCardPlayedPostfixPatch>();
         presentationPatcher.PatchAll();
-        MainFile.Logger.Info("[YukiRitsuMigration] Optional content patches registered.");
+
+        var cardVisualPatcher = RitsuLibFramework.CreatePatcher(
+            MainFile.ModId,
+            "optional-card-visual",
+            "optional card visuals");
+        cardVisualPatcher.RegisterPatch<YukiCardCustomFrameReloadPatch>();
+        cardVisualPatcher.RegisterPatch<YukiCardCustomFrameUpdateVisualsPatch>();
+        cardVisualPatcher.RegisterPatch<YukiCardCustomFrameReadyPatch>();
+        cardVisualPatcher.RegisterPatch<YukiCardCustomFrameFreedToPoolPatch>();
+        cardVisualPatcher.RegisterPatch<YukiCardCustomFrameCancelPlayCardPatch>();
+        cardVisualPatcher.RegisterPatch<YukiCardCustomFrameFlyVfxReadyPatch>();
+        cardVisualPatcher.RegisterPatch<YukiCardCustomFrameTypePlaquePatch>();
+        cardVisualPatcher.PatchAll();
+
+        MainFile.Logger.Info("[YukiRitsuMigration] Optional content, presentation, and card-visual patches registered.");
     }
 
     private static void RegisterSettingsPage()

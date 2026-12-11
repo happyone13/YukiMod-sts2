@@ -1,0 +1,21 @@
+{
+  "YUKIMOD_YUKI_MOD.aromaPrinciple": "ひとつの影。",
+  "YUKIMOD_YUKI_MOD.banter.alive.endTurnPing": "あなたの番よ。",
+  "YUKIMOD_YUKI_MOD.banter.dead.endTurnPing": "まだ終わっていない。",
+  "YUKIMOD_YUKI_MOD.cardsModifierDescription": "ユキのカードが報酬やショップに出現するようになる。",
+  "YUKIMOD_YUKI_MOD.cardsModifierTitle": "ユキのカード",
+  "YUKIMOD_YUKI_MOD.description": "ここに立っているのはユキだけではない。リンとチヅルの想いも背負っている。",
+  "THE_ARCHITECT.talk.YUKIMOD_YUKI_MOD.0-0r.char": "あなたが、カオスなの？",
+  "THE_ARCHITECT.talk.YUKIMOD_YUKI_MOD.0-0r.next": "次へ。",
+  "THE_ARCHITECT.talk.YUKIMOD_YUKI_MOD.0-1r.ancient": "カオス？知らないな。",
+  "THE_ARCHITECT.talk.YUKIMOD_YUKI_MOD.0-attack": "はっ！",
+  "YUKIMOD_YUKI_MOD.eventDeathPrevention": "この旅はまだ終わっていない。",
+  "YUKIMOD_YUKI_MOD.goldMonologue": "役には立つが、目的ではない。",
+  "YUKIMOD_YUKI_MOD.possessiveAdjective": "彼女の",
+  "YUKIMOD_YUKI_MOD.pronounObject": "彼女",
+  "YUKIMOD_YUKI_MOD.pronounPossessive": "彼女の",
+  "YUKIMOD_YUKI_MOD.pronounSubject": "彼女",
+  "YUKIMOD_YUKI_MOD.title": "ユキ",
+  "YUKIMOD_YUKI_MOD.titleObject": "ユキ",
+  "YUKIMOD_YUKI_MOD.unlockText": "キャラクター：ユキ。"
+}

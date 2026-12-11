@@ -10,7 +10,7 @@ namespace YukiMod.YukiModCode.Services;
 
 public static class YukiAudioService
 {
-    private const float VolumeScale = 0.3f;
+    private const float VolumeScale = 0.39f;
     private const float UgEffectScale = 0.6f;
     private const float UxEffectScale = 0.7f;
 

@@ -160,7 +160,11 @@ internal sealed class LinSingleAttack
             return;
         }
 
+#if STS2_115
+        var target = command.SingleTarget ?? NearestOpponent(room, node, attacker);
+#else
         var target = command._singleTarget ?? NearestOpponent(room, node, attacker);
+#endif
         if (target == null || room.GetCreatureNode(target) == null)
         {
             return;

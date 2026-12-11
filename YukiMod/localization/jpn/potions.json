@@ -1,0 +1,8 @@
+{
+  "YUKIMOD_NING_JU_POTION.title": "凝縮ポーション",
+  "YUKIMOD_NING_JU_POTION.description": "[gold]凝縮[/gold]{Amount:diff()}。",
+  "YUKIMOD_RU_YUN_POTION.title": "黒雲ポーション",
+  "YUKIMOD_RU_YUN_POTION.description": "[gold]黒雲の構え[/gold]に入る。",
+  "YUKIMOD_LING_SI_POTION.title": "閃きポーション",
+  "YUKIMOD_LING_SI_POTION.description": "[gold]手札[/gold]のランダムなカード{Amount:diff()}枚の[gold]閃き[/gold]を発動させる。"
+}
