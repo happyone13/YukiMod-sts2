@@ -18,8 +18,20 @@ namespace chizuruCharacter.chizuruCharacterCode.Patches;
 public static class ChizuruSkillSequenceManager
 {
     public static bool IsInSequence => _currentSequence != null;
+    private static readonly object ManagerLock = new();
     private static SkillSequence? _currentSequence;
     private const int SequenceTimeoutMs = 8000;
+
+    public static void CancelAndReset()
+    {
+        SkillSequence? seq;
+        lock (ManagerLock)
+        {
+            seq = _currentSequence;
+            _currentSequence = null;
+        }
+        seq?.Cancel();
+    }
 
     /// <summary>
     /// 判断两个 TargetType 是否属于同一类时间轴（Buff 或 Offensive）。
@@ -45,32 +57,35 @@ public static class ChizuruSkillSequenceManager
         bool skipFinishing = false)
     {
         var now = DateTime.Now;
+        Task waitTask;
 
-        if (_currentSequence != null)
+        lock (ManagerLock)
         {
-            var elapsed = (now - _currentSequence.LastSkillTime).TotalMilliseconds;
-            var sameGroup = IsSameTimelineGroup(_currentSequence.TargetType, targetType);
-            GD.Print($"[ChizuruSkillSequenceManager] Existing sequence found, elapsed={elapsed:F0}ms, timeout={SequenceTimeoutMs}ms, sameGroup={sameGroup}");
-            
-            if (elapsed < SequenceTimeoutMs && sameGroup)
+            if (_currentSequence != null)
             {
-                var tcs = _currentSequence.AddHit();
-                GD.Print($"[ChizuruSkillSequenceManager] AddHit called, waiting for completion...");
-                await tcs.Task;
-                GD.Print($"[ChizuruSkillSequenceManager] Hit completed");
-                return;
+                var elapsed = (now - _currentSequence.LastSkillTime).TotalMilliseconds;
+                var sameGroup = IsSameTimelineGroup(_currentSequence.TargetType, targetType);
+                if (elapsed < SequenceTimeoutMs && sameGroup && _currentSequence.TryAddHit(out var addedTask))
+                {
+                    waitTask = addedTask;
+                }
+                else
+                {
+                    _currentSequence.Cancel();
+                    var created = new SkillSequence(casterNode, targetCreature, targetType, skipFinishing);
+                    _currentSequence = created;
+                    waitTask = created.GetHitTask(0);
+                }
             }
             else
             {
-                GD.Print($"[ChizuruSkillSequenceManager] Sequence timed out or different timeline group, cancelling...");
-                _currentSequence.Cancel();
+                var created = new SkillSequence(casterNode, targetCreature, targetType, skipFinishing);
+                _currentSequence = created;
+                waitTask = created.GetHitTask(0);
             }
         }
 
-        // skipReadyPhase 由 SkillSequence 在 BeginSkillAsync() 之后从协调器读取
-        _currentSequence = new SkillSequence(casterNode, targetCreature, targetType, skipFinishing);
-        await _currentSequence.WaitForHitAsync(0);
-        GD.Print($"[ChizuruSkillSequenceManager] First hit completed");
+        await ChizuruAttackSequenceManager.WaitWithSafetyTimeoutAsync(waitTask, "[ChizuruSkillSequenceManager]");
     }
 
     /// <summary>
@@ -78,6 +93,7 @@ public static class ChizuruSkillSequenceManager
     /// </summary>
     public interface ISkillSequenceState
     {
+        bool ConsumePendingHit(out int hitIndex);
         bool ConsumePendingHit();
         bool IsLastHit { get; }
         int GetCurrentHitIndex();
@@ -129,8 +145,10 @@ public static class ChizuruSkillSequenceManager
         private Creature? _targetCreature;
         private readonly TargetType _targetType;
         private bool _isCancelled;
+        private bool _isClosed;
         private int _pendingHits = 1;
         private int _totalHits = 1;
+        private int _nextConsumeIndex = 0;
         private int _completedHits = 0;
         private bool _newHitAdded = false;
         private TaskCompletionSource<bool>? _newHitSignal;
@@ -155,15 +173,19 @@ public static class ChizuruSkillSequenceManager
             _targetType = targetType;
             _skipFinishing = skipFinishing;
             LastSkillTime = DateTime.Now;
-            _hitCompletionSources.Add(new TaskCompletionSource());
+            _hitCompletionSources.Add(new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously));
             _ = PlaySkillSequenceAsync();
         }
 
-        public TaskCompletionSource AddHit()
+        public bool TryAddHit(out Task hitTask)
         {
             lock (_lock)
             {
-                if (_isCancelled) return new TaskCompletionSource();
+                if (_isCancelled || _isClosed)
+                {
+                    hitTask = Task.CompletedTask;
+                    return false;
+                }
                 LastSkillTime = DateTime.Now;
                 _pendingHits++;
                 _totalHits++;
@@ -171,30 +193,28 @@ public static class ChizuruSkillSequenceManager
                 _endRequested = false;
                 _newHitSignal?.TrySetResult(true);
                 _newHitSignal = null;
-                var tcs = new TaskCompletionSource();
+                var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 _hitCompletionSources.Add(tcs);
-                return tcs;
+                hitTask = tcs.Task;
+                return true;
             }
         }
 
-        public async Task WaitForHitAsync(int hitIndex)
+        public Task GetHitTask(int hitIndex)
         {
-            TaskCompletionSource? tcs;
             lock (_lock)
             {
-                if (hitIndex < _hitCompletionSources.Count)
-                    tcs = _hitCompletionSources[hitIndex];
-                else
-                    return;
+                if (hitIndex >= 0 && hitIndex < _hitCompletionSources.Count)
+                    return _hitCompletionSources[hitIndex].Task;
+                return Task.CompletedTask;
             }
-            await tcs.Task;
         }
 
         public void CompleteHit(int hitIndex)
         {
             lock (_lock)
             {
-                if (hitIndex < _hitCompletionSources.Count)
+                if (hitIndex >= 0 && hitIndex < _hitCompletionSources.Count)
                 {
                     _hitCompletionSources[hitIndex].TrySetResult();
                     _completedHits = Math.Max(_completedHits, hitIndex + 1);
@@ -202,17 +222,27 @@ public static class ChizuruSkillSequenceManager
             }
         }
 
+        private void CompleteAllPendingLocked()
+        {
+            for (int i = 0; i < _hitCompletionSources.Count; i++)
+                _hitCompletionSources[i].TrySetResult();
+            _pendingHits = 0;
+            _newHitAdded = false;
+            _newHitSignal?.TrySetResult(false);
+            _newHitSignal = null;
+        }
+
         public void Cancel()
         {
             lock (_lock)
             {
                 _isCancelled = true;
-                _pendingHits = 0;
-                _newHitAdded = false;
-                foreach (var tcs in _hitCompletionSources)
-                    tcs.TrySetCanceled();
-                _newHitSignal?.TrySetResult(false);
-                _newHitSignal = null;
+                _isClosed = true;
+                CompleteAllPendingLocked();
+            }
+
+            lock (ManagerLock)
+            {
                 if (_currentSequence == this)
                     _currentSequence = null;
             }
@@ -261,19 +291,23 @@ public static class ChizuruSkillSequenceManager
             }
         }
 
-        public bool ConsumePendingHit()
+        public bool ConsumePendingHit(out int hitIndex)
         {
             lock (_lock)
             {
-                if (_pendingHits > 0)
+                if (_pendingHits > 0 && _nextConsumeIndex < _hitCompletionSources.Count)
                 {
                     _pendingHits--;
                     _newHitAdded = false;
+                    hitIndex = _nextConsumeIndex++;
                     return true;
                 }
+                hitIndex = -1;
                 return false;
             }
         }
+
+        public bool ConsumePendingHit() => ConsumePendingHit(out _);
 
         public bool IsLastHit => _pendingHits <= 0 && !_newHitAdded;
         public int GetCurrentHitIndex() => _totalHits - _pendingHits;
@@ -303,7 +337,7 @@ public static class ChizuruSkillSequenceManager
             {
                 if (_isCancelled || _endRequested) return false;
                 if (_pendingHits > 0 || _newHitAdded) return true;
-                _newHitSignal = new TaskCompletionSource<bool>();
+                _newHitSignal = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                 tcs = _newHitSignal;
             }
             if (tcs != null)
@@ -329,7 +363,7 @@ public static class ChizuruSkillSequenceManager
                                 lock (_lock)
                                 {
                                     if (_isCancelled || _endRequested) return false;
-                                    _newHitSignal = new TaskCompletionSource<bool>();
+                                    _newHitSignal = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                                     tcs = _newHitSignal;
                                 }
                                 continue; // 重试
@@ -357,28 +391,30 @@ public static class ChizuruSkillSequenceManager
 
         private void EndSequence()
         {
+            bool shouldRestart = false;
             lock (_lock)
             {
-                // 如果序列已被取消或请求结束，不再重新启动，直接清理
-                if (_isCancelled || _endRequested)
-                {
-                    if (_currentSequence == this)
-                        _currentSequence = null;
-                    return;
-                }
-
-                // 如果有新的 hit 加入（AddHit 在序列结束时调用），重新启动动画序列
-                if (_pendingHits > 0 || _newHitAdded)
+                if (!_isCancelled && !_endRequested && !_isClosed && (_pendingHits > 0 || _newHitAdded))
                 {
                     _newHitAdded = false;
-                    _ = PlaySkillSequenceAsync();
-                    return;
+                    shouldRestart = true;
                 }
+                else
+                {
+                    _isClosed = true;
+                    _endRequested = true;
+                    CompleteAllPendingLocked();
+                }
+            }
 
-                // 没有 pending hit，请求结束序列
-                RequestEnd();
+            if (shouldRestart)
+            {
+                _ = PlaySkillSequenceAsync();
+                return;
+            }
 
-                // 序列已结束，清理 _currentSequence 防止被错误复用
+            lock (ManagerLock)
+            {
                 if (_currentSequence == this)
                     _currentSequence = null;
             }

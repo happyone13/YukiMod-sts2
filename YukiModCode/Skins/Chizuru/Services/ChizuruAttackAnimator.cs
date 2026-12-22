@@ -9,6 +9,8 @@ using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Models;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
+using MegaCrit.Sts2.Core.Saves;
+using MegaCrit.Sts2.Core.Settings;
 using MegaCrit.Sts2.Core.ValueProps;
 
 namespace chizuruCharacter.chizuruCharacterCode.Services;
@@ -53,6 +55,79 @@ public static class ChizuruAttackAnimator
     private static PackedScene? _cachedVfxSceneSmokeB;
     private static PackedScene? _cachedVfxSceneSmokeF;
     private static PackedScene? _cachedVfxSceneSmokeOb;
+    private static PackedScene? _cachedVfxSceneAll;
+
+    internal static void ClearCachedAssets()
+    {
+        _cachedVfxScene1 = null;
+        _cachedVfxScene2 = null;
+        _cachedVfxSceneTarget = null;
+        _cachedVfxSceneTargetGlow = null;
+        _cachedVfxSceneSmokeB = null;
+        _cachedVfxSceneSmokeF = null;
+        _cachedVfxSceneSmokeOb = null;
+        _cachedVfxSceneAll = null;
+    }
+
+    private static bool IsFastModeEnabled()
+    {
+        try
+        {
+            return SaveManager.Instance.PrefsSave.FastMode == FastModeType.Fast;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static int GetMultiHitDelayMs(int hitIndex, int expectedHitCount, bool isFast)
+    {
+        bool highHitBurst = expectedHitCount >= 8;
+        if (hitIndex < (highHitBurst ? 3 : 4))
+            return isFast ? 50 : 80;
+        if (hitIndex < (highHitBurst ? 8 : 10))
+            return isFast ? 28 : 42;
+        return isFast ? 15 : 22;
+    }
+
+    private static bool ShouldPlayMultiHitVfxSfx(int hitIndex)
+    {
+        if (hitIndex < 6)
+            return true;
+        if (hitIndex < 12)
+            return hitIndex % 2 == 0;
+        return hitIndex % 3 == 0;
+    }
+
+    internal static async Task WaitForTweenWithTimeoutAsync(Node owner, Tween tween, int timeoutMs)
+    {
+        if (!IsValid(owner) || !tween.IsValid())
+            return;
+
+        try
+        {
+            async Task AwaitFinishedAsync()
+            {
+                await owner.ToSignal(tween, Tween.SignalName.Finished);
+            }
+
+            var signalTask = AwaitFinishedAsync();
+            var completed = await Task.WhenAny(signalTask, Task.Delay(timeoutMs));
+            if (completed != signalTask)
+            {
+                GD.PrintErr($"[chizuruCharacter] Tween wait timed out after {timeoutMs}ms; killing tween to prevent softlock.");
+                if (tween.IsValid())
+                    tween.Kill();
+            }
+        }
+        catch (Exception ex)
+        {
+            GD.PrintErr($"[chizuruCharacter] Tween wait error: {ex.Message}");
+            if (tween.IsValid())
+                tween.Kill();
+        }
+    }
 
     #region 公共 API
 
@@ -79,205 +154,213 @@ public static class ChizuruAttackAnimator
         // 等待任何正在播放的 Skill 动画结束，避免 Spine 动画冲突
         await ChizuruAnimationCoordinator.BeginAttackAsync();
 
-        var room = NCombatRoom.Instance;
-        if (room == null)
+        Node? vfxInstance1 = null;
+        Node? vfxInstance2 = null;
+        Node? vfxInstanceTarget = null;
+        Node? vfxInstanceTargetGlow = null;
+        var finishingType = ChizuruAnimationCoordinator.FinishingType.None;
+        NCreature? finishingNode = null;
+
+        try
         {
-            foreach (var dmg in damages)
-                await ExecuteDirectDamage(choiceContext, target, dmg, attacker, card);
-            return;
-        }
+            var room = NCombatRoom.Instance;
+            if (room == null)
+            {
+                foreach (var dmg in damages)
+                    await ExecuteDirectDamage(choiceContext, target, dmg, attacker, card);
+                return;
+            }
 
-        var attackerNode = room.GetCreatureNode(attacker);
-        if (attackerNode == null)
-        {
-            foreach (var dmg in damages)
-                await ExecuteDirectDamage(choiceContext, target, dmg, attacker, card);
-            return;
-        }
+            var attackerNode = room.GetCreatureNode(attacker);
+            if (attackerNode == null)
+            {
+                foreach (var dmg in damages)
+                    await ExecuteDirectDamage(choiceContext, target, dmg, attacker, card);
+                return;
+            }
 
-        // 解析目标（支持动态目标获取）
-        var resolvedTarget = ResolveAttackTarget(target);
-        var targetNode = resolvedTarget != null ? room.GetCreatureNode(resolvedTarget) : null;
+            // 解析目标（支持动态目标获取）
+            var resolvedTarget = ResolveAttackTarget(target);
+            var targetNode = resolvedTarget != null ? room.GetCreatureNode(resolvedTarget) : null;
 
-        var spineSprite = GetSpineSprite(attackerNode);
-        if (spineSprite == null)
-        {
-            foreach (var dmg in damages)
-                await ExecuteDirectDamage(choiceContext, target, dmg, attacker, card);
-            return;
-        }
+            var spineSprite = GetSpineSprite(attackerNode);
+            if (spineSprite == null)
+            {
+                foreach (var dmg in damages)
+                    await ExecuteDirectDamage(choiceContext, target, dmg, attacker, card);
+                return;
+            }
 
-        var hitTarget = targetNode != null ? GetTargetPosition(targetNode) : Vector2.Zero;
-        if (hitTarget == Vector2.Zero)
-        {
-            foreach (var dmg in damages)
-                await ExecuteDirectDamage(choiceContext, target, dmg, attacker, card);
-            return;
-        }
+            var hitTarget = targetNode != null ? GetTargetPosition(targetNode) : Vector2.Zero;
+            if (hitTarget == Vector2.Zero)
+            {
+                foreach (var dmg in damages)
+                    await ExecuteDirectDamage(choiceContext, target, dmg, attacker, card);
+                return;
+            }
 
-        // 使用原始位置计算方向，避免累积误差
-        var originalGlobalPos = GetOriginalGlobalPosition(attackerNode);
-        var originalLocalPos = GetOriginalLocalPosition(attackerNode);
-        var start = originalGlobalPos;
-        var direction = (hitTarget - start).Normalized();
-        if (direction == Vector2.Zero) direction = Vector2.Right;
+            // 使用原始位置计算方向，避免累积误差
+            var originalGlobalPos = GetOriginalGlobalPosition(attackerNode);
+            var originalLocalPos = GetOriginalLocalPosition(attackerNode);
+            var start = originalGlobalPos;
+            var direction = (hitTarget - start).Normalized();
+            if (direction == Vector2.Zero) direction = Vector2.Right;
 
-        // 计算关键点
-        var pullBackPos = start - direction * 15f;
-        var impact = new Vector2(hitTarget.X - direction.X * 150f, start.Y);
+            // 计算关键点
+            var pullBackPos = start - direction * 15f;
+            var impact = new Vector2(hitTarget.X - direction.X * 150f, start.Y);
 
-        // 预加载 VFX 场景（使用原始全局位置）
-        var singleVfxEnabled = ChizuruVfxSettings.IsSingleAttackVfxEnabled;
-        var vfxInstance1 = singleVfxEnabled ? InstantiateAndSetupVfx(room, 1, originalGlobalPos, direction) : null;
-        var vfxInstance2 = singleVfxEnabled ? InstantiateAndSetupVfx(room, 2, originalGlobalPos, direction) : null;
-        var vfxInstanceTarget = singleVfxEnabled ? InstantiateAndSetupVfx(room, 3, hitTarget, direction) : null;
-        var vfxInstanceTargetGlow = singleVfxEnabled ? InstantiateAndSetupVfx(room, 4, hitTarget, direction) : null;
+            // 预加载 VFX 场景（使用原始全局位置）
+            var singleVfxEnabled = ChizuruVfxSettings.IsSingleAttackVfxEnabled;
+            vfxInstance1 = singleVfxEnabled ? InstantiateAndSetupVfx(room, 1, originalGlobalPos, direction) : null;
+            vfxInstance2 = singleVfxEnabled ? InstantiateAndSetupVfx(room, 2, originalGlobalPos, direction) : null;
+            vfxInstanceTarget = singleVfxEnabled ? InstantiateAndSetupVfx(room, 3, hitTarget, direction) : null;
+            vfxInstanceTargetGlow = singleVfxEnabled ? InstantiateAndSetupVfx(room, 4, hitTarget, direction) : null;
 
-        // 1. 播放 attack_ready + 攻击语音
-        PlayAnimation(attackerNode, "attack_ready", loop: false);
-        PlayRandomAttackVoice();
-        await Task.Delay(150);
+            // 1. 播放 attack_ready + 攻击语音
+            PlayAnimation(attackerNode, "attack_ready", loop: false);
+            PlayRandomAttackVoice();
+            await Task.Delay(150);
 
-        if (!IsValid(spineSprite))
-        {
-            CleanupVfx(vfxInstance1);
-            CleanupVfx(vfxInstance2);
-            CleanupVfx(vfxInstanceTarget);
-            CleanupVfx(vfxInstanceTargetGlow);
-            foreach (var dmg in damages)
-                await ExecuteDirectDamage(choiceContext, target, dmg, attacker, card);
-            return;
-        }
+            if (!IsValid(spineSprite))
+            {
+                foreach (var dmg in damages)
+                    await ExecuteDirectDamage(choiceContext, target, dmg, attacker, card);
+                return;
+            }
 
-        // 2. 创建 Tween 冲撞动画
-        using var tween = spineSprite.CreateTween();
-        if (tween == null)
-        {
-            CleanupVfx(vfxInstance1);
-            CleanupVfx(vfxInstance2);
-            CleanupVfx(vfxInstanceTarget);
-            CleanupVfx(vfxInstanceTargetGlow);
-            await PlayFallbackMultiHit(choiceContext, attackerNode, attacker, target, damages, card);
-            return;
-        }
+            // 2. 创建 Tween 冲撞动画
+            using var tween = spineSprite.CreateTween();
+            if (tween == null)
+            {
+                await PlayFallbackMultiHit(choiceContext, attackerNode, attacker, target, damages, card);
+                return;
+            }
 
-        // 2a. 后撤蓄力
-        tween.TweenProperty(spineSprite, "global_position", pullBackPos, 0.08f)
-            .SetTrans(Tween.TransitionType.Sine)
-            .SetEase(Tween.EaseType.Out);
+            // 2a. 后撤蓄力
+            tween.TweenProperty(spineSprite, "global_position", pullBackPos, 0.08f)
+                .SetTrans(Tween.TransitionType.Sine)
+                .SetEase(Tween.EaseType.Out);
 
-        // 2b. 冲向目标
-        tween.TweenProperty(spineSprite, "global_position", impact, 0.08f)
-            .SetTrans(Tween.TransitionType.Expo)
-            .SetEase(Tween.EaseType.In);
+            // 2b. 冲向目标
+            tween.TweenProperty(spineSprite, "global_position", impact, 0.08f)
+                .SetTrans(Tween.TransitionType.Expo)
+                .SetEase(Tween.EaseType.In);
 
-        // 2c. 循环播放每段攻击（加快节奏：间隔缩短到 0.5s）
-        var damageCompletions = new List<TaskCompletionSource>(damages.Length);
-        for (int i = 0; i < damages.Length; i++)
-        {
-            var damageIndex = i; // 捕获当前索引
-            var isOdd = damageIndex % 2 == 0; // 第 1, 3, 5... 段用 attack_play1
-            var capturedVfxInstance = isOdd ? vfxInstance1 : vfxInstance2;
-            var capturedVfxName = isOdd ? "attack_01" : "attack_02";
-            var capturedAnimName = isOdd ? "attack_play1" : "attack_play2";
-            var capturedSfxPath = isOdd ? SfxAttackPlay1 : SfxAttackPlay2;
-            var capturedDamage = damages[damageIndex];
-            var capturedTargetVfx = vfxInstanceTarget;
-            var capturedTargetGlowVfx = vfxInstanceTargetGlow;
-            var capturedVfxEnabled = singleVfxEnabled;
-            var tcs = new TaskCompletionSource();
-            damageCompletions.Add(tcs);
+            // 2c. 循环播放每段攻击（加快节奏：间隔缩短到 0.5s）
+            var damageCompletions = new List<TaskCompletionSource>(damages.Length);
+            for (int i = 0; i < damages.Length; i++)
+            {
+                var damageIndex = i; // 捕获当前索引
+                var isOdd = damageIndex % 2 == 0; // 第 1, 3, 5... 段用 attack_play1
+                var capturedVfxInstance = isOdd ? vfxInstance1 : vfxInstance2;
+                var capturedVfxName = isOdd ? "attack_01" : "attack_02";
+                var capturedAnimName = isOdd ? "attack_play1" : "attack_play2";
+                var capturedSfxPath = isOdd ? SfxAttackPlay1 : SfxAttackPlay2;
+                var capturedDamage = damages[damageIndex];
+                var capturedTargetVfx = vfxInstanceTarget;
+                var capturedTargetGlowVfx = vfxInstanceTargetGlow;
+                var capturedVfxEnabled = singleVfxEnabled && ShouldPlayMultiHitVfxSfx(damageIndex);
+                var capturedPlaySfx = ShouldPlayMultiHitVfxSfx(damageIndex);
+                var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                damageCompletions.Add(tcs);
+
+                tween.TweenCallback(Callable.From(() =>
+                {
+                    PlayAnimation(attackerNode, capturedAnimName, loop: false);
+                    if (capturedPlaySfx)
+                        ChizuruAudioService.TryPlaySfx(capturedSfxPath);
+
+                    if (capturedVfxEnabled)
+                    {
+                        // 播放我方 VFX（跟随人物当前位置）
+                        var currentPos = IsValid(spineSprite) ? spineSprite.GlobalPosition : Vector2.Zero;
+                        PlayVfx(capturedVfxInstance, capturedVfxName, currentPos);
+
+                        // 动态更新目标位置（支持目标移动）
+                        var dynamicHitTarget = GetTargetPositionDynamic(resolvedTarget);
+                        if (dynamicHitTarget != Vector2.Zero)
+                        {
+                            PlayVfx(capturedTargetVfx, "attack_target", dynamicHitTarget);
+                            PlayVfx(capturedTargetGlowVfx, "attack_target_glow", dynamicHitTarget);
+                        }
+                    }
+
+                    // 在主线程上异步执行伤害，使用 TaskCompletionSource 跟踪完成
+                    _ = ExecuteDamageAsync(tcs, choiceContext, resolvedTarget ?? target, capturedDamage, attacker, card);
+                }));
+
+                // 等待当前攻击动画播放（高段数自适应提速）
+                float intervalSec = damageIndex < 4 ? 0.22f : damageIndex < 10 ? 0.12f : 0.06f;
+                tween.TweenInterval(intervalSec);
+            }
+
+            // 2d. 播放 attack_end + SFX + ob 烟雾，然后人物立即瞬移回初始位置
+            tween.TweenCallback(Callable.From(() =>
+            {
+                PlayAnimation(attackerNode, "attack_end", loop: false);
+                ChizuruAudioService.TryPlaySfx(SfxAttackEnd);
+
+                // 同步播放 ob 烟雾（人物当前位置）
+                if (singleVfxEnabled)
+                {
+                    PlaySmokeVfx(room, spineSprite, VfxScenePathSmokeOb, "ob", ref _cachedVfxSceneSmokeOb);
+                }
+            }));
+
+            // 人物立即瞬移回原始位置（使用 originalLocalPos 避免累积误差）
+            tween.TweenCallback(Callable.From(() =>
+            {
+                ResetSpineToOriginalPosition(spineSprite, attackerNode, originalLocalPos);
+            }));
+
+            // 等待 0.12 秒后播放 f1 烟雾
+            tween.TweenInterval(0.12f);
 
             tween.TweenCallback(Callable.From(() =>
             {
-                PlayAnimation(attackerNode, capturedAnimName, loop: false);
-                ChizuruAudioService.TryPlaySfx(capturedSfxPath);
-
-                if (capturedVfxEnabled)
+                // f1 在人物右侧播放，贴着地板
+                if (singleVfxEnabled)
                 {
-                    // 播放我方 VFX（跟随人物当前位置）
-                    var currentPos = IsValid(spineSprite) ? spineSprite.GlobalPosition : Vector2.Zero;
-                    PlayVfx(capturedVfxInstance, capturedVfxName, currentPos);
-
-                    // 动态更新目标位置（支持目标移动）
-                    var dynamicHitTarget = GetTargetPositionDynamic(resolvedTarget);
-                    if (dynamicHitTarget != Vector2.Zero)
-                    {
-                        PlayVfx(capturedTargetVfx, "attack_target", dynamicHitTarget);
-                        PlayVfx(capturedTargetGlowVfx, "attack_target_glow", dynamicHitTarget);
-                    }
+                    PlaySmokeVfx(room, spineSprite, VfxScenePathSmokeF, "f1", ref _cachedVfxSceneSmokeF, 260f, originalGlobalPos.Y);
                 }
-
-                // 在主线程上异步执行伤害，使用 TaskCompletionSource 跟踪完成
-                _ = ExecuteDamageAsync(tcs, choiceContext, resolvedTarget ?? target, capturedDamage, attacker, card);
             }));
 
-            // 等待当前攻击动画播放（加快到 0.22s，使多段攻击衔接更紧凑）
-            tween.TweenInterval(0.22f);
-        }
+            // 等待 f1 播放完毕
+            tween.TweenInterval(0.44f);
 
-        // 2d. 播放 attack_end + SFX + ob 烟雾，然后人物立即瞬移回初始位置
-        tween.TweenCallback(Callable.From(() =>
-        {
-            PlayAnimation(attackerNode, "attack_end", loop: false);
-            ChizuruAudioService.TryPlaySfx(SfxAttackEnd);
-            
-            // 同步播放 ob 烟雾（人物当前位置）
-            if (singleVfxEnabled)
+            tween.TweenCallback(Callable.From(() =>
             {
-                PlaySmokeVfx(room, spineSprite, VfxScenePathSmokeOb, "ob", ref _cachedVfxSceneSmokeOb);
-            }
-        }));
+                if (IsValid(spineSprite))
+                {
+                    PlayAnimation(attackerNode, "b_idle", loop: true);
+                }
+            }));
 
-        // 人物立即瞬移回原始位置（使用 originalLocalPos 避免累积误差）
-        tween.TweenCallback(Callable.From(() =>
-        {
-            ResetSpineToOriginalPosition(spineSprite, attackerNode, originalLocalPos);
-        }));
-        
-        // 等待 0.12 秒后播放 f1 烟雾
-        tween.TweenInterval(0.12f);
-        
-        tween.TweenCallback(Callable.From(() =>
-        {
-            // f1 在人物右侧播放，贴着地板
-            if (singleVfxEnabled)
+            // 等待 Tween 完成（带超时保护）
+            if (tween.IsValid())
             {
-                PlaySmokeVfx(room, spineSprite, VfxScenePathSmokeF, "f1", ref _cachedVfxSceneSmokeF, 260f, originalGlobalPos.Y);
+                int timeoutMs = Math.Max(4000, damages.Length * 400 + 2000);
+                await WaitForTweenWithTimeoutAsync(spineSprite, tween, timeoutMs);
             }
-        }));
-        
-        // 等待 f1 播放完毕
-        tween.TweenInterval(0.44f);
-        
-        tween.TweenCallback(Callable.From(() =>
-        {
-            if (IsValid(spineSprite))
+
+            // 等待所有伤害计算完成（确保 PlayerChoiceContext 栈平衡）
+            foreach (var tcs in damageCompletions)
             {
-                PlayAnimation(attackerNode, "b_idle", loop: true);
+                await tcs.Task;
             }
-        }));
 
-        // 等待 Tween 完成
-        if (tween.IsValid())
-        {
-            await spineSprite.ToSignal(tween, Tween.SignalName.Finished);
+            finishingType = ChizuruAnimationCoordinator.FinishingType.Attack;
+            finishingNode = attackerNode;
         }
-
-        // 等待所有伤害计算完成（确保 PlayerChoiceContext 栈平衡）
-        foreach (var tcs in damageCompletions)
+        finally
         {
-            await tcs.Task;
+            CleanupVfx(vfxInstance1);
+            CleanupVfx(vfxInstance2);
+            CleanupVfx(vfxInstanceTarget);
+            CleanupVfx(vfxInstanceTargetGlow);
+            ChizuruAnimationCoordinator.EndAttack(finishingType, finishingNode);
         }
-
-        // 清理 VFX
-        CleanupVfx(vfxInstance1);
-        CleanupVfx(vfxInstance2);
-        CleanupVfx(vfxInstanceTarget);
-        CleanupVfx(vfxInstanceTargetGlow);
-
-        // 标记攻击动画结束（触发收招动画）
-        ChizuruAnimationCoordinator.EndAttack(ChizuruAnimationCoordinator.FinishingType.Attack, attackerNode);
     }
 
     /// <summary>
@@ -349,92 +432,108 @@ public static class ChizuruAttackAnimator
         // 等待任何正在播放的 Skill 动画结束，避免 Spine 动画冲突
         await ChizuruAnimationCoordinator.BeginAttackAsync();
 
-        var room = NCombatRoom.Instance;
-        var spineSprite = GetSpineSprite(attackerNode);
-        if (spineSprite == null)
+        var finishingType = ChizuruAnimationCoordinator.FinishingType.None;
+        NCreature? finishingNode = null;
+
+        try
         {
-            ChizuruAnimationCoordinator.EndAttack();
-            return;
-        }
+            var room = NCombatRoom.Instance;
+            var spineSprite = GetSpineSprite(attackerNode);
+            if (spineSprite == null)
+                return;
 
-        // 使用原始全局位置计算，群体攻击不需要局部位置复位（直接回到 b_idle）
-        var originalGlobalPos = GetOriginalGlobalPosition(attackerNode);
-        var originalLocalPos = GetOriginalLocalPosition(attackerNode);
-        var start = originalGlobalPos;
+            // 使用原始全局位置计算，群体攻击不需要局部位置复位（直接回到 b_idle）
+            var originalGlobalPos = GetOriginalGlobalPosition(attackerNode);
+            var originalLocalPos = GetOriginalLocalPosition(attackerNode);
+            var start = originalGlobalPos;
+            var isFast = IsFastModeEnabled();
 
-        // 播放攻击语音（只播放一次）
-        ChizuruAudioService.TryPlaySfx("res://YukiMod/skins/chizuru/audio/voices/attack/attack_01.wav");
+            // 播放攻击语音（只播放一次）
+            ChizuruAudioService.TryPlaySfx("res://YukiMod/skins/chizuru/audio/voices/attack/attack_01.wav");
 
-        // 循环攻击段（与单体攻击相同的结构）
-        var hitIndex = 0;
-        var emptyLoopCount = 0;
-        while (true)
-        {
-            if (sequenceState.IsCancelled) break;
-
-            // 尝试消耗一段攻击
-            if (!sequenceState.ConsumePendingHit())
+            // 循环攻击段（与单体攻击相同的结构）
+            var emptyLoopCount = 0;
+            while (true)
             {
-                if (sequenceState.IsLastHit)
+                if (sequenceState.IsCancelled || !IsValid(spineSprite)) break;
+
+                // 原子消耗一段攻击并获取精确 hitIndex
+                if (!sequenceState.ConsumePendingHit(out int hitIndex))
                 {
-                    emptyLoopCount++;
-                    if (emptyLoopCount >= 10) // 等待约 200ms 确认没有新段
+                    if (sequenceState.IsLastHit)
                     {
-                        break;
+                        emptyLoopCount++;
+                        if (emptyLoopCount >= 10) // 等待约 200ms 确认没有新段
+                        {
+                            break;
+                        }
+                        await Task.Delay(20);
+                        continue;
                     }
+
                     await Task.Delay(20);
                     continue;
                 }
 
-                await Task.Delay(20);
-                continue;
+                emptyLoopCount = 0;
+
+                // 播放 Spine 动画（可被打断，新的段会覆盖旧的）
+                PlayAnimation(attackerNode, "ug_all_attack_1", loop: false);
+
+                bool playVfxSfx = ShouldPlayMultiHitVfxSfx(hitIndex);
+                if (playVfxSfx)
+                {
+                    // 播放 VFX
+                    if (room != null && ChizuruVfxSettings.IsAllEnemiesAttackVfxEnabled)
+                    {
+                        var vfxPos = new Vector2(start.X + 650f, start.Y - 340f);
+                        PlayAllEnemiesVfx(room, vfxPos);
+                    }
+
+                    // 播放 SFX
+                    ChizuruAudioService.TryPlaySfx("res://YukiMod/skins/chizuru/audio/voices/sfx/attack_all.wav");
+                }
+
+                // 等待伤害判定时间点（高段数/快速模式自适应提速）
+                int hitDelayMs = hitIndex < 4
+                    ? (isFast ? 140 : 210)
+                    : (isFast ? 65 : 100);
+                await Task.Delay(hitDelayMs);
+
+                // 通知该段动画已完成
+                sequenceState.CompleteHit(hitIndex);
+
+                if (sequenceState.IsCancelled) break;
+
+                // 段间隔：10ms（几乎无间隔）
+                if (!sequenceState.IsLastHit)
+                {
+                    await Task.Delay(10);
+                }
             }
 
-            emptyLoopCount = 0;
-
-            // 播放 Spine 动画（可被打断，新的段会覆盖旧的）
-            PlayAnimation(attackerNode, "ug_all_attack_1", loop: false);
-
-            // 播放 VFX
-            if (room != null && ChizuruVfxSettings.IsAllEnemiesAttackVfxEnabled)
+            // 回到 idle
+            if (IsValid(spineSprite))
             {
-                var vfxPos = new Vector2(start.X + 650f, start.Y - 340f);
-                PlayAllEnemiesVfx(room, vfxPos);
+                // 确保回到原始位置
+                ResetSpineToOriginalPosition(spineSprite, attackerNode, originalLocalPos);
+                PlayAnimation(attackerNode, "b_idle", loop: true);
             }
 
-            // 播放 SFX
-            ChizuruAudioService.TryPlaySfx("res://YukiMod/skins/chizuru/audio/voices/sfx/attack_all.wav");
-
-            // 等待伤害判定时间点（0.21s）
-            await Task.Delay(210);
-
-            // 通知该段动画已完成
-            sequenceState.CompleteHit(hitIndex);
-
-            if (sequenceState.IsCancelled) break;
-
-            hitIndex++;
-
-            // 段间隔：10ms（几乎无间隔）
-            if (!sequenceState.IsLastHit)
+            if (!sequenceState.IsCancelled)
             {
-                await Task.Delay(10);
+                finishingType = ChizuruAnimationCoordinator.FinishingType.Attack;
+                finishingNode = attackerNode;
             }
         }
-
-        // 回到 idle
-        if (IsValid(spineSprite))
+        finally
         {
-            // 确保回到原始位置
-            ResetSpineToOriginalPosition(spineSprite, attackerNode, originalLocalPos);
-            PlayAnimation(attackerNode, "b_idle", loop: true);
+            // 清除群体攻击标记
+            ChizuruGenericAttackPatch.ClearAllEnemiesAttack();
+
+            // 标记攻击动画结束（确保 BeginAttackAsync 锁总是释放）
+            ChizuruAnimationCoordinator.EndAttack(finishingType, finishingNode);
         }
-
-        // 清除群体攻击标记
-        ChizuruGenericAttackPatch.ClearAllEnemiesAttack();
-
-        // 标记攻击动画结束（触发收招动画）
-        ChizuruAnimationCoordinator.EndAttack(ChizuruAnimationCoordinator.FinishingType.Attack, attackerNode);
     }
 
     /// <summary>
@@ -445,7 +544,8 @@ public static class ChizuruAttackAnimator
         try
         {
             const string scenePath = "res://YukiMod/skins/chizuru/scenes/vfx/attack_all.tscn";
-            var scene = ResourceLoader.Load<PackedScene>(scenePath);
+            _cachedVfxSceneAll ??= ResourceLoader.Load<PackedScene>(scenePath);
+            var scene = _cachedVfxSceneAll;
             if (scene == null)
             {
                 GD.PrintErr($"[chizuruCharacter] Failed to load attack_all VFX scene");
@@ -773,8 +873,8 @@ public static class ChizuruAttackAnimator
         {
             if (isLastHit)
             {
-                // 最后一次攻击：等待完整 Tween（包括返回）
-                await spineSprite.ToSignal(tween, Tween.SignalName.Finished);
+                // 最后一次攻击：等待完整 Tween（包括返回，带超时保护）
+                await WaitForTweenWithTimeoutAsync(spineSprite, tween, 2500);
             }
             else
             {
@@ -814,37 +914,52 @@ public static class ChizuruAttackAnimator
         // 等待任何正在播放的 Skill 动画结束，避免 Spine 动画冲突
         await ChizuruAnimationCoordinator.BeginAttackAsync();
 
-        var room = NCombatRoom.Instance;
-        var spineSprite = GetSpineSprite(attackerNode);
-        if (spineSprite == null)
+        Node? vfxInstance1 = null;
+        Node? vfxInstance2 = null;
+        Node? vfxInstanceTarget = null;
+        Node? vfxInstanceTargetGlow = null;
+        var finishingType = ChizuruAnimationCoordinator.FinishingType.None;
+        NCreature? finishingNode = null;
+
+        try
         {
-            ChizuruAnimationCoordinator.EndAttack();
-            return;
-        }
+            var room = NCombatRoom.Instance;
+            var spineSprite = GetSpineSprite(attackerNode);
+            if (spineSprite == null)
+                return;
 
-        // 使用原始全局位置计算方向，使用原始局部位置复位
-        var originalGlobalPos = GetOriginalGlobalPosition(attackerNode);
-        var originalLocalPos = GetOriginalLocalPosition(attackerNode);
+            var isFast = IsFastModeEnabled();
 
-        // 解析目标（支持动态目标获取）
-        var resolvedTarget = ResolveAttackTarget(target);
+            // 使用原始全局位置计算方向，使用原始局部位置复位
+            var originalGlobalPos = GetOriginalGlobalPosition(attackerNode);
+            var originalLocalPos = GetOriginalLocalPosition(attackerNode);
 
-        Vector2 start = originalGlobalPos;
-        Vector2 direction;
-        Vector2 pullBackPos;
-        Vector2 impact;
-        Vector2 hitTarget = Vector2.Zero;
+            // 解析目标（支持动态目标获取）
+            var resolvedTarget = ResolveAttackTarget(target);
 
-        if (resolvedTarget != null)
-        {
-            var targetNode = room?.GetCreatureNode(resolvedTarget);
-            hitTarget = targetNode != null ? GetTargetPosition(targetNode) : Vector2.Zero;
-            if (hitTarget != Vector2.Zero)
+            Vector2 start = originalGlobalPos;
+            Vector2 direction;
+            Vector2 pullBackPos;
+            Vector2 impact;
+            Vector2 hitTarget = Vector2.Zero;
+
+            if (resolvedTarget != null)
             {
-                direction = (hitTarget - start).Normalized();
-                if (direction == Vector2.Zero) direction = Vector2.Right;
-                pullBackPos = start - direction * 15f;
-                impact = new Vector2(hitTarget.X - direction.X * 150f, start.Y);
+                var targetNode = room?.GetCreatureNode(resolvedTarget);
+                hitTarget = targetNode != null ? GetTargetPosition(targetNode) : Vector2.Zero;
+                if (hitTarget != Vector2.Zero)
+                {
+                    direction = (hitTarget - start).Normalized();
+                    if (direction == Vector2.Zero) direction = Vector2.Right;
+                    pullBackPos = start - direction * 15f;
+                    impact = new Vector2(hitTarget.X - direction.X * 150f, start.Y);
+                }
+                else
+                {
+                    direction = Vector2.Right;
+                    pullBackPos = start - direction * 15f;
+                    impact = start + direction * 100f;
+                }
             }
             else
             {
@@ -852,230 +967,171 @@ public static class ChizuruAttackAnimator
                 pullBackPos = start - direction * 15f;
                 impact = start + direction * 100f;
             }
-        }
-        else
-        {
-            direction = Vector2.Right;
-            pullBackPos = start - direction * 15f;
-            impact = start + direction * 100f;
-        }
 
-        // 预加载 VFX（使用原始全局位置）
-        var singleVfxEnabled = ChizuruVfxSettings.IsSingleAttackVfxEnabled;
-        var vfxInstance1 = room != null && singleVfxEnabled ? InstantiateAndSetupVfx(room, 1, originalGlobalPos, direction) : null;
-        var vfxInstance2 = room != null && singleVfxEnabled ? InstantiateAndSetupVfx(room, 2, originalGlobalPos, direction) : null;
-        var vfxInstanceTarget = room != null && hitTarget != Vector2.Zero && singleVfxEnabled
-            ? InstantiateAndSetupVfx(room, 3, hitTarget, direction) : null;
-        var vfxInstanceTargetGlow = room != null && hitTarget != Vector2.Zero && singleVfxEnabled
-            ? InstantiateAndSetupVfx(room, 4, hitTarget, direction) : null;
+            // 预加载 VFX（使用原始全局位置）
+            var singleVfxEnabled = ChizuruVfxSettings.IsSingleAttackVfxEnabled;
+            vfxInstance1 = room != null && singleVfxEnabled ? InstantiateAndSetupVfx(room, 1, originalGlobalPos, direction) : null;
+            vfxInstance2 = room != null && singleVfxEnabled ? InstantiateAndSetupVfx(room, 2, originalGlobalPos, direction) : null;
+            vfxInstanceTarget = room != null && hitTarget != Vector2.Zero && singleVfxEnabled
+                ? InstantiateAndSetupVfx(room, 3, hitTarget, direction) : null;
+            vfxInstanceTargetGlow = room != null && hitTarget != Vector2.Zero && singleVfxEnabled
+                ? InstantiateAndSetupVfx(room, 4, hitTarget, direction) : null;
 
-        // ===== 准备阶段（只执行一次） =====
-        if (!sequenceState.HasPrepared)
-        {
-            // 1. 播放 attack_ready + 冲锋烟雾
-            PlayAnimation(attackerNode, "attack_ready", loop: false);
-            if (room != null && singleVfxEnabled)
+            // ===== 准备阶段（只执行一次） =====
+            if (!sequenceState.HasPrepared)
             {
-                PlaySmokeVfx(room, spineSprite, VfxScenePathSmokeB, "b1", ref _cachedVfxSceneSmokeB);
-            }
-            await Task.Delay(80);
+                // 1. 播放 attack_ready + 冲锋烟雾
+                PlayAnimation(attackerNode, "attack_ready", loop: false);
+                if (room != null && singleVfxEnabled)
+                {
+                    PlaySmokeVfx(room, spineSprite, VfxScenePathSmokeB, "b1", ref _cachedVfxSceneSmokeB);
+                }
+                await Task.Delay(isFast ? 50 : 80);
 
-            if (!IsValid(spineSprite) || sequenceState.IsCancelled)
-            {
-                CleanupVfx(vfxInstance1);
-                CleanupVfx(vfxInstance2);
-                CleanupVfx(vfxInstanceTarget);
-                CleanupVfx(vfxInstanceTargetGlow);
-                ChizuruAnimationCoordinator.EndAttack();
-                return;
-            }
+                if (!IsValid(spineSprite) || sequenceState.IsCancelled)
+                    return;
 
-            // 2. 后撤蓄力（使用 Tween）
-            using var tween = spineSprite.CreateTween();
-            if (tween == null)
-            {
-                CleanupVfx(vfxInstance1);
-                CleanupVfx(vfxInstance2);
-                CleanupVfx(vfxInstanceTarget);
-                CleanupVfx(vfxInstanceTargetGlow);
-                ChizuruAnimationCoordinator.EndAttack();
-                return;
-            }
+                // 2. 后撤蓄力（使用 Tween）
+                using var tween = spineSprite.CreateTween();
+                if (tween == null)
+                    return;
 
-            tween.TweenProperty(spineSprite, "global_position", pullBackPos, 0.08f)
-                .SetTrans(Tween.TransitionType.Sine)
-                .SetEase(Tween.EaseType.Out);
+                tween.TweenProperty(spineSprite, "global_position", pullBackPos, 0.08f)
+                    .SetTrans(Tween.TransitionType.Sine)
+                    .SetEase(Tween.EaseType.Out);
 
-            tween.TweenProperty(spineSprite, "global_position", impact, 0.08f)
-                .SetTrans(Tween.TransitionType.Expo)
-                .SetEase(Tween.EaseType.In);
-
-            await spineSprite.ToSignal(tween, Tween.SignalName.Finished);
-
-            if (!IsValid(spineSprite) || sequenceState.IsCancelled)
-            {
-                CleanupVfx(vfxInstance1);
-                CleanupVfx(vfxInstance2);
-                CleanupVfx(vfxInstanceTarget);
-                CleanupVfx(vfxInstanceTargetGlow);
-                ChizuruAnimationCoordinator.EndAttack();
-                return;
-            }
-
-            sequenceState.MarkPrepared();
-        }
-        else if (spineSprite.GlobalPosition.DistanceTo(impact) > 50f)
-        {
-            // 序列被复用但人物已不在 impact 位置，先瞬移回原始位置再冲锋到目标
-            // 避免从错误的位置开始冲锋导致累积偏移
-
-            // 先直接复位到原始位置（不使用 Tween，避免 GlobalPosition 的父节点变换问题）
-            ResetSpineToOriginalPosition(spineSprite, attackerNode, originalLocalPos);
-
-            // 再创建 Tween 冲锋到目标
-            using var tween = spineSprite.CreateTween();
-            if (tween != null)
-            {
                 tween.TweenProperty(spineSprite, "global_position", impact, 0.08f)
                     .SetTrans(Tween.TransitionType.Expo)
                     .SetEase(Tween.EaseType.In);
-                await spineSprite.ToSignal(tween, Tween.SignalName.Finished);
+
+                await WaitForTweenWithTimeoutAsync(spineSprite, tween, 600);
+
+                if (!IsValid(spineSprite) || sequenceState.IsCancelled)
+                    return;
+
+                sequenceState.MarkPrepared();
+            }
+            else if (spineSprite.GlobalPosition.DistanceTo(impact) > 50f)
+            {
+                // 序列被复用但人物已不在 impact 位置，先瞬移回原始位置再冲锋到目标
+                // 避免从错误的位置开始冲锋导致累积偏移
+                ResetSpineToOriginalPosition(spineSprite, attackerNode, originalLocalPos);
+
+                using var tween = spineSprite.CreateTween();
+                if (tween != null)
+                {
+                    tween.TweenProperty(spineSprite, "global_position", impact, 0.08f)
+                        .SetTrans(Tween.TransitionType.Expo)
+                        .SetEase(Tween.EaseType.In);
+                    await WaitForTweenWithTimeoutAsync(spineSprite, tween, 500);
+                }
+
+                if (!IsValid(spineSprite) || sequenceState.IsCancelled)
+                    return;
             }
 
-            if (!IsValid(spineSprite) || sequenceState.IsCancelled)
+            // ===== 攻击循环（原子消耗精确 hitIndex + 高段数自适应提速/节流） =====
+            while (true)
             {
-                CleanupVfx(vfxInstance1);
-                CleanupVfx(vfxInstance2);
-                CleanupVfx(vfxInstanceTarget);
-                CleanupVfx(vfxInstanceTargetGlow);
-                ChizuruAnimationCoordinator.EndAttack();
+                if (sequenceState.IsCancelled || !IsValid(spineSprite)) break;
+
+                if (!sequenceState.ConsumePendingHit(out int hitIndex))
+                {
+                    if (sequenceState.IsLastHit)
+                    {
+                        var hasNewHit = await sequenceState.WaitForNewHitAsync();
+                        if (!hasNewHit) break;
+                        continue;
+                    }
+
+                    await Task.Delay(15);
+                    continue;
+                }
+
+                var useAttack1 = hitIndex % 2 == 0;
+                var vfxInstance = useAttack1 ? vfxInstance1 : vfxInstance2;
+                var vfxName = useAttack1 ? "attack_01" : "attack_02";
+                var animName = useAttack1 ? "attack_play1" : "attack_play2";
+                var sfxPath = useAttack1 ? SfxAttackPlay1 : SfxAttackPlay2;
+                var playVfxSfx = ShouldPlayMultiHitVfxSfx(hitIndex);
+
+                PlayAnimation(attackerNode, animName, loop: false);
+                if (playVfxSfx)
+                {
+                    ChizuruAudioService.TryPlaySfx(sfxPath);
+
+                    if (IsValid(spineSprite) && singleVfxEnabled)
+                    {
+                        var currentPos = spineSprite.GlobalPosition;
+                        PlayVfx(vfxInstance, vfxName, currentPos);
+
+                        var activeTarget = sequenceState.CurrentTarget ?? resolvedTarget;
+                        var dynamicHitTarget = GetTargetPositionDynamic(activeTarget);
+                        if (dynamicHitTarget != Vector2.Zero)
+                        {
+                            PlayVfx(vfxInstanceTarget, "attack_target", dynamicHitTarget);
+                            PlayVfx(vfxInstanceTargetGlow, "attack_target_glow", dynamicHitTarget);
+                        }
+                    }
+                }
+
+                int hitDelayMs = GetMultiHitDelayMs(hitIndex, sequenceState.ExpectedHitCount, isFast);
+                await Task.Delay(hitDelayMs);
+
+                sequenceState.CompleteHit(hitIndex);
+
+                if (sequenceState.IsCancelled) break;
+            }
+
+            if (sequenceState.IsCancelled || !IsValid(spineSprite))
                 return;
-            }
-        }
 
-        // ===== 攻击循环（事件驱动，无超时等待） =====
-        var hitIndex = sequenceState.GetCurrentHitIndex();
-        while (true)
-        {
-            if (sequenceState.IsCancelled) break;
+            // ===== 返回原位（只在真正结束时执行） =====
+            if (sequenceState.HasPendingHits)
+                return;
 
-            // 尝试消耗一段攻击
-            if (!sequenceState.ConsumePendingHit())
+            PlayAnimation(attackerNode, "attack_end", loop: false);
+            ChizuruAudioService.TryPlaySfx(SfxAttackEnd);
+
+            if (room != null && singleVfxEnabled)
             {
-                // 没有 pending hit，进入事件驱动等待
-                // WaitForNewHitAsync 会在 AddHit 时返回 true，在 RequestEnd 时返回 false
-                if (sequenceState.IsLastHit)
-                {
-                    var hasNewHit = await sequenceState.WaitForNewHitAsync();
-                    if (!hasNewHit) break; // 确实应该结束
-                    continue; // 有新 hit，回到循环开头消耗
-                }
-
-                await Task.Delay(20);
-                continue;
+                PlaySmokeVfx(room, spineSprite, VfxScenePathSmokeOb, "ob", ref _cachedVfxSceneSmokeOb);
             }
 
-            // 播放攻击段
-            var useAttack1 = hitIndex % 2 == 0;
-            var vfxInstance = useAttack1 ? vfxInstance1 : vfxInstance2;
-            var vfxName = useAttack1 ? "attack_01" : "attack_02";
-            var animName = useAttack1 ? "attack_play1" : "attack_play2";
-            var sfxPath = useAttack1 ? SfxAttackPlay1 : SfxAttackPlay2;
-
-            PlayAnimation(attackerNode, animName, loop: false);
-            ChizuruAudioService.TryPlaySfx(sfxPath);
-
-            if (IsValid(spineSprite) && singleVfxEnabled)
+            if (IsValid(spineSprite))
             {
-                var currentPos = spineSprite.GlobalPosition;
-                PlayVfx(vfxInstance, vfxName, currentPos);
-
-                var dynamicHitTarget = GetTargetPositionDynamic(resolvedTarget);
-                if (dynamicHitTarget != Vector2.Zero)
-                {
-                    PlayVfx(vfxInstanceTarget, "attack_target", dynamicHitTarget);
-                    PlayVfx(vfxInstanceTargetGlow, "attack_target_glow", dynamicHitTarget);
-                }
+                ResetSpineToOriginalPosition(spineSprite, attackerNode, originalLocalPos);
             }
 
-            // 等待伤害判定点（与 PlayMultiHitAttack 的 TweenInterval 0.22s 节奏匹配）
-            await Task.Delay(80);
+            await Task.Delay(isFast ? 80 : 120);
+            if (sequenceState.IsCancelled || sequenceState.HasPendingHits || !IsValid(spineSprite))
+                return;
 
-            sequenceState.CompleteHit(hitIndex);
+            if (room != null && IsValid(spineSprite) && singleVfxEnabled)
+            {
+                PlaySmokeVfx(room, spineSprite, VfxScenePathSmokeF, "f1", ref _cachedVfxSceneSmokeF, 260f, originalGlobalPos.Y);
+            }
 
-            if (sequenceState.IsCancelled) break;
+            await Task.Delay(isFast ? 260 : 440);
+            if (sequenceState.IsCancelled || sequenceState.HasPendingHits || !IsValid(spineSprite))
+                return;
 
-            hitIndex++;
+            if (IsValid(spineSprite))
+            {
+                PlayAnimation(attackerNode, "b_idle", loop: true);
+            }
+
+            finishingType = ChizuruAnimationCoordinator.FinishingType.Attack;
+            finishingNode = attackerNode;
         }
-
-        if (sequenceState.IsCancelled)
+        finally
         {
             CleanupVfx(vfxInstance1);
             CleanupVfx(vfxInstance2);
             CleanupVfx(vfxInstanceTarget);
             CleanupVfx(vfxInstanceTargetGlow);
-            ChizuruAnimationCoordinator.EndAttack();
-            return;
+            ChizuruAnimationCoordinator.EndAttack(finishingType, finishingNode);
         }
-
-        // ===== 返回原位（只在真正结束时执行） =====
-        // 返回前再次检查：是否有新 hit 在返回动画开始前加入
-        if (sequenceState.HasPendingHits)
-        {
-            // 有新 hit，跳过返回，直接结束本次调用
-            // EndSequence 会重新启动序列播放剩余 hits
-            CleanupVfx(vfxInstance1);
-            CleanupVfx(vfxInstance2);
-            CleanupVfx(vfxInstanceTarget);
-            CleanupVfx(vfxInstanceTargetGlow);
-            ChizuruAnimationCoordinator.EndAttack();
-            return;
-        }
-
-        PlayAnimation(attackerNode, "attack_end", loop: false);
-        ChizuruAudioService.TryPlaySfx(SfxAttackEnd);
-
-        if (room != null && singleVfxEnabled)
-        {
-            PlaySmokeVfx(room, spineSprite, VfxScenePathSmokeOb, "ob", ref _cachedVfxSceneSmokeOb);
-        }
-
-        if (IsValid(spineSprite))
-        {
-            var combatRoom = NCombatRoom.Instance;
-            var nodeInRoom = combatRoom?.GetCreatureNode(attackerNode.Entity);
-            if (nodeInRoom != null && IsValid(nodeInRoom))
-            {
-                ResetSpineToOriginalPosition(spineSprite, attackerNode, originalLocalPos);
-            }
-            else
-            {
-                ResetSpineToOriginalPosition(spineSprite, attackerNode, originalLocalPos);
-            }
-        }
-
-        await Task.Delay(120);
-
-        if (room != null && IsValid(spineSprite) && singleVfxEnabled)
-        {
-            PlaySmokeVfx(room, spineSprite, VfxScenePathSmokeF, "f1", ref _cachedVfxSceneSmokeF, 260f, originalGlobalPos.Y);
-        }
-
-        await Task.Delay(440);
-
-        if (IsValid(spineSprite))
-        {
-            PlayAnimation(attackerNode, "b_idle", loop: true);
-        }
-
-        // 清理 VFX
-        CleanupVfx(vfxInstance1);
-        CleanupVfx(vfxInstance2);
-        CleanupVfx(vfxInstanceTarget);
-        CleanupVfx(vfxInstanceTargetGlow);
-
-        // 标记攻击动画结束（触发收招动画）
-        ChizuruAnimationCoordinator.EndAttack(ChizuruAnimationCoordinator.FinishingType.Attack, attackerNode);
     }
 
     /// <summary>
@@ -1257,8 +1313,6 @@ public static class ChizuruAttackAnimator
 
         try
         {
-            GD.Print($"[chizuruCharacter] PlayVfx: {vfxName} at {position}");
-
             if (vfxRoot is not Node2D vfxNode2D) return;
 
             // 如果指定了新位置，更新到该位置（跟随人物）
@@ -1278,7 +1332,6 @@ public static class ChizuruAttackAnimator
                 animPlayer.Stop();
                 animPlayer.Seek(0, true);
                 animPlayer.Play(animPath);
-                GD.Print($"[chizuruCharacter] VFX {vfxName} played via AnimationPlayer: {animPath}");
                 return;
             }
 
@@ -1287,9 +1340,6 @@ public static class ChizuruAttackAnimator
             var skeleton = vfxNode2D.GetNodeOrNull("Skeleton2D");
             if (skeleton != null)
             {
-                // Spine 场景：通过设置可见性和触发内部动画来播放
-                // 实际动画由场景内部的 _Ready 或自定义脚本控制
-                GD.Print($"[chizuruCharacter] VFX {vfxName} activated (Spine skeleton)");
                 return;
             }
 

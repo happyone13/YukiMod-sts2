@@ -1,101 +1,159 @@
 using Godot;
+using YukiMod.YukiModCode.Mechanics.Vfx;
 
 namespace chizuruCharacter.chizuruCharacterCode.Vfx;
 
 /// <summary>
-/// VFX 资源预加载器
-/// 
-/// 在 Mod 初始化时预加载所有 VFX 场景和纹理到独立的静态缓存中，
-/// 避免被 PreloadManager 的资源卸载机制清理，从而防止战斗中的首次加载卡顿。
+/// 千鹤 VFX 按需分帧预加载器：
+/// - 仅在开局/进战斗实际使用千鹤皮肤时启动后台分帧预热，避免启动游戏或切换皮肤时卡顿
+/// - 跳过重型 UX/Cutin 场景与已被 Spine 引用的 animations/vfx 图集重复缓存，大幅降低移动端内存峰值
+/// - 退局或回到主菜单时统一 ClearCache() 释放静态引用
 /// </summary>
 public static class VfxPreloader
 {
-    // 独立的静态缓存，不受 PreloadManager 资源卸载的影响
+    private const string ChizuruAssetPrefix = "res://YukiMod/skins/chizuru/";
+
     private static readonly Dictionary<string, PackedScene> _sceneCache = new();
     private static readonly Dictionary<string, Texture2D> _textureCache = new();
     private static readonly HashSet<string> _preloadedPaths = new();
+    private static bool _scheduled;
 
-    /// <summary>
-    /// VFX 场景根目录
-    /// </summary>
     public const string VfxScenesRoot = "res://YukiMod/skins/chizuru/scenes/vfx";
-
-    /// <summary>
-    /// VFX 纹理根目录
-    /// </summary>
     public const string VfxTexturesRoot = "res://YukiMod/skins/chizuru/images/vfx";
-
     public const string VfxAnimationsRoot = "res://YukiMod/skins/chizuru/animations/vfx";
-
     public const string CardScenesRoot = "res://YukiMod/skins/chizuru/scenes/cards";
 
     /// <summary>
-    /// 预加载所有 VFX 资源（场景 + 纹理）
+    /// 后台分帧预加载常规战斗 VFX 场景与粒子纹理（不阻塞主线程）。
+    /// 重型 UX / Cutin 场景按需加载，不再在开局前一次性塞入内存。
     /// </summary>
-    public static void PreloadAll()
-    {
-        var logger = ChizuruMainFile.Logger;
-        int count = 0;
+    public static void PreloadAll() => SchedulePreloadAll();
 
-        // 1. 预加载所有 .tscn 场景文件
-        var scenePaths = CollectScenePaths(VfxScenesRoot);
+    public static void SchedulePreloadAll()
+    {
+        if (_scheduled)
+            return;
+        _scheduled = true;
+
+        var logger = ChizuruMainFile.Logger;
+
+        var scenePaths = CollectScenePaths(VfxScenesRoot)
+            .Where(path => !IsHeavyCinematicScene(path))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        var texturePaths = CollectTexturePaths(VfxTexturesRoot)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
         foreach (var path in scenePaths)
         {
-            if (PreloadScene(path))
-                count++;
+            var captured = path;
+            YukiBudgetedScenePrewarmer.Enqueue(captured, scene => SeedScene(captured, scene));
         }
 
-        // 2. 预加载所有纹理
-        var texturePaths = CollectTexturePaths(VfxTexturesRoot);
         foreach (var path in texturePaths)
         {
-            if (PreloadTexture(path))
-                count++;
+            var captured = path;
+            YukiBudgetedScenePrewarmer.EnqueueResource(captured, "Texture2D", res =>
+            {
+                if (res is Texture2D texture)
+                    SeedTexture(captured, texture);
+            });
         }
 
-        // 3. 预加载动画 VFX 纹理
-        var animTexturePaths = CollectTexturePaths(VfxAnimationsRoot);
-        foreach (var path in animTexturePaths)
-        {
-            if (PreloadTexture(path))
-                count++;
-        }
-
-        logger.Info($"[VfxPreloader] Preloaded {count} VFX assets ({scenePaths.Count} scenes, {texturePaths.Count + animTexturePaths.Count} textures)");
+        logger.Info($"[VfxPreloader] Scheduled budgeted background prewarm ({scenePaths.Count} ordinary VFX scenes, {texturePaths.Count} particle textures; heavy UX/cutin & atlas PNGs deferred on-demand)");
     }
 
-    /// <summary>
-    /// 递归收集所有 .tscn 场景路径
-    /// </summary>
+    public static void SeedScene(string path, PackedScene? scene)
+    {
+        if (string.IsNullOrWhiteSpace(path) || scene == null)
+            return;
+
+        _sceneCache[path] = scene;
+        _preloadedPaths.Add(path);
+    }
+
+    public static void SeedTexture(string path, Texture2D? texture)
+    {
+        if (string.IsNullOrWhiteSpace(path) || texture == null)
+            return;
+
+        _textureCache[path] = texture;
+        _preloadedPaths.Add(path);
+    }
+
+    public static void ClearCache()
+    {
+        int scenes = _sceneCache.Count;
+        int textures = _textureCache.Count;
+        _scheduled = false;
+        _sceneCache.Clear();
+        _textureCache.Clear();
+        _preloadedPaths.Clear();
+        YukiBudgetedScenePrewarmer.CancelAndResetPrefix(ChizuruAssetPrefix);
+
+        if (scenes > 0 || textures > 0)
+        {
+            ChizuruMainFile.Logger.Info($"[VfxPreloader] Released run caches ({scenes} scenes, {textures} textures)");
+        }
+    }
+
+    private static bool IsHeavyCinematicScene(string path) =>
+        path.Contains("/ux/", StringComparison.OrdinalIgnoreCase) ||
+        path.Contains("_ux_", StringComparison.OrdinalIgnoreCase) ||
+        path.Contains("cutin", StringComparison.OrdinalIgnoreCase) ||
+        path.Contains("strong_attack", StringComparison.OrdinalIgnoreCase);
+
     private static List<string> CollectScenePaths(string rootPath)
     {
         var result = new List<string>();
-        CollectPathsRecursive(rootPath, "*.tscn", result);
+        CollectPathsRecursive(rootPath, ".tscn", result);
         return result;
     }
 
-    /// <summary>
-    /// 收集所有纹理路径
-    /// </summary>
     private static List<string> CollectTexturePaths(string rootPath)
     {
         var result = new List<string>();
-        CollectPathsRecursive(rootPath, "*.png", result);
-        CollectPathsRecursive(rootPath, "*.jpg", result);
+        CollectPathsRecursive(rootPath, ".png", result);
+        CollectPathsRecursive(rootPath, ".jpg", result);
         return result;
     }
 
-    /// <summary>
-    /// 递归收集指定扩展名的文件路径
-    /// </summary>
-    private static void CollectPathsRecursive(string dirPath, string extensionFilter, List<string> result)
+    private static void CollectPathsRecursive(string dirPath, string extension, List<string> result)
     {
+        // 优先使用 ResourceLoader.ListDirectory，兼容 PC 与移动端导出 .pck 内置资源
+        try
+        {
+            var entries = ResourceLoader.ListDirectory(dirPath);
+            if (entries != null && entries.Length > 0)
+            {
+                var trimmed = dirPath.TrimEnd('/');
+                foreach (var entry in entries)
+                {
+                    if (string.IsNullOrEmpty(entry))
+                        continue;
+
+                    if (entry.EndsWith('/'))
+                    {
+                        CollectPathsRecursive($"{trimmed}/{entry.TrimEnd('/')}", extension, result);
+                    }
+                    else if (entry.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
+                    {
+                        result.Add($"{trimmed}/{entry}");
+                    }
+                }
+                return;
+            }
+        }
+        catch
+        {
+            // Fall back to DirAccess below.
+        }
+
         var dir = DirAccess.Open(dirPath);
         if (dir == null)
-        {
-            // 目录可能不存在，静默跳过
             return;
-        }
 
         dir.ListDirBegin();
         string fileName;
@@ -108,9 +166,9 @@ public static class VfxPreloader
 
             if (dir.CurrentIsDir())
             {
-                CollectPathsRecursive(fullPath, extensionFilter, result);
+                CollectPathsRecursive(fullPath, extension, result);
             }
-            else if (fileName.EndsWith(extensionFilter.TrimStart('*')))
+            else if (fileName.EndsWith(extension, StringComparison.OrdinalIgnoreCase))
             {
                 result.Add(fullPath);
             }
@@ -118,79 +176,9 @@ public static class VfxPreloader
         dir.ListDirEnd();
     }
 
-    /// <summary>
-    /// 预加载单个场景到独立缓存
-    /// </summary>
-    private static bool PreloadScene(string path)
-    {
-        if (_preloadedPaths.Contains(path))
-            return false;
+    public static PackedScene? GetPreloadedScene(string path) =>
+        _sceneCache.TryGetValue(path, out var scene) ? scene : null;
 
-        try
-        {
-            var scene = ResourceLoader.Load<PackedScene>(path, null, ResourceLoader.CacheMode.Reuse);
-            if (scene != null)
-            {
-                _sceneCache[path] = scene;
-                _preloadedPaths.Add(path);
-                return true;
-            }
-        }
-        catch (System.Exception ex)
-        {
-            ChizuruMainFile.Logger.Warn($"[VfxPreloader] Failed to preload scene {path}: {ex.Message}");
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// 预加载单个纹理到独立缓存
-    /// </summary>
-    private static bool PreloadTexture(string path)
-    {
-        if (_preloadedPaths.Contains(path))
-            return false;
-
-        try
-        {
-            var texture = ResourceLoader.Load<Texture2D>(path, null, ResourceLoader.CacheMode.Reuse);
-            if (texture != null)
-            {
-                _textureCache[path] = texture;
-                _preloadedPaths.Add(path);
-                return true;
-            }
-        }
-        catch (System.Exception ex)
-        {
-            ChizuruMainFile.Logger.Warn($"[VfxPreloader] Failed to preload texture {path}: {ex.Message}");
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// 尝试从预加载缓存获取场景
-    /// </summary>
-    public static PackedScene? GetPreloadedScene(string path)
-    {
-        if (_sceneCache.TryGetValue(path, out var scene))
-        {
-            return scene;
-        }
-        return null;
-    }
-
-    /// <summary>
-    /// 尝试从预加载缓存获取纹理
-    /// </summary>
-    public static Texture2D? GetPreloadedTexture(string path)
-    {
-        if (_textureCache.TryGetValue(path, out var texture))
-        {
-            return texture;
-        }
-        return null;
-    }
+    public static Texture2D? GetPreloadedTexture(string path) =>
+        _textureCache.TryGetValue(path, out var texture) ? texture : null;
 }

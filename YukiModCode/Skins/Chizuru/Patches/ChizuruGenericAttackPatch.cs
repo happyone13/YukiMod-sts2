@@ -15,32 +15,19 @@ namespace chizuruCharacter.chizuruCharacterCode.Patches;
 
 /// <summary>
 /// Patch CreatureCmd.TriggerAnim：完全接管千鹤角色的攻击动画。
-/// 
-/// 核心设计：
-/// - 拦截所有 TriggerAnim 调用（单体 + 群体）
-/// - 播放原版 SFX
-/// - 增加段数到序列管理器
-/// - 等待该段动画完成后再返回
-/// - AttackCommand.Execute 会 await 这个等待，所以伤害判定和动画同步
 /// </summary>
 [HarmonyPatch(typeof(CreatureCmd), nameof(CreatureCmd.TriggerAnim))]
 public static class ChizuruTriggerAnimPatch
 {
-    /// <summary>
-    /// 解析当前攻击目标。优先从 AttackCommand.Execute Patch 记录的目标获取，
-    /// 而不是默认取第一个敌人。
-    /// </summary>
     private static Creature? ResolveAttackTarget()
     {
         var room = NCombatRoom.Instance;
         if (room == null) return null;
 
-        // 方法1：从 AttackCommand.Execute Patch 获取当前攻击目标（最准确）
         var recordedTarget = ChizuruGenericAttackPatch.GetCurrentAttackTarget();
         if (recordedTarget != null)
             return recordedTarget;
 
-        // 方法2：获取玩家当前选中的目标
         try
         {
             var playerNode = room.CreatureNodes.FirstOrDefault(c => c.Entity.IsPlayer);
@@ -66,7 +53,6 @@ public static class ChizuruTriggerAnimPatch
         }
         catch { }
 
-        // 方法3：回退到第一个活着的敌人
         var enemyNode = room.CreatureNodes.FirstOrDefault(c => !c.Entity.IsPlayer && !c.Entity.IsDead);
         if (enemyNode != null)
             return enemyNode.Entity;
@@ -89,7 +75,6 @@ public static class ChizuruTriggerAnimPatch
         if (nCreature == null || nCreature.Visuals is not ChizuruCreatureVisuals)
             return true;
 
-        // ===== 攻击动画处理 =====
         if (triggerName == "Attack" || triggerName == "AttackSingle" || triggerName == "AttackTriple")
         {
             if (UxTimeline.UxTimelineActive || YukiReplayVisuals.ShouldSkip(creature))
@@ -123,7 +108,6 @@ public static class ChizuruTriggerAnimPatch
             return false;
         }
 
-        // ===== Skill/Cast 动画处理 =====
         if (triggerName == "Cast")
         {
             __result = Task.CompletedTask;
@@ -138,93 +122,109 @@ public static class ChizuruTriggerAnimPatch
 
 /// <summary>
 /// 千鹤角色单体攻击序列管理器。
+/// 保证任何取消、结束、异常或超时路径都会无条件释放所有挂起的 TaskCompletionSource，
+/// 杜绝多段攻击（如刀上舞）或大招衔接时的永久软锁。
 /// </summary>
 public static class ChizuruAttackSequenceManager
 {
     public static bool IsInSequence => _currentSequence != null;
+    private static readonly object ManagerLock = new();
     private static AttackSequence? _currentSequence;
-    private const int SequenceTimeoutMs = 8000;
+    private const int HitWaitSafetyTimeoutMs = 4000;
 
-    /// <summary>
-    /// 自定义卡牌（如 chizuruStrike）是否正在处理攻击动画。
-    /// 当为 true 时，TriggerAnim Patch 跳过 AttackCommand 的 TriggerAnim，
-    /// 避免重复注册 hit 到序列管理器。
-    /// </summary>
     public static bool IsCustomCardHandlingAttack { get; set; }
 
     public static void RequestEndCurrentSequence()
     {
-        _currentSequence?.RequestEnd();
+        AttackSequence? seq;
+        lock (ManagerLock)
+        {
+            seq = _currentSequence;
+        }
+        seq?.RequestEnd();
+    }
+
+    public static void CancelAndReset()
+    {
+        AttackSequence? seq;
+        lock (ManagerLock)
+        {
+            seq = _currentSequence;
+            _currentSequence = null;
+        }
+        seq?.Cancel();
+        IsCustomCardHandlingAttack = false;
     }
 
     public static async Task TriggerAttackAndWaitAsync(NCreature attackerNode, Creature? target)
     {
-        var now = DateTime.Now;
-
-        if (_currentSequence != null)
+        Task waitTask;
+        lock (ManagerLock)
         {
-            var elapsed = (now - _currentSequence.LastAttackTime).TotalMilliseconds;
-            GD.Print($"[ChizuruAttackSequenceManager] Existing sequence found, elapsed={elapsed:F0}ms, timeout={SequenceTimeoutMs}ms");
-            if (elapsed < SequenceTimeoutMs)
+            if (_currentSequence != null && _currentSequence.TryAddHit(target, out var addedTask))
             {
-                var tcs = _currentSequence.AddHit(target);
-                GD.Print($"[ChizuruAttackSequenceManager] AddHit called, waiting for completion...");
-                await tcs.Task;
-                GD.Print($"[ChizuruAttackSequenceManager] Hit completed");
-                return;
+                waitTask = addedTask;
             }
             else
             {
-                GD.Print($"[ChizuruAttackSequenceManager] Sequence timed out, cancelling...");
-                _currentSequence.Cancel();
+                _currentSequence?.Cancel();
+                int expectedHitCount = ChizuruGenericAttackPatch.GetAndClearExpectedHitCount();
+                var created = new AttackSequence(attackerNode, target, expectedHitCount);
+                _currentSequence = created;
+                waitTask = created.GetHitTask(0);
             }
         }
 
-        GD.Print($"[ChizuruAttackSequenceManager] Creating new sequence for target={target?.Name ?? "null"}");
-        int expectedHitCount = ChizuruGenericAttackPatch.GetAndClearExpectedHitCount();
-        GD.Print($"[ChizuruAttackSequenceManager] Expected hit count={expectedHitCount}");
-        _currentSequence = new AttackSequence(attackerNode, target, expectedHitCount);
-        await _currentSequence.WaitForHitAsync(0);
-        GD.Print($"[ChizuruAttackSequenceManager] First hit completed");
+        await WaitWithSafetyTimeoutAsync(waitTask, "[ChizuruAttackSequenceManager]");
+    }
+
+    internal static async Task WaitWithSafetyTimeoutAsync(Task waitTask, string logPrefix)
+    {
+        try
+        {
+            await waitTask.WaitAsync(TimeSpan.FromMilliseconds(HitWaitSafetyTimeoutMs));
+        }
+        catch (TimeoutException)
+        {
+            GD.PrintErr($"{logPrefix} Hit wait exceeded safety timeout ({HitWaitSafetyTimeoutMs}ms), releasing caller to prevent softlock.");
+        }
+        catch (OperationCanceledException)
+        {
+            // Never propagate cancellation back into STS2 AttackCommand.Execute.
+        }
+        catch (Exception ex)
+        {
+            GD.PrintErr($"{logPrefix} Hit wait error: {ex.Message}");
+        }
     }
 
     public interface IAttackSequenceState
     {
+        bool ConsumePendingHit(out int hitIndex);
         bool ConsumePendingHit();
         bool IsLastHit { get; }
         int GetCurrentHitIndex();
+        int ExpectedHitCount { get; }
+        int TotalHitsSoFar { get; }
+        Creature? CurrentTarget { get; }
         bool IsCancelled { get; }
         void CompleteHit(int hitIndex);
         bool HasPendingHits { get; }
-        /// <summary>
-        /// 纯事件驱动等待新 hit。当 AddHit 被调用时返回 true；
-        /// 当 RequestEnd() 被调用时返回 false。
-        /// 无超时，完全由外部事件触发。
-        /// </summary>
         Task<bool> WaitForNewHitAsync(CancellationToken cancellationToken = default);
-        /// <summary>
-        /// 序列是否已完成准备阶段（ready + 后撤 + 冲锋）。
-        /// 用于连续攻击时跳过重复的准备动画。
-        /// </summary>
         bool HasPrepared { get; }
-        /// <summary>
-        /// 标记准备阶段已完成。
-        /// </summary>
         void MarkPrepared();
-        /// <summary>
-        /// 请求结束序列。会唤醒 WaitForNewHitAsync 并使其返回 false。
-        /// </summary>
         void RequestEnd();
     }
 
-    private class AttackSequence : IAttackSequenceState
+    private sealed class AttackSequence : IAttackSequenceState
     {
         private readonly NCreature _attackerNode;
         private Creature? _target;
         private bool _isCancelled;
+        private bool _isClosed;
         private int _pendingHits = 1;
         private int _totalHits = 1;
-        private int _completedHits = 0;
+        private int _nextConsumeIndex = 0;
         private bool _newHitAdded = false;
         private TaskCompletionSource<bool>? _newHitSignal;
         private readonly List<TaskCompletionSource> _hitCompletionSources = new();
@@ -233,61 +233,70 @@ public static class ChizuruAttackSequenceManager
         private bool _endRequested = false;
         private readonly int _expectedHitCount;
 
-        public DateTime LastAttackTime { get; private set; }
-
         public AttackSequence(NCreature attackerNode, Creature? target, int expectedHitCount)
         {
             _attackerNode = attackerNode;
             _target = target;
             _expectedHitCount = expectedHitCount > 0 ? expectedHitCount : 1;
-            LastAttackTime = DateTime.Now;
-            _hitCompletionSources.Add(new TaskCompletionSource());
+            _hitCompletionSources.Add(new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously));
             _ = PlayAttackSequenceAsync();
         }
 
-        public TaskCompletionSource AddHit(Creature? target)
+        public bool TryAddHit(Creature? target, out Task hitTask)
         {
             lock (_lock)
             {
-                if (_isCancelled) return new TaskCompletionSource();
+                if (_isCancelled || _isClosed)
+                {
+                    hitTask = Task.CompletedTask;
+                    return false;
+                }
+
                 if (target != null) _target = target;
-                LastAttackTime = DateTime.Now;
                 _pendingHits++;
                 _totalHits++;
-                _newHitAdded = true;  // 标记有新的 hit 加入
-                _endRequested = false; // 重置结束请求（新 hit 到来，不应该结束）
-                // 通知等待的循环有新的 hit 加入
+                _newHitAdded = true;
+                _endRequested = false;
                 _newHitSignal?.TrySetResult(true);
                 _newHitSignal = null;
-                var tcs = new TaskCompletionSource();
+                var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 _hitCompletionSources.Add(tcs);
-                return tcs;
+                hitTask = tcs.Task;
+                return true;
             }
         }
 
-        public async Task WaitForHitAsync(int hitIndex)
+        public Task GetHitTask(int hitIndex)
         {
-            TaskCompletionSource? tcs;
             lock (_lock)
             {
-                if (hitIndex < _hitCompletionSources.Count)
-                    tcs = _hitCompletionSources[hitIndex];
-                else
-                    return;
+                if (hitIndex >= 0 && hitIndex < _hitCompletionSources.Count)
+                    return _hitCompletionSources[hitIndex].Task;
+                return Task.CompletedTask;
             }
-            await tcs.Task;
         }
 
         public void CompleteHit(int hitIndex)
         {
             lock (_lock)
             {
-                if (hitIndex < _hitCompletionSources.Count)
+                if (hitIndex >= 0 && hitIndex < _hitCompletionSources.Count)
                 {
                     _hitCompletionSources[hitIndex].TrySetResult();
-                    _completedHits = Math.Max(_completedHits, hitIndex + 1);
                 }
             }
+        }
+
+        private void CompleteAllPendingLocked()
+        {
+            for (int i = 0; i < _hitCompletionSources.Count; i++)
+            {
+                _hitCompletionSources[i].TrySetResult();
+            }
+            _pendingHits = 0;
+            _newHitAdded = false;
+            _newHitSignal?.TrySetResult(false);
+            _newHitSignal = null;
         }
 
         public void Cancel()
@@ -295,13 +304,13 @@ public static class ChizuruAttackSequenceManager
             lock (_lock)
             {
                 _isCancelled = true;
-                _pendingHits = 0;
-                _newHitAdded = false;
-                foreach (var tcs in _hitCompletionSources)
-                    tcs.TrySetCanceled();
-                // 同时取消正在等待新 hit 的信号
-                _newHitSignal?.TrySetResult(false);
-                _newHitSignal = null;
+                _isClosed = true;
+                // Resolve with TrySetResult (NOT TrySetCanceled) so STS2 card execution never aborts mid-action.
+                CompleteAllPendingLocked();
+            }
+
+            lock (ManagerLock)
+            {
                 if (_currentSequence == this)
                     _currentSequence = null;
             }
@@ -311,42 +320,54 @@ public static class ChizuruAttackSequenceManager
         {
             try
             {
-                GD.Print($"[ChizuruAttackSequenceManager] PlayAttackSequenceAsync starting...");
                 await ChizuruAttackAnimator.PlayMultiHitSequenceAsync(_attackerNode, _target, this);
-                GD.Print($"[ChizuruAttackSequenceManager] PlayAttackSequenceAsync completed, calling EndSequence");
-                EndSequence();
             }
             catch (Exception ex)
             {
                 GD.PrintErr($"[chizuruCharacter] Attack sequence error: {ex.Message}");
+            }
+            finally
+            {
                 EndSequence();
             }
         }
 
-        public bool ConsumePendingHit()
+        public bool ConsumePendingHit(out int hitIndex)
         {
             lock (_lock)
             {
-                if (_pendingHits > 0)
+                if (_pendingHits > 0 && _nextConsumeIndex < _hitCompletionSources.Count)
                 {
+                    hitIndex = _nextConsumeIndex++;
                     _pendingHits--;
-                    _newHitAdded = false;  // 消耗 hit 后重置标志
+                    _newHitAdded = false;
                     return true;
                 }
-                // _pendingHits 为 0 但 _newHitAdded 仍为 true 时（异常退出导致），重置标志防止死循环
                 if (_newHitAdded)
-                {
                     _newHitAdded = false;
-                }
+                hitIndex = _nextConsumeIndex;
                 return false;
             }
         }
 
-        public bool IsLastHit => _pendingHits <= 0 && !_newHitAdded;
-        public int GetCurrentHitIndex() => _totalHits - _pendingHits;
-        public bool IsCancelled => _isCancelled;
-        public bool HasPendingHits => _pendingHits > 0;
-        public bool HasPrepared => _hasPrepared;
+        public bool ConsumePendingHit() => ConsumePendingHit(out _);
+
+        public bool IsLastHit
+        {
+            get { lock (_lock) { return _pendingHits <= 0 && !_newHitAdded; } }
+        }
+
+        public int GetCurrentHitIndex()
+        {
+            lock (_lock) { return _nextConsumeIndex; }
+        }
+
+        public int ExpectedHitCount => _expectedHitCount;
+        public int TotalHitsSoFar { get { lock (_lock) { return _totalHits; } } }
+        public Creature? CurrentTarget { get { lock (_lock) { return _target; } } }
+        public bool IsCancelled { get { lock (_lock) { return _isCancelled; } } }
+        public bool HasPendingHits { get { lock (_lock) { return _pendingHits > 0; } } }
+        public bool HasPrepared { get { lock (_lock) { return _hasPrepared; } } }
 
         public void MarkPrepared()
         {
@@ -366,64 +387,57 @@ public static class ChizuruAttackSequenceManager
         public async Task<bool> WaitForNewHitAsync(CancellationToken cancellationToken = default)
         {
             TaskCompletionSource<bool>? tcs;
+            bool expectMoreFromSameAttack;
             lock (_lock)
             {
-                if (_isCancelled || _endRequested) return false;
+                if (_isCancelled || _endRequested || _isClosed) return false;
                 if (_pendingHits > 0 || _newHitAdded) return true;
 
-                if (_target != null && _target.IsDead)
+                expectMoreFromSameAttack = _totalHits < _expectedHitCount;
+                // Only fast-exit on dead target when we are NOT in the middle of a multi-hit AttackCommand.
+                if (!expectMoreFromSameAttack && _target != null && _target.IsDead)
                     return false;
 
-                _newHitSignal = new TaskCompletionSource<bool>();
+                _newHitSignal = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                 tcs = _newHitSignal;
             }
-            if (tcs != null)
+
+            const int maxRetries = 2;
+            int waitMs = expectMoreFromSameAttack ? 250 : 140;
+            for (int retry = 0; retry <= maxRetries; retry++)
             {
-                const int maxRetries = 2;
-                for (int retry = 0; retry <= maxRetries; retry++)
+                try
+                {
+                    return await tcs.Task.WaitAsync(TimeSpan.FromMilliseconds(waitMs), cancellationToken);
+                }
+                catch (TimeoutException)
                 {
                     try
                     {
-                        // 事件驱动 + 短超时
-                        // 连续攻击时 AddHit 会立即唤醒（零延迟）
-                        return await tcs.Task.WaitAsync(TimeSpan.FromMilliseconds(200), cancellationToken);
-                    }
-                    catch (TimeoutException)
-                    {
-                        // 超时后检查 ActionQueue：如果队列不为空，说明还有卡牌在处理，继续等待
-                        try
+                        var actionQueueSet = MegaCrit.Sts2.Core.Runs.RunManager.Instance?.ActionQueueSet;
+                        if (actionQueueSet != null && !actionQueueSet.IsEmpty)
                         {
-                            var actionQueueSet = MegaCrit.Sts2.Core.Runs.RunManager.Instance?.ActionQueueSet;
-                            if (actionQueueSet != null && !actionQueueSet.IsEmpty)
+                            lock (_lock)
                             {
-                                // 队列不为空，还有卡牌在处理，重新创建等待信号
-                                lock (_lock)
-                                {
-                                    if (_isCancelled || _endRequested) return false;
-                                    _newHitSignal = new TaskCompletionSource<bool>();
-                                    tcs = _newHitSignal;
-                                }
-                                continue; // 重试
+                                if (_isCancelled || _endRequested || _isClosed) return false;
+                                if (_pendingHits > 0 || _newHitAdded) return true;
+                                _newHitSignal = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                                tcs = _newHitSignal;
                             }
+                            continue;
                         }
-                        catch (Exception)
-                        {
-                            // 异常时保守处理
-                        }
+                    }
+                    catch { }
 
-                        // 队列为空，没有更多卡牌
-                        return false;
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        return false;
-                    }
+                    return false;
                 }
-
-                // 重试次数用完，结束序列
-                return false;
+                catch (OperationCanceledException)
+                {
+                    return false;
+                }
             }
-            return true;
+
+            return false;
         }
 
         private int _endSequenceRetryCount = 0;
@@ -431,31 +445,34 @@ public static class ChizuruAttackSequenceManager
 
         private void EndSequence()
         {
+            bool shouldRestart = false;
             lock (_lock)
             {
-                // 如果序列已被取消或请求结束，不再重新启动，直接清理
-                if (_isCancelled || _endRequested)
-                {
-                    if (_currentSequence == this)
-                        _currentSequence = null;
-                    return;
-                }
-
-                // 如果有新的 hit 加入（AddHit 在序列结束时调用），重新启动动画序列
-                // 但限制重试次数，防止 PlayMultiHitSequenceAsync 早期返回导致无限递归
-                if ((_pendingHits > 0 || _newHitAdded) && _endSequenceRetryCount < MaxEndSequenceRetries)
+                if (!_isCancelled && !_endRequested && !_isClosed &&
+                    (_pendingHits > 0 || _newHitAdded) &&
+                    _endSequenceRetryCount < MaxEndSequenceRetries)
                 {
                     _endSequenceRetryCount++;
                     _newHitAdded = false;
-                    _ = PlayAttackSequenceAsync();
-                    return;
+                    shouldRestart = true;
                 }
-                
-                // 没有 pending hit 或重试次数用尽，请求结束序列
-                // 这会唤醒 WaitForNewHitAsync 使其返回 false
-                RequestEnd();
-                
-                // 序列已结束，清理 _currentSequence 防止被错误复用
+                else
+                {
+                    _isClosed = true;
+                    _endRequested = true;
+                    // Guarantee ZERO orphaned TCS waiters on exit!
+                    CompleteAllPendingLocked();
+                }
+            }
+
+            if (shouldRestart)
+            {
+                _ = PlayAttackSequenceAsync();
+                return;
+            }
+
+            lock (ManagerLock)
+            {
                 if (_currentSequence == this)
                     _currentSequence = null;
             }
@@ -469,39 +486,48 @@ public static class ChizuruAttackSequenceManager
 
 /// <summary>
 /// 千鹤角色群体攻击序列管理器。
-/// 与单体攻击管理器类似，但播放 ug_all_attack_1 动画。
 /// </summary>
 public static class ChizuruAllEnemiesSequenceManager
 {
     public static bool IsInSequence => _currentSequence != null;
+    private static readonly object ManagerLock = new();
     private static AllEnemiesSequence? _currentSequence;
-    private const int SequenceTimeoutMs = 8000;
+
+    public static void CancelAndReset()
+    {
+        AllEnemiesSequence? seq;
+        lock (ManagerLock)
+        {
+            seq = _currentSequence;
+            _currentSequence = null;
+        }
+        seq?.Cancel();
+    }
 
     public static async Task TriggerAttackAndWaitAsync(NCreature attackerNode)
     {
-        var now = DateTime.Now;
-
-        if (_currentSequence != null)
+        Task waitTask;
+        lock (ManagerLock)
         {
-            var elapsed = (now - _currentSequence.LastAttackTime).TotalMilliseconds;
-            if (elapsed < SequenceTimeoutMs)
+            if (_currentSequence != null && _currentSequence.TryAddHit(out var addedTask))
             {
-                var tcs = _currentSequence.AddHit();
-                await tcs.Task;
-                return;
+                waitTask = addedTask;
             }
             else
             {
-                _currentSequence.Cancel();
+                _currentSequence?.Cancel();
+                var created = new AllEnemiesSequence(attackerNode);
+                _currentSequence = created;
+                waitTask = created.GetHitTask(0);
             }
         }
 
-        _currentSequence = new AllEnemiesSequence(attackerNode);
-        await _currentSequence.WaitForHitAsync(0);
+        await ChizuruAttackSequenceManager.WaitWithSafetyTimeoutAsync(waitTask, "[ChizuruAllEnemiesSequenceManager]");
     }
 
     public interface IAllEnemiesSequenceState
     {
+        bool ConsumePendingHit(out int hitIndex);
         bool ConsumePendingHit();
         bool IsLastHit { get; }
         int GetCurrentHitIndex();
@@ -509,61 +535,57 @@ public static class ChizuruAllEnemiesSequenceManager
         void CompleteHit(int hitIndex);
     }
 
-    private class AllEnemiesSequence : IAllEnemiesSequenceState
+    private sealed class AllEnemiesSequence : IAllEnemiesSequenceState
     {
         private readonly NCreature _attackerNode;
         private bool _isCancelled;
+        private bool _isClosed;
         private int _pendingHits = 1;
-        private int _totalHits = 1;
-        private int _completedHits = 0;
+        private int _nextConsumeIndex = 0;
         private readonly List<TaskCompletionSource> _hitCompletionSources = new();
         private readonly object _lock = new();
-
-        public DateTime LastAttackTime { get; private set; }
 
         public AllEnemiesSequence(NCreature attackerNode)
         {
             _attackerNode = attackerNode;
-            LastAttackTime = DateTime.Now;
-            _hitCompletionSources.Add(new TaskCompletionSource());
+            _hitCompletionSources.Add(new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously));
             _ = PlayAttackSequenceAsync();
         }
 
-        public TaskCompletionSource AddHit()
+        public bool TryAddHit(out Task hitTask)
         {
             lock (_lock)
             {
-                if (_isCancelled) return new TaskCompletionSource();
-                LastAttackTime = DateTime.Now;
+                if (_isCancelled || _isClosed)
+                {
+                    hitTask = Task.CompletedTask;
+                    return false;
+                }
                 _pendingHits++;
-                _totalHits++;
-                var tcs = new TaskCompletionSource();
+                var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 _hitCompletionSources.Add(tcs);
-                return tcs;
+                hitTask = tcs.Task;
+                return true;
             }
         }
 
-        public async Task WaitForHitAsync(int hitIndex)
+        public Task GetHitTask(int hitIndex)
         {
-            TaskCompletionSource? tcs;
             lock (_lock)
             {
-                if (hitIndex < _hitCompletionSources.Count)
-                    tcs = _hitCompletionSources[hitIndex];
-                else
-                    return;
+                if (hitIndex >= 0 && hitIndex < _hitCompletionSources.Count)
+                    return _hitCompletionSources[hitIndex].Task;
+                return Task.CompletedTask;
             }
-            await tcs.Task;
         }
 
         public void CompleteHit(int hitIndex)
         {
             lock (_lock)
             {
-                if (hitIndex < _hitCompletionSources.Count)
+                if (hitIndex >= 0 && hitIndex < _hitCompletionSources.Count)
                 {
                     _hitCompletionSources[hitIndex].TrySetResult();
-                    _completedHits = Math.Max(_completedHits, hitIndex + 1);
                 }
             }
         }
@@ -573,9 +595,14 @@ public static class ChizuruAllEnemiesSequenceManager
             lock (_lock)
             {
                 _isCancelled = true;
+                _isClosed = true;
                 _pendingHits = 0;
-                foreach (var tcs in _hitCompletionSources)
-                    tcs.TrySetCanceled();
+                for (int i = 0; i < _hitCompletionSources.Count; i++)
+                    _hitCompletionSources[i].TrySetResult();
+            }
+
+            lock (ManagerLock)
+            {
                 if (_currentSequence == this)
                     _currentSequence = null;
             }
@@ -586,39 +613,50 @@ public static class ChizuruAllEnemiesSequenceManager
             try
             {
                 await ChizuruAttackAnimator.PlayAllEnemiesSequenceAsync(_attackerNode, this);
-                EndSequence();
             }
             catch (Exception ex)
             {
                 GD.PrintErr($"[chizuruCharacter] All enemies sequence error: {ex.Message}");
+            }
+            finally
+            {
                 EndSequence();
             }
         }
 
-        public bool ConsumePendingHit()
+        public bool ConsumePendingHit(out int hitIndex)
         {
             lock (_lock)
             {
-                if (_pendingHits > 0)
+                if (_pendingHits > 0 && _nextConsumeIndex < _hitCompletionSources.Count)
                 {
+                    hitIndex = _nextConsumeIndex++;
                     _pendingHits--;
                     return true;
                 }
+                hitIndex = _nextConsumeIndex;
                 return false;
             }
         }
 
-        public bool IsLastHit => _pendingHits <= 0;
-        public int GetCurrentHitIndex() => _totalHits - _pendingHits;
-        public bool IsCancelled => _isCancelled;
+        public bool ConsumePendingHit() => ConsumePendingHit(out _);
+        public bool IsLastHit { get { lock (_lock) { return _pendingHits <= 0; } } }
+        public int GetCurrentHitIndex() { lock (_lock) { return _nextConsumeIndex; } }
+        public bool IsCancelled { get { lock (_lock) { return _isCancelled; } } }
 
         private void EndSequence()
         {
             lock (_lock)
             {
                 _isCancelled = true;
-                foreach (var tcs in _hitCompletionSources)
-                    tcs.TrySetResult();
+                _isClosed = true;
+                _pendingHits = 0;
+                for (int i = 0; i < _hitCompletionSources.Count; i++)
+                    _hitCompletionSources[i].TrySetResult();
+            }
+
+            lock (ManagerLock)
+            {
                 if (_currentSequence == this)
                     _currentSequence = null;
             }
@@ -640,31 +678,21 @@ public static class ChizuruGenericAttackPatch
     public static bool IsAllEnemiesAttack => _isAllEnemiesAttack;
     private static bool _isAllEnemiesAttack;
 
-    public static bool IsAllEnemiesAttackActive()
-    {
-        // 只有显式标记的群体攻击才返回 true
-        // 不再使用时间窗口，避免单体攻击被误判为群体攻击
-        return _isAllEnemiesAttack;
-    }
+    public static bool IsAllEnemiesAttackActive() => _isAllEnemiesAttack;
 
     public static void SetAllEnemiesAttack(bool value)
     {
         _isAllEnemiesAttack = value;
     }
 
-    private static DateTime _lastAllEnemiesCardTime = DateTime.MinValue;
-    private const int AllEnemiesTimeWindowMs = 10000;
-
     public static void RecordAllEnemiesCard()
     {
-        _lastAllEnemiesCardTime = DateTime.Now;
         _isAllEnemiesAttack = true;
     }
 
     public static void ClearAllEnemiesAttack()
     {
         _isAllEnemiesAttack = false;
-        _lastAllEnemiesCardTime = DateTime.MinValue;
     }
 
     public static void SetAllEnemiesHitCount(int hitCount)
@@ -689,10 +717,9 @@ public static class ChizuruGenericAttackPatch
         return count;
     }
 
-    // 当前攻击目标（由 AttackCommand.Execute Patch 设置，TriggerAnim Patch 读取）
     private static Creature? _currentAttackTarget;
     private static DateTime _currentAttackTargetSetTime = DateTime.MinValue;
-    private const int AttackTargetTimeoutMs = 5000; // 5秒超时
+    private const int AttackTargetTimeoutMs = 5000;
 
     public static void SetCurrentAttackTarget(Creature target)
     {
@@ -700,9 +727,17 @@ public static class ChizuruGenericAttackPatch
         _currentAttackTargetSetTime = DateTime.Now;
     }
 
+    public static void ResetTransientState()
+    {
+        _isAllEnemiesAttack = false;
+        _allEnemiesHitCount = 1;
+        _expectedHitCount = 0;
+        _currentAttackTarget = null;
+        _currentAttackTargetSetTime = DateTime.MinValue;
+    }
+
     public static Creature? GetCurrentAttackTarget()
     {
-        // 检查目标是否超时
         var elapsed = (DateTime.Now - _currentAttackTargetSetTime).TotalMilliseconds;
         if (elapsed > AttackTargetTimeoutMs)
         {
@@ -710,7 +745,6 @@ public static class ChizuruGenericAttackPatch
             return null;
         }
 
-        // 检查目标是否仍然存活
         if (_currentAttackTarget != null && (_currentAttackTarget.IsDead || _currentAttackTarget.IsPlayer))
         {
             _currentAttackTarget = null;
@@ -725,7 +759,6 @@ public static class ChizuruGenericAttackPatch
         if (__instance?.Visuals is not ChizuruCreatureVisuals)
             return true;
 
-        // ===== 攻击动画拦截 =====
         if (trigger == "Attack" || trigger == "AttackSingle" || trigger == "AttackTriple")
         {
             if (SaveManager.Instance.PrefsSave.FastMode == FastModeType.Instant)
@@ -735,11 +768,9 @@ public static class ChizuruGenericAttackPatch
             if (visuals == null || !visuals.HasSpineAnimation)
                 return true;
 
-            // 所有攻击动画都已被 TriggerAnim Patch 接管
             return false;
         }
 
-        // ===== 受击动画：播放千鹤受击语音 =====
         if (trigger == "Hit")
         {
             ChizuruAudioService.TryPlayHitVoice();

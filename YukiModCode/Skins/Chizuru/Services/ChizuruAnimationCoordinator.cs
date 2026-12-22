@@ -1,3 +1,5 @@
+using chizuruCharacter.chizuruCharacterCode.Patches;
+using chizuruCharacter.chizuruCharacterCode.Timeline;
 using Godot;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Runs;
@@ -206,7 +208,7 @@ public static class ChizuruAnimationCoordinator
                 if (_currentAnimation == AnimationType.None)
                 {
                     _currentAnimation = AnimationType.Attack;
-                    _animationCompletion = new TaskCompletionSource();
+                    _animationCompletion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
                     // 取消待执行的收尾（新动画开始，不需要收尾了）
                     CancelPendingFinishing();
@@ -261,13 +263,12 @@ public static class ChizuruAnimationCoordinator
                 if (_currentAnimation == AnimationType.None)
                 {
                     _currentAnimation = AnimationType.Skill;
-                    _animationCompletion = new TaskCompletionSource();
+                    _animationCompletion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
                     // 衔接优化：攻击→Skill，设置 skipReadyPhase
                     if (_previousAnimationType == AnimationType.Attack)
                     {
                         _skipReadyPhase = true;
-                        GD.Print("[ChizuruAnimationCoordinator] Attack→Skill transition: skipReadyPhase=true");
                     }
 
                     // 取消待执行的收尾（新动画开始，不需要收尾了）
@@ -309,16 +310,18 @@ public static class ChizuruAnimationCoordinator
     /// </summary>
     public static void EndAttack(FinishingType finishingType = FinishingType.Attack, NCreature? casterNode = null)
     {
+        TaskCompletionSource? completionToRelease = null;
         lock (_lock)
         {
             if (_currentAnimation == AnimationType.Attack)
             {
                 _currentAnimation = AnimationType.None;
                 _previousAnimationType = AnimationType.Attack;
-                _animationCompletion?.TrySetResult();
+                completionToRelease = _animationCompletion;
                 _animationCompletion = null;
             }
         }
+        completionToRelease?.TrySetResult();
 
         // 设置收尾类型并启动异步收尾
         if (finishingType != FinishingType.None && casterNode != null)
@@ -335,16 +338,18 @@ public static class ChizuruAnimationCoordinator
     /// </summary>
     public static void EndSkill(FinishingType finishingType = FinishingType.OffensiveSkill, NCreature? casterNode = null)
     {
+        TaskCompletionSource? completionToRelease = null;
         lock (_lock)
         {
             if (_currentAnimation == AnimationType.Skill)
             {
                 _currentAnimation = AnimationType.None;
                 _previousAnimationType = AnimationType.Skill;
-                _animationCompletion?.TrySetResult();
+                completionToRelease = _animationCompletion;
                 _animationCompletion = null;
             }
         }
+        completionToRelease?.TrySetResult();
 
         // 设置收尾类型并启动异步收尾
         if (finishingType != FinishingType.None && casterNode != null)
@@ -360,14 +365,16 @@ public static class ChizuruAnimationCoordinator
     /// </summary>
     public static void ForceEndAnimation()
     {
+        TaskCompletionSource? completionToRelease;
         lock (_lock)
         {
             _currentAnimation = AnimationType.None;
             _previousAnimationType = AnimationType.None;
             _skipReadyPhase = false;
-            _animationCompletion?.TrySetResult();
+            completionToRelease = _animationCompletion;
             _animationCompletion = null;
         }
+        completionToRelease?.TrySetResult();
         CancelPendingFinishing();
     }
 
@@ -376,6 +383,13 @@ public static class ChizuruAnimationCoordinator
     /// </summary>
     public static void OnCombatEnd()
     {
+        ChizuruCameraShake.StopAllShakes();
+        ChizuruAttackSequenceManager.CancelAndReset();
+        ChizuruAllEnemiesSequenceManager.CancelAndReset();
+        ChizuruSkillSequenceManager.CancelAndReset();
+        ChizuruDefenseSequenceManager.CancelAndReset();
+        ChizuruGenericAttackPatch.ResetTransientState();
+        UxTimeline.UxTimelineActive = false;
         ForceEndAnimation();
         ChizuruAttackAnimator.ClearOriginalPositionCache();
     }

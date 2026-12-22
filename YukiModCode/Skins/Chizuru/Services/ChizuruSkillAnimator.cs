@@ -1,5 +1,6 @@
 using chizuruCharacter.chizuruCharacterCode.Patches;
 using chizuruCharacter.chizuruCharacterCode.Settings;
+using chizuruCharacter.chizuruCharacterCode.Timeline;
 using chizuruCharacter.chizuruCharacterCode.Vfx;
 using chizuruCharacter.chizuruCharacterCode.Vfx.Builders;
 using Godot;
@@ -120,6 +121,35 @@ public static class ChizuruSkillAnimator
     private static PackedScene? _cachedTargetB;
     private static PackedScene? _cachedTargetGlow;
     private static PackedScene? _cachedTargetGlow1;
+
+    internal static void ClearCachedAssets()
+    {
+        _cachedIdleB = null;
+        _cachedIdleF = null;
+        _cachedShieldB = null;
+        _cachedShieldB2 = null;
+        _cachedShieldF1 = null;
+        _cachedShieldF2 = null;
+        _cachedBIdleToIdleB = null;
+        _cachedBIdleToIdleF = null;
+        _cachedIdleToBIdleParticles = null;
+        _cachedBIdleToIdleParticles = null;
+        _cachedU1AttackPlayPati1 = null;
+        _cachedU1AttackPlayPati2 = null;
+        _cachedU1AttackReadyPati1 = null;
+        _cachedU1AttackTargetPati1 = null;
+        _cachedDebuffResistShadow = null;
+        _cachedReady1 = null;
+        _cachedReadyF = null;
+        _cachedReadyGlow = null;
+        _cachedPlayF = null;
+        _cachedPlayB = null;
+        _cachedPlayGlow = null;
+        _cachedTargetF = null;
+        _cachedTargetB = null;
+        _cachedTargetGlow = null;
+        _cachedTargetGlow1 = null;
+    }
 
     /// <summary>
     /// 根据 TargetType 选择并播放对应的 Skill 动画时间轴。
@@ -364,14 +394,13 @@ public static class ChizuruSkillAnimator
                 sequenceState.MarkPrepared();
             }
 
-            // ===== Skill 循环（事件驱动，循环播放 u2_buff_play + play_b VFX）=====
-            var hitIndex = sequenceState.GetCurrentHitIndex();
+            // ===== Skill 循环（原子消耗精确 hitIndex，循环播放 u2_buff_play + play_b VFX）=====
             while (true)
             {
                 if (sequenceState.IsCancelled) break;
 
                 // 尝试消耗一段 Skill
-                if (!sequenceState.ConsumePendingHit())
+                if (!sequenceState.ConsumePendingHit(out int hitIndex))
                 {
                     if (sequenceState.IsLastHit)
                     {
@@ -406,8 +435,6 @@ public static class ChizuruSkillAnimator
 
                 if (sequenceState.IsCancelled) break;
 
-                hitIndex++;
-
                 // 小段间隔
                 if (!sequenceState.IsLastHit)
                 {
@@ -415,33 +442,22 @@ public static class ChizuruSkillAnimator
                 }
             }
 
-            if (sequenceState.IsCancelled)
-            {
-                // 取消时清理已生成的 VFX
-                QueueFreeVfx(ready1);
-                QueueFreeVfx(playF);
-                QueueFreeVfx(playGlow);
-                return;
-            }
-
-            // 返回前检查：是否有新 hit 在收尾动画开始前加入
-            if (sequenceState.HasPendingHits)
+            if (sequenceState.IsCancelled || sequenceState.HasPendingHits)
             {
                 return;
             }
-
-            // 循环结束后，不播放收尾动画，由 Coordinator 统一管理
-            // 收尾 = b_idle_to_idle + target VFX + glow VFX + b_idle_to_idle VFX + idle
-            // 清理所有 VFX
-            QueueFreeVfx(ready1);
-            QueueFreeVfx(playF);
-            QueueFreeVfx(playGlow);
 
             // 不调用 EndSkill()，锁由 SkillSequence.PlaySkillSequenceAsync() 统一管理
         }
         catch (Exception ex)
         {
             GD.PrintErr($"[ChizuruSkillAnimator] PlaySelfBuffSequenceAsync error: {ex.Message}");
+        }
+        finally
+        {
+            QueueFreeVfx(ready1);
+            QueueFreeVfx(playF);
+            QueueFreeVfx(playGlow);
         }
     }
 
@@ -594,6 +610,9 @@ public static class ChizuruSkillAnimator
         Node? shieldB2 = null;
         Node? shieldF1 = null;
         Node? shieldF2 = null;
+        Node? bIdleToIdleB = null;
+        Node? bIdleToIdleF = null;
+        bool skillLockReleased = false;
 
         try
         {
@@ -625,24 +644,17 @@ public static class ChizuruSkillAnimator
                 sequenceState.MarkPrepared();
             }
 
-            // ===== 防御循环（事件驱动，循环播放 defense_play）=====
-            var hitIndex = sequenceState.GetCurrentHitIndex();
-            GD.Print($"[ChizuruSkillAnimator] Defense loop starting, hitIndex={hitIndex}, HasPendingHits={sequenceState.HasPendingHits}");
+            // ===== 防御循环（原子消耗精确 hitIndex，循环播放 defense_play）=====
             while (true)
             {
                 if (sequenceState.IsCancelled)
-                {
-                    GD.Print($"[ChizuruSkillAnimator] Defense loop cancelled");
                     break;
-                }
 
-                if (!sequenceState.ConsumePendingHit())
+                if (!sequenceState.ConsumePendingHit(out int hitIndex))
                 {
                     if (sequenceState.IsLastHit)
                     {
-                        GD.Print($"[ChizuruSkillAnimator] Defense loop: IsLastHit=true, waiting for new hit...");
                         var hasNewHit = await sequenceState.WaitForNewHitAsync();
-                        GD.Print($"[ChizuruSkillAnimator] Defense loop: WaitForNewHitAsync returned {hasNewHit}");
                         if (!hasNewHit) break;
                         continue;
                     }
@@ -650,8 +662,6 @@ public static class ChizuruSkillAnimator
                     await Task.Delay(20);
                     continue;
                 }
-
-                GD.Print($"[ChizuruSkillAnimator] Defense loop: playing defense_play for hitIndex={hitIndex}");
 
                 // 循环播放 defense_play Spine（覆盖上一段）
                 PlaySpineAnimation(casterNode, "defense_play", loop: false);
@@ -701,23 +711,17 @@ public static class ChizuruSkillAnimator
 
                 // 动画完成后释放锁，让当前防御卡完成执行
                 // 下一张防御卡可以通过 AddHit 进入序列
-                GD.Print($"[ChizuruSkillAnimator] Defense loop: CompleteHit({hitIndex})");
                 sequenceState.CompleteHit(hitIndex);
-
-                hitIndex++;
             }
 
-            GD.Print($"[ChizuruSkillAnimator] Defense loop ended, hitIndex={hitIndex}, IsCancelled={sequenceState.IsCancelled}");
-
             // 循环结束（无新段）→ 收尾
-            if (!sequenceState.IsCancelled)
+            if (!sequenceState.IsCancelled && !sequenceState.HasPendingHits)
             {
-                GD.Print($"[ChizuruSkillAnimator] Defense: entering cleanup phase");
                 // defense_play 结束 → b_idle_to_idle → idle loop
                 PlaySpineAnimation(casterNode, "b_idle_to_idle", loop: false, mixDuration: 0.167f);
 
-                var bIdleToIdleB = SpawnVfx(room, VfxBIdleToIdleB, ref _cachedBIdleToIdleB, casterPos);
-                var bIdleToIdleF = SpawnVfx(room, VfxBIdleToIdleF, ref _cachedBIdleToIdleF, casterPos);
+                bIdleToIdleB = SpawnVfx(room, VfxBIdleToIdleB, ref _cachedBIdleToIdleB, casterPos);
+                bIdleToIdleF = SpawnVfx(room, VfxBIdleToIdleF, ref _cachedBIdleToIdleF, casterPos);
                 PlayAnimation(bIdleToIdleB);
                 PlayAnimation(bIdleToIdleF);
 
@@ -727,34 +731,39 @@ public static class ChizuruSkillAnimator
 
                 // === 在收尾动画开始时释放锁，让下一张牌可以开始 ===
                 ChizuruAnimationCoordinator.EndSkill();
+                skillLockReleased = true;
 
                 await Task.Delay((int)(durBIdleToIdle * 1000));
 
-                PlaySpineAnimation(casterNode, "idle", loop: true);
+                // 仅当期间没有新动画抢占时才切回 idle，防止覆盖后续卡牌动画
+                if (!sequenceState.IsCancelled &&
+                    !ChizuruAnimationCoordinator.IsAttackPlaying &&
+                    !ChizuruAnimationCoordinator.IsSkillPlaying &&
+                    !UxTimeline.UxTimelineActive)
+                {
+                    PlaySpineAnimation(casterNode, "idle", loop: true);
+                }
 
                 // 等待 VFX 残留（467ms），满足 1634ms VFX 清理完毕
                 await Task.Delay((int)(durDefenseReady * 1000));
-
-                // 清理 VFX
-                QueueFreeVfx(shieldB);
-                QueueFreeVfx(shieldB2);
-                QueueFreeVfx(shieldF1);
-                QueueFreeVfx(shieldF2);
-                QueueFreeVfx(bIdleToIdleB);
-                QueueFreeVfx(bIdleToIdleF);
-                GD.Print($"[ChizuruSkillAnimator] Defense: cleanup completed");
-            }
-            else
-            {
-                // 如果被取消，也要释放锁
-                GD.Print($"[ChizuruSkillAnimator] Defense: cancelled, releasing skill lock");
-                ChizuruAnimationCoordinator.EndSkill();
             }
         }
         catch (Exception ex)
         {
             GD.PrintErr($"[ChizuruSkillAnimator] PlayDefenseSequenceAsync error: {ex.Message}\n{ex.StackTrace}");
-            ChizuruAnimationCoordinator.EndSkill();
+        }
+        finally
+        {
+            QueueFreeVfx(shieldB);
+            QueueFreeVfx(shieldB2);
+            QueueFreeVfx(shieldF1);
+            QueueFreeVfx(shieldF2);
+            QueueFreeVfx(bIdleToIdleB);
+            QueueFreeVfx(bIdleToIdleF);
+            if (!skillLockReleased)
+            {
+                ChizuruAnimationCoordinator.EndSkill();
+            }
         }
     }
 
@@ -1162,14 +1171,13 @@ public static class ChizuruSkillAnimator
                 sequenceState.MarkPrepared();
             }
 
-            // ===== Skill 循环（事件驱动，循环播放 u1_attack_play + play VFX + target_2 VFX）=====
-            var hitIndex = sequenceState.GetCurrentHitIndex();
+            // ===== Skill 循环（原子消耗精确 hitIndex，循环播放 u1_attack_play + play VFX + target_2 VFX）=====
             while (true)
             {
                 if (sequenceState.IsCancelled) break;
 
                 // 尝试消耗一段 Skill
-                if (!sequenceState.ConsumePendingHit())
+                if (!sequenceState.ConsumePendingHit(out int hitIndex))
                 {
                     if (sequenceState.IsLastHit)
                     {
@@ -1218,24 +1226,16 @@ public static class ChizuruSkillAnimator
                         // 清理当前 target_2 VFX，继续循环
                         QueueFreeVfx(target2Vfx);
                         target2Vfx = null;
-                        hitIndex++;
                         continue;
                     }
 
                     // 没有新 hit，退出循环
                     break;
                 }
-
-                hitIndex++;
             }
 
-            if (sequenceState.IsCancelled)
+            if (sequenceState.IsCancelled || sequenceState.HasPendingHits)
             {
-                // 取消时清理已生成的 VFX
-                QueueFreeVfx(idleToBIdleBVfx);
-                QueueFreeVfx(idleToBIdleFVfx);
-                QueueFreeVfx(target2Vfx);
-                QueueFreeVfx(playVfx);
                 return;
             }
 
@@ -1243,18 +1243,19 @@ public static class ChizuruSkillAnimator
             const float U1EndFinishingTrigger = 0.37f;
             await Task.Delay((int)(U1EndFinishingTrigger * 1000));
 
-            // 清理主动画 VFX
-            QueueFreeVfx(idleToBIdleBVfx);
-            QueueFreeVfx(idleToBIdleFVfx);
-            QueueFreeVfx(target2Vfx);
-            QueueFreeVfx(playVfx);
-
             // 释放 Skill 锁 + 触发统一收尾
             // 不调用 EndSkill()，锁由 SkillSequence.PlaySkillSequenceAsync() 统一管理
         }
         catch (Exception ex)
         {
             GD.PrintErr($"[ChizuruSkillAnimator] PlayOffensiveSkillSequenceAsync error: {ex.Message}");
+        }
+        finally
+        {
+            QueueFreeVfx(idleToBIdleBVfx);
+            QueueFreeVfx(idleToBIdleFVfx);
+            QueueFreeVfx(target2Vfx);
+            QueueFreeVfx(playVfx);
         }
     }
 

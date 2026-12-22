@@ -100,6 +100,18 @@ public static class UxTimeline
     private static readonly int[] CutinWebpFrameDelaysCs = { 7, 3, 7, 7, 7, 3, 7, 7, 3, 7, 3, 7, 7, 7, 3, 3, 3, 7, 3 };
     private static readonly Texture2D?[] _cachedCutinWebpFrames = new Texture2D?[CutinWebpFrameCount];
 
+    internal static void ClearCachedAssets()
+    {
+        _cachedUxAttack = null;
+        _cachedUxAttackSelf = null;
+        _cachedSkillXCutin = null;
+        _cached02Pati = null;
+        _cached04Pati = null;
+        _cachedCutinWebp = null;
+        _cachedDamageNumAtlas = null;
+        Array.Clear(_cachedCutinWebpFrames, 0, _cachedCutinWebpFrames.Length);
+    }
+
     private static long _timelineStartMs;
 
     private static int ElapsedMs => (int)(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - _timelineStartMs);
@@ -165,23 +177,8 @@ public static class UxTimeline
         int damagePerHit = 0)
     {
         UxTimelineActive = true;
-        await ChizuruAnimationCoordinator.BeginAttackAsync();
-
-        _timelineStartMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-
-        var room = NCombatRoom.Instance;
-        if (room == null)
-        {
-            ChizuruAnimationCoordinator.EndAttack();
-            return;
-        }
-
-        var spineSprite = GetSpineSprite(casterNode);
-        if (spineSprite == null)
-        {
-            ChizuruAnimationCoordinator.EndAttack();
-            return;
-        }
+        bool attackLockAcquired = false;
+        Tween? restoreTween = null;
 
         ColorRect? blackBackstopGame = null;
         Control? combatUi = null;
@@ -209,9 +206,28 @@ public static class UxTimeline
         Vector2 screenCenterPos = Vector2.Zero;
         Vector2 enemyTargetPos = Vector2.Zero;
         CanvasLayer? blackOverlay = null;
+        NCombatRoom? room = null;
 
         try
         {
+            // Release any lingering normal sequences before taking exclusive UX control.
+            ChizuruAttackSequenceManager.CancelAndReset();
+            ChizuruAllEnemiesSequenceManager.CancelAndReset();
+            ChizuruSkillSequenceManager.CancelAndReset();
+            ChizuruDefenseSequenceManager.CancelAndReset();
+
+            await ChizuruAnimationCoordinator.BeginAttackAsync();
+            attackLockAcquired = true;
+
+            _timelineStartMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+            room = NCombatRoom.Instance;
+            if (room == null)
+                return;
+
+            var spineSprite = GetSpineSprite(casterNode);
+            if (spineSprite == null)
+                return;
             var vfxEnabled = ChizuruVfxSettings.IsOffensiveSkillVfxEnabled;
             var voiceEnabled = ChizuruVfxSettings.IsVoiceEnabled;
             var sfxEnabled = ChizuruVfxSettings.IsSfxEnabled;
@@ -626,73 +642,52 @@ public static class UxTimeline
                 blackBackstopGame = null;
             }
 
-            // Restore target enemy position after all VFX finish
-            // Reparent back to original parent inside tween Finished callback to avoid ObjectDisposedException
+            // Restore target enemy position cleanly before invoking final hit callback so
+            // JuHe damage / kills / card draws never run while CombatUi is hidden or overlays are active.
             if (targetSpine != null && GodotObject.IsInstanceValid(targetSpine))
             {
-                var restoreTween = targetSpine.CreateTween();
-                restoreTween.Parallel().TweenProperty(targetSpine, "global_position", targetOriginalGlobalPos, 0.3f)
+                restoreTween = targetSpine.CreateTween();
+                restoreTween.Parallel().TweenProperty(targetSpine, "global_position", targetOriginalGlobalPos, 0.25f)
                     .SetTrans(Tween.TransitionType.Sine)
                     .SetEase(Tween.EaseType.InOut);
-                restoreTween.Parallel().TweenProperty(targetSpine, "scale", targetOriginalScale, 0.3f)
+                restoreTween.Parallel().TweenProperty(targetSpine, "scale", targetOriginalScale, 0.25f)
                     .SetTrans(Tween.TransitionType.Sine)
                     .SetEase(Tween.EaseType.InOut);
-                restoreTween.Parallel().TweenProperty(targetSpine, "rotation", targetOriginalRotation, 0.3f)
+                restoreTween.Parallel().TweenProperty(targetSpine, "rotation", targetOriginalRotation, 0.25f)
                     .SetTrans(Tween.TransitionType.Sine)
                     .SetEase(Tween.EaseType.InOut);
-                restoreTween.Finished += () =>
+                await Task.Delay(260);
+                if (restoreTween.IsValid())
+                    restoreTween.Kill();
+                restoreTween = null;
+
+                if (GodotObject.IsInstanceValid(targetSpine))
                 {
-                    if (targetSpine != null && GodotObject.IsInstanceValid(targetSpine) && targetSpineOriginalParent != null && GodotObject.IsInstanceValid(targetSpineOriginalParent))
-                    {
-                        var currentGlobalPos = targetSpine.GlobalPosition;
-                        targetSpine.GetParent()?.RemoveChild(targetSpine);
-                        targetSpineOriginalParent.AddChild(targetSpine);
-                        targetSpine.GlobalPosition = currentGlobalPos;
-                        targetSpine.Visible = true;
-                        GD.Print($"[UxTimeline] Restore tween finished: enemy reparented to original parent at {currentGlobalPos}");
-                    }
-                    if (combatUi != null && GodotObject.IsInstanceValid(combatUi))
-                    {
-                        combatUi.Visible = true;
-                    }
-                    var gUi = NRun.Instance?.GlobalUi;
-                    if (gUi != null)
-                    {
-                        gUi.TopBar?.AnimShow();
-                        gUi.RelicInventory?.AnimShow();
-                    }
-                    if (blackOverlay != null && GodotObject.IsInstanceValid(blackOverlay))
-                    {
-                        blackOverlay.QueueFree();
-                    }
-                    if (uxOverlay != null && GodotObject.IsInstanceValid(uxOverlay))
-                    {
-                        uxOverlay.QueueFree();
-                    }
-                };
-                GD.Print($"[UxTimeline] T={ElapsedMs}ms Restoring enemy to original pos={targetOriginalGlobalPos}, scale={targetOriginalScale}, rotation={targetOriginalRotation}");
+                    ReparentTargetSpine(targetSpine, targetSpineOriginalParent);
+                    targetSpine.GlobalPosition = targetOriginalGlobalPos;
+                    targetSpine.Scale = targetOriginalScale;
+                    targetSpine.Rotation = targetOriginalRotation;
+                    targetSpine.Visible = true;
+                }
             }
-            else
+
+            if (combatUi != null && GodotObject.IsInstanceValid(combatUi))
+                combatUi.Visible = true;
+            var globalUiRestore = NRun.Instance?.GlobalUi;
+            if (globalUiRestore != null)
             {
-                // No target to restore, clean up overlays immediately
-                if (combatUi != null && GodotObject.IsInstanceValid(combatUi))
-                {
-                    combatUi.Visible = true;
-                }
-                var globalUiRestore = NRun.Instance?.GlobalUi;
-                if (globalUiRestore != null)
-                {
-                    globalUiRestore.TopBar?.AnimShow();
-                    globalUiRestore.RelicInventory?.AnimShow();
-                }
-                if (blackOverlay != null && GodotObject.IsInstanceValid(blackOverlay))
-                {
-                    blackOverlay.QueueFree();
-                }
-                if (uxOverlay != null && GodotObject.IsInstanceValid(uxOverlay))
-                {
-                    uxOverlay.QueueFree();
-                }
+                globalUiRestore.TopBar?.AnimShow();
+                globalUiRestore.RelicInventory?.AnimShow();
+            }
+            if (blackOverlay != null && GodotObject.IsInstanceValid(blackOverlay))
+            {
+                blackOverlay.QueueFree();
+                blackOverlay = null;
+            }
+            if (uxOverlay != null && GodotObject.IsInstanceValid(uxOverlay))
+            {
+                uxOverlay.QueueFree();
+                uxOverlay = null;
             }
 
             // ===== T=7233ms: hit(final) =====
@@ -701,8 +696,11 @@ public static class UxTimeline
 
             ReparentTargetSpine(targetSpine, targetSpineOriginalParent);
             if (onHit != null) await onHit(6);
-            if (damagePerHit > 0 && targetSpine != null)
+            if (damagePerHit > 0 && targetSpine != null && GodotObject.IsInstanceValid(targetSpine) &&
+                damageNumContainer != null && GodotObject.IsInstanceValid(damageNumContainer))
+            {
                 ShowDamageNumber(damageNumContainer, targetSpine.GlobalPosition + new Vector2(0, -50), damagePerHit);
+            }
 
             GD.Print($"[UxTimeline] T={ElapsedMs}ms Timeline complete");
         }
@@ -712,6 +710,9 @@ public static class UxTimeline
         }
         finally
         {
+            if (restoreTween != null && restoreTween.IsValid())
+                restoreTween.Kill();
+
             if (shakeTarget != null && GodotObject.IsInstanceValid(shakeTarget))
             {
                 ChizuruCameraShake.StopAllShakes();
@@ -724,7 +725,7 @@ public static class UxTimeline
                 zoomAnimator.IsFinished = true;
                 try
                 {
-                    var vp = room.GetViewport();
+                    var vp = room?.GetViewport();
                     if (vp != null) vp.CanvasTransform = savedCanvasTransform;
                 }
                 catch { }
@@ -734,12 +735,14 @@ public static class UxTimeline
 
             if (targetSpine != null && GodotObject.IsInstanceValid(targetSpine))
             {
-                // Reparent back to original parent before restoring properties
                 if (targetSpineOriginalParent != null && GodotObject.IsInstanceValid(targetSpineOriginalParent))
                 {
                     var currentGlobalPos = targetSpine.GlobalPosition;
-                    targetSpine.GetParent()?.RemoveChild(targetSpine);
-                    targetSpineOriginalParent.AddChild(targetSpine);
+                    if (targetSpine.GetParent() != targetSpineOriginalParent)
+                    {
+                        targetSpine.GetParent()?.RemoveChild(targetSpine);
+                        targetSpineOriginalParent.AddChild(targetSpine);
+                    }
                     targetSpine.GlobalPosition = currentGlobalPos;
                 }
                 targetSpine.GlobalPosition = targetOriginalGlobalPos;
@@ -749,48 +752,28 @@ public static class UxTimeline
             }
 
             if (uxAttackVfxSelf != null && GodotObject.IsInstanceValid(uxAttackVfxSelf))
-            {
                 uxAttackVfxSelf.QueueFree();
-            }
             if (uxAttackVfxSelfGlow != null && GodotObject.IsInstanceValid(uxAttackVfxSelfGlow))
-            {
                 uxAttackVfxSelfGlow.QueueFree();
-            }
             if (uxAttackVfxCenter != null && GodotObject.IsInstanceValid(uxAttackVfxCenter))
-            {
                 uxAttackVfxCenter.QueueFree();
-            }
             if (cutinVfx != null && GodotObject.IsInstanceValid(cutinVfx))
-            {
                 cutinVfx.QueueFree();
-            }
             if (cutinWebpRect != null && GodotObject.IsInstanceValid(cutinWebpRect))
-            {
                 cutinWebpRect.QueueFree();
-            }
             foreach (var particle in spawnedParticles)
             {
                 if (particle != null && GodotObject.IsInstanceValid(particle))
-                {
                     particle.QueueFree();
-                }
             }
             if (damageNumContainer != null && GodotObject.IsInstanceValid(damageNumContainer))
-            {
                 damageNumContainer.QueueFree();
-            }
             if (blackBackstopGame != null && GodotObject.IsInstanceValid(blackBackstopGame))
-            {
                 blackBackstopGame.QueueFree();
-            }
             if (blackOverlay != null && GodotObject.IsInstanceValid(blackOverlay))
-            {
                 blackOverlay.QueueFree();
-            }
             if (combatUi != null && GodotObject.IsInstanceValid(combatUi))
-            {
                 combatUi.Visible = true;
-            }
             var globalUiFinally = NRun.Instance?.GlobalUi;
             if (globalUiFinally != null)
             {
@@ -798,17 +781,15 @@ public static class UxTimeline
                 globalUiFinally.RelicInventory?.AnimShow();
             }
             if (uxOverlay != null && GodotObject.IsInstanceValid(uxOverlay))
-            {
                 uxOverlay.QueueFree();
-            }
 
             if (nScreenShakeCleared && shakeTarget != null && GodotObject.IsInstanceValid(shakeTarget))
-            {
                 NGame.Instance?.SetScreenShakeTarget(shakeTarget);
-            }
 
+            ChizuruGenericAttackPatch.ClearAllEnemiesAttack();
             ChizuruCharacterHoverEffect.ClearUxCardPlaying();
-            ChizuruAnimationCoordinator.EndAttack();
+            if (attackLockAcquired)
+                ChizuruAnimationCoordinator.EndAttack();
             UxTimelineActive = false;
         }
     }

@@ -14,6 +14,11 @@ public static class ParticleSceneBuilder
     // 纹理缓存：避免重复加载粒子纹理
     private static readonly Dictionary<string, Texture2D> _textureCache = new();
 
+    public static void ClearCache()
+    {
+        _textureCache.Clear();
+    }
+
     /// <summary>
     /// 从完整 ParticleConfig 构建（多发射器）
     /// 返回一个 Node2D 根节点，每个发射器作为子节点

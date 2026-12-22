@@ -202,7 +202,6 @@ internal static class ChizuruCharacterHoverEffect
             if (IsChizuruOffensiveCard(card))
             {
                 _uxCardPlaying = true;
-                GD.Print($"[ChizuruCharacterHover] UX card selected, setting _uxCardPlaying=true, cardId={card.Id?.Entry}");
             }
 
             var creatureNode = GetCreatureNode(card);
@@ -212,7 +211,6 @@ internal static class ChizuruCharacterHoverEffect
             if (ChizuruAnimationCoordinator.IsAttackPlaying || ChizuruAnimationCoordinator.IsSkillPlaying
                 || UxTimeline.UxTimelineActive || IsPlayingAttackOrSkillAnimation(creatureNode))
             {
-                GD.Print($"[ChizuruCharacterHover] Skipping hover animation (attackPlaying={ChizuruAnimationCoordinator.IsAttackPlaying}, skillPlaying={ChizuruAnimationCoordinator.IsSkillPlaying})");
                 return;
             }
 
@@ -241,13 +239,10 @@ internal static class ChizuruCharacterHoverEffect
         {
             ClearSelectVfx();
 
-            GD.Print($"[ChizuruCharacterHover] NotifySelection(card, false): cardId={card.Id?.Entry}, _uxCardPlaying={_uxCardPlaying}, UxTimelineActive={UxTimeline.UxTimelineActive}, IsAttackPlaying={ChizuruAnimationCoordinator.IsAttackPlaying}, IsSkillPlaying={ChizuruAnimationCoordinator.IsSkillPlaying}");
-
             // 如果 UX 时间线或攻击/技能动画真正在播放，跳过结束动画
             if (ChizuruAnimationCoordinator.IsAttackPlaying || ChizuruAnimationCoordinator.IsSkillPlaying
                 || UxTimeline.UxTimelineActive)
             {
-                GD.Print($"[ChizuruCharacterHover] Skipping b_idle_to_idle deselect animation (attackPlaying={ChizuruAnimationCoordinator.IsAttackPlaying}, skillPlaying={ChizuruAnimationCoordinator.IsSkillPlaying}, uxActive={UxTimeline.UxTimelineActive})");
                 return;
             }
 
@@ -299,8 +294,20 @@ internal static class ChizuruCharacterHoverEffect
 
     internal static void NotifyCombatEnded()
     {
+        _uxCardPlaying = false;
         ClearSelectVfx();
         ClearDeselectVfx();
+    }
+
+    internal static void ClearCachedAssets()
+    {
+        NotifyCombatEnded();
+        _cachedIdleToBIdleB = null;
+        _cachedIdleToBIdleF = null;
+        _cachedBIdleToIdleB = null;
+        _cachedBIdleToIdleF = null;
+        _cachedIdleToBIdleParticles = null;
+        _cachedBIdleToIdleParticles = null;
     }
 
     internal static void Preload() { }

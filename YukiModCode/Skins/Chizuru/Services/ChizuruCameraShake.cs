@@ -15,6 +15,27 @@ public static class ChizuruCameraShake
     private static CancellationTokenSource? _targetCts;
     private static CancellationTokenSource? _camZoomCts;
 
+    private static async Task WaitForTweenAsync(Node owner, Tween? tween, CancellationToken token, int timeoutMs)
+    {
+        if (tween == null || !GodotObject.IsInstanceValid(owner) || !tween.IsValid() || token.IsCancellationRequested)
+            return;
+
+        async Task AwaitSignalAsync()
+        {
+            await owner.ToSignal(tween, Tween.SignalName.Finished);
+        }
+
+        var signalTask = AwaitSignalAsync();
+        var guardTask = Task.Delay(timeoutMs, token);
+        var completed = await Task.WhenAny(signalTask, guardTask);
+        if (completed != signalTask)
+        {
+            if (tween.IsValid())
+                tween.Kill();
+            token.ThrowIfCancellationRequested();
+        }
+    }
+
     #region PlayCamZoomInAsync
 
     public static async Task PlayCamZoomInAsync(
@@ -48,7 +69,7 @@ public static class ChizuruCameraShake
 
             if (_activeCamZoomTween != null && _activeCamZoomTween.IsValid())
             {
-                await camera.ToSignal(_activeCamZoomTween, Tween.SignalName.Finished);
+                await WaitForTweenAsync(camera, _activeCamZoomTween, token, Math.Max(1500, (int)(duration * 1000f) + 1000));
             }
 
             token.ThrowIfCancellationRequested();
@@ -75,8 +96,9 @@ public static class ChizuruCameraShake
             return;
         }
 
-        GD.Print($"[ChizuruCameraShake] CamZoomOut START, pos={camera.Position} zoom={camera.Zoom} target={originalGlobalPosition}");
         StopCamZoom();
+        _camZoomCts = new CancellationTokenSource();
+        var token = _camZoomCts.Token;
 
         try
         {
@@ -93,15 +115,14 @@ public static class ChizuruCameraShake
 
             if (_activeCamZoomTween != null && _activeCamZoomTween.IsValid())
             {
-                GD.Print("[ChizuruCameraShake] CamZoomOut: awaiting tween finished...");
-                await camera.ToSignal(_activeCamZoomTween, Tween.SignalName.Finished);
-                GD.Print("[ChizuruCameraShake] CamZoomOut: tween finished!");
+                await WaitForTweenAsync(camera, _activeCamZoomTween, token, Math.Max(1500, (int)(duration * 1000f) + 1000));
             }
             else
             {
                 GD.PrintErr("[ChizuruCameraShake] CamZoomOut: tween is null or invalid after creation!");
             }
         }
+        catch (OperationCanceledException) { }
         catch (Exception ex)
         {
             GD.PrintErr($"[ChizuruCameraShake] CamZoomOut error: {ex.Message}");
@@ -194,7 +215,7 @@ public static class ChizuruCameraShake
 
             if (_activeCm1Tween != null && _activeCm1Tween.IsValid())
             {
-                await shakeTarget.ToSignal(_activeCm1Tween, Tween.SignalName.Finished);
+                await WaitForTweenAsync(shakeTarget, _activeCm1Tween, token, 4000);
             }
         }
         catch (OperationCanceledException) { }
@@ -282,7 +303,7 @@ public static class ChizuruCameraShake
 
             if (_activeCm2Tween != null && _activeCm2Tween.IsValid())
             {
-                await shakeTarget.ToSignal(_activeCm2Tween, Tween.SignalName.Finished);
+                await WaitForTweenAsync(shakeTarget, _activeCm2Tween, token, 2000);
             }
         }
         catch (OperationCanceledException) { }
@@ -340,7 +361,7 @@ public static class ChizuruCameraShake
 
             if (_activeTargetTween != null && _activeTargetTween.IsValid())
             {
-                await targetNode.ToSignal(_activeTargetTween, Tween.SignalName.Finished);
+                await WaitForTweenAsync(targetNode, _activeTargetTween, token, 1500);
             }
 
             if (token.IsCancellationRequested) return;
@@ -357,7 +378,7 @@ public static class ChizuruCameraShake
 
             if (_activeTargetTween != null && _activeTargetTween.IsValid())
             {
-                await targetNode.ToSignal(_activeTargetTween, Tween.SignalName.Finished);
+                await WaitForTweenAsync(targetNode, _activeTargetTween, token, 1500);
             }
 
             if (token.IsCancellationRequested) return;
@@ -378,7 +399,7 @@ public static class ChizuruCameraShake
 
             if (_activeTargetTween != null && _activeTargetTween.IsValid())
             {
-                await targetNode.ToSignal(_activeTargetTween, Tween.SignalName.Finished);
+                await WaitForTweenAsync(targetNode, _activeTargetTween, token, 1500);
             }
         }
         catch (OperationCanceledException) { }

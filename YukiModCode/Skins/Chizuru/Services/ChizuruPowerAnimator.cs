@@ -65,6 +65,15 @@ public static class ChizuruPowerAnimator
     private static PackedScene? _cachedPlayB;
     private static PackedScene? _cachedPlayInner;
 
+    internal static void ClearCachedAssets()
+    {
+        _cachedReadyF = null;
+        _cachedReadyB = null;
+        _cachedPlayF = null;
+        _cachedPlayB = null;
+        _cachedPlayInner = null;
+    }
+
     /// <summary>
     /// 播放 Power 卡牌动画时间轴。
     /// 适用于千鹤角色打出任何 Power 卡牌（原版 + 千鹤专属）。

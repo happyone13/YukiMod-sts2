@@ -30,12 +30,7 @@ public static class Entry
 
         // 作为 YukiMod 内置可选皮肤注册（不再使用独立 [ModInitializer] 或重复 Harmony.PatchAll）。
         Characters.LinSkin.RegisterWithYukiMod();
-
-        RitsuLibFramework.SubscribeLifecycle<MainMenuReadyEvent>(_ =>
-        {
-            if (Characters.LinSkin.IsActiveForYuki())
-                Vfx.LinPresentationWarmup.WarmLobby();
-        });
+        // 不在主菜单或切换皮肤时提前加载战斗骨架，改为选好角色进局（GenerateMap / 进战斗）再按需加载。
         // UG / UX 由 YukiMod 大招牌（ShadowMoon / YueYing / JuHe）直接触发，不再按伤害阈值拦截。
         RitsuLibFramework.SubscribeLifecycle<AttackStartingEvent>(Vfx.LinSingleAttack.OnAttackStarting);
         RitsuLibFramework.SubscribeLifecycle<AttackEndedEvent>(Vfx.LinSingleAttack.OnAttackEnded);

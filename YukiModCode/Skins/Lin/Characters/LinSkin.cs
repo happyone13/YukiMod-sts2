@@ -40,7 +40,6 @@ internal static class LinSkin
             PlayUgAsync = LinUgAttack.PlayCardCinematicAsync,
             PlayUxAsync = LinUxAttack.PlayCardCinematicAsync,
             OnSelectBgHidden = StopSelectBgFeedback,
-            OnActivated = LinPresentationWarmup.WarmLobby,
             OnPreloadCombat = LinPresentationWarmup.WarmLobby,
         });
     }

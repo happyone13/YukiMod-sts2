@@ -1,14 +1,18 @@
 using System;
+using System.Linq;
 using chizuruCharacter.chizuruCharacterCode.Character;
 using chizuruCharacter.chizuruCharacterCode.Patches;
 using chizuruCharacter.chizuruCharacterCode.Services;
 using chizuruCharacter.chizuruCharacterCode.Timeline;
 using chizuruCharacter.chizuruCharacterCode.Vfx;
 using Godot;
+using HarmonyLib;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Logging;
+using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
+using MegaCrit.Sts2.Core.Runs;
 using STS2RitsuLib;
 using Logger = MegaCrit.Sts2.Core.Logging.Logger;
 
@@ -86,6 +90,11 @@ public static class ChizuruMainFile
             }
         });
 
+        RitsuLibFramework.SubscribeLifecycle<MainMenuReadyEvent>(_ =>
+        {
+            ChizuruSkin.ReleaseRunCaches();
+        });
+
         Logger.Info("Chizuru (CZN 1060) initialized as a built-in YukiMod optional skin.");
     }
 
@@ -111,5 +120,22 @@ public static class ChizuruMainFile
         }
 
         tree.ProcessFrame += Poll;
+    }
+}
+
+/// <summary>
+/// 选好千鹤皮肤真正进入一局生成地图时，启动非阻塞后台分帧预热，
+/// 并在本局退出时自动释放缓存（避免启动游戏/选人界面卡顿与移动端内存常驻）。
+/// </summary>
+[HarmonyPatch(typeof(RunManager), nameof(RunManager.GenerateMap))]
+internal static class ChizuruMapWarmupPatch
+{
+    private static void Postfix(RunManager __instance)
+    {
+        if (NRun.Instance is { } run &&
+            __instance.State?.Players.Any(p => ChizuruSkin.IsActiveFor(p)) == true)
+        {
+            ChizuruSkin.EnsurePreloaded(run);
+        }
     }
 }

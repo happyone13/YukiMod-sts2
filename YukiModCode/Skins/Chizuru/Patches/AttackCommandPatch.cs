@@ -23,6 +23,9 @@ public static class AttackCommandFromCardPatch
 {
     public static void Postfix(AttackCommand __result)
     {
+        if (UxTimeline.UxTimelineActive)
+            return;
+
         if (__result.ModelSource is CardModel card && card.TargetType == TargetType.AllEnemies)
         {
             var attacker = __result.Attacker;
@@ -59,6 +62,9 @@ public static class AttackCommandExecutePatch
         if (attacker == null || !ChizuruSkin.IsActiveFor(attacker))
             return;
 
+        if (UxTimeline.UxTimelineActive)
+            return;
+
 #if STS2_115
         if (__instance.IsSingleTargeted && __instance.SingleTarget is { } target)
 #else
@@ -71,10 +77,12 @@ public static class AttackCommandExecutePatch
         int hitCount = (int)Math.Max(0m, decimal.Ceiling(__instance._hitCount));
         if (__instance.ModelSource is CardModel card && card.TargetType == TargetType.AllEnemies)
         {
+            ChizuruGenericAttackPatch.RecordAllEnemiesCard();
             ChizuruGenericAttackPatch.SetAllEnemiesHitCount(hitCount);
         }
         else
         {
+            ChizuruGenericAttackPatch.ClearAllEnemiesAttack();
             ChizuruGenericAttackPatch.SetExpectedHitCount(hitCount);
         }
     }

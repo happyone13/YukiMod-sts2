@@ -146,6 +146,11 @@ public static class YukiUxPresentation
                 if (elapsed >= total) break;
                 await stage.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
             }
+
+            if (!hitFired && !CombatManager.Instance.IsOverOrEnding)
+            {
+                await onHit(false);
+            }
         }
         finally
         {

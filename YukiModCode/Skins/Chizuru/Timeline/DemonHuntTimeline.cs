@@ -1,3 +1,4 @@
+using chizuruCharacter.chizuruCharacterCode.Patches;
 using chizuruCharacter.chizuruCharacterCode.Services;
 using chizuruCharacter.chizuruCharacterCode.Settings;
 using Godot;
@@ -82,6 +83,24 @@ public static class DemonHuntTimeline
     private static PackedScene? _cachedSmokeB;
     private static PackedScene? _cachedSmokeOb;
     private static PackedScene? _cachedSmokeF;
+
+    internal static void ClearCachedAssets()
+    {
+        _cachedAttack01 = null;
+        _cachedAttack02 = null;
+        _cachedAttackTarget = null;
+        _cachedAttackTargetGlow = null;
+        _cachedStrongAttack = null;
+        _cachedStrongAttackTargetB = null;
+        _cachedStrongAttackTargetF = null;
+        _cachedStrongAttackTargetGlow = null;
+        _cachedAttack01Particles = null;
+        _cachedAttack02Particles = null;
+        _cachedStrongAttackParticles = null;
+        _cachedSmokeB = null;
+        _cachedSmokeOb = null;
+        _cachedSmokeF = null;
+    }
     
     /// <summary>
     /// 播放妖魔狩猎三段攻击时间轴
@@ -91,24 +110,23 @@ public static class DemonHuntTimeline
         Creature? targetCreature,
         Func<int, Task>? onHit = null)
     {
+        ChizuruAttackSequenceManager.CancelAndReset();
+        ChizuruAllEnemiesSequenceManager.CancelAndReset();
+        ChizuruSkillSequenceManager.CancelAndReset();
+        ChizuruDefenseSequenceManager.CancelAndReset();
+
         await ChizuruAnimationCoordinator.BeginAttackAsync();
-        
-        var room = NCombatRoom.Instance;
-        if (room == null)
-        {
-            ChizuruAnimationCoordinator.EndAttack();
-            return;
-        }
-        
-        var spineSprite = GetSpineSprite(casterNode);
-        if (spineSprite == null)
-        {
-            ChizuruAnimationCoordinator.EndAttack();
-            return;
-        }
-        
+
         try
         {
+            var room = NCombatRoom.Instance;
+            if (room == null)
+                return;
+
+            var spineSprite = GetSpineSprite(casterNode);
+            if (spineSprite == null)
+                return;
+
             var originalGlobalPos = spineSprite.GlobalPosition;
             var originalLocalPos = spineSprite.Position;
             var casterPos = originalGlobalPos;
@@ -130,14 +148,14 @@ public static class DemonHuntTimeline
             PlayRandomAttackVoice();
             if (vfxEnabled) PlaySmokeVfx(room, spineSprite, VfxSmokeB, ref _cachedSmokeB, 0f);
             await Task.Delay((int)AttackReadyDelay);
+
+            if (!GodotObject.IsInstanceValid(spineSprite))
+                return;
             
             // ===== 2. 后撤蓄力 =====
             using var tween = spineSprite.CreateTween();
             if (tween == null)
-            {
-                ChizuruAnimationCoordinator.EndAttack();
                 return;
-            }
             
             tween.TweenProperty(spineSprite, "global_position", pullBackPos, PullBackDuration)
                 .SetTrans(Tween.TransitionType.Sine)
@@ -148,7 +166,7 @@ public static class DemonHuntTimeline
                 .SetTrans(Tween.TransitionType.Expo)
                 .SetEase(Tween.EaseType.In);
             
-            await spineSprite.ToSignal(tween, Tween.SignalName.Finished);
+            await ChizuruAttackAnimator.WaitForTweenWithTimeoutAsync(spineSprite, tween, 600);
             
             // ===== 4. 第一段攻击：attack_play1 (0.35s) =====
             // 动态获取目标位置（支持目标移动）
@@ -173,17 +191,20 @@ public static class DemonHuntTimeline
             if (vfxEnabled) PlaySmokeVfx(room, spineSprite, VfxSmokeOb, ref _cachedSmokeOb, 0f);
             
             // 人物瞬移回原始位置
-            spineSprite.Position = originalLocalPos;
+            if (GodotObject.IsInstanceValid(spineSprite))
+                spineSprite.Position = originalLocalPos;
             
             await Task.Delay((int)ReturnDelay1);
             
             // f1 烟雾
-            if (vfxEnabled) PlaySmokeVfx(room, spineSprite, VfxSmokeF, ref _cachedSmokeF, 260f, originalGlobalPos.Y);
+            if (vfxEnabled && GodotObject.IsInstanceValid(spineSprite))
+                PlaySmokeVfx(room, spineSprite, VfxSmokeF, ref _cachedSmokeF, 260f, originalGlobalPos.Y);
             
             await Task.Delay((int)ReturnDelay2);
             
             // ===== 8. b_idle =====
-            ChizuruSkillAnimator.PlaySpineAnimation(casterNode, "b_idle", loop: true);
+            if (GodotObject.IsInstanceValid(spineSprite))
+                ChizuruSkillAnimator.PlaySpineAnimation(casterNode, "b_idle", loop: true);
         }
         catch (Exception ex)
         {
@@ -191,6 +212,7 @@ public static class DemonHuntTimeline
         }
         finally
         {
+            ChizuruGenericAttackPatch.ClearAllEnemiesAttack();
             ChizuruAnimationCoordinator.EndAttack();
         }
     }

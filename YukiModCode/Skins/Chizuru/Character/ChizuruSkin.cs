@@ -2,15 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using chizuruCharacter.chizuruCharacterCode.Patches;
 using chizuruCharacter.chizuruCharacterCode.Services;
 using chizuruCharacter.chizuruCharacterCode.Timeline;
 using chizuruCharacter.chizuruCharacterCode.Vfx;
+using chizuruCharacter.chizuruCharacterCode.Vfx.Builders;
 using Godot;
 using MegaCrit.Sts2.Core.Animation;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
+using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Saves;
@@ -31,6 +34,7 @@ internal static class ChizuruSkin
     private const string MapMarkerPath = "res://YukiMod/skins/chizuru/images/charui/character_icon.png";
 
     private static bool _preloaded;
+    private static Node? _trackedRunOwner;
 
     internal static bool IsActiveSkin() =>
         string.Equals(YukiSkinRegistry.ActiveSkin.Id, SkinId, StringComparison.OrdinalIgnoreCase);
@@ -60,8 +64,10 @@ internal static class ChizuruSkin
         return IsActiveFor(creature.Player);
     }
 
-    internal static void EnsurePreloaded()
+    internal static void EnsurePreloaded(Node? runOwner = null)
     {
+        TrackRunExit(runOwner ?? NRun.Instance);
+
         if (_preloaded)
             return;
         _preloaded = true;
@@ -72,13 +78,67 @@ internal static class ChizuruSkin
             {
                 VfxConfigRegistry.LoadAllConfigs();
             }
-            VfxPreloader.PreloadAll();
             ChizuruBattleReady.Preload();
+            VfxPreloader.SchedulePreloadAll();
         }
         catch (Exception ex)
         {
             ChizuruMainFile.Logger.Warn($"[ChizuruSkin] Lazy preload failed: {ex.Message}");
         }
+    }
+
+    internal static void ReleaseRunCaches()
+    {
+        DetachRunExit();
+        _preloaded = false;
+
+        try
+        {
+            ChizuruAnimationCoordinator.OnCombatEnd();
+            VfxPreloader.ClearCache();
+            CompositeVfxBuilder.ClearCache();
+            ParticleSceneBuilder.ClearCache();
+            ChizuruBattleReady.ClearCache();
+            ChizuruAttackAnimator.ClearCachedAssets();
+            ChizuruSkillAnimator.ClearCachedAssets();
+            ChizuruPowerAnimator.ClearCachedAssets();
+            ChizuruCharacterHoverEffect.ClearCachedAssets();
+            DemonHuntTimeline.ClearCachedAssets();
+            UxTimeline.ClearCachedAssets();
+        }
+        catch (Exception ex)
+        {
+            ChizuruMainFile.Logger.Warn($"[ChizuruSkin] ReleaseRunCaches failed: {ex.Message}");
+        }
+    }
+
+    private static void TrackRunExit(Node? runOwner)
+    {
+        if (runOwner == null || !GodotObject.IsInstanceValid(runOwner))
+            return;
+
+        if (ReferenceEquals(_trackedRunOwner, runOwner))
+            return;
+
+        DetachRunExit();
+        _trackedRunOwner = runOwner;
+        runOwner.TreeExiting += OnTrackedRunExiting;
+    }
+
+    private static void DetachRunExit()
+    {
+        if (_trackedRunOwner != null)
+        {
+            if (GodotObject.IsInstanceValid(_trackedRunOwner))
+                _trackedRunOwner.TreeExiting -= OnTrackedRunExiting;
+            _trackedRunOwner = null;
+        }
+    }
+
+    private static void OnTrackedRunExiting()
+    {
+        _trackedRunOwner = null;
+        ReleaseRunCaches();
     }
 
     internal static void RegisterWithYukiMod()
@@ -100,8 +160,8 @@ internal static class ChizuruSkin
             PlayUgAsync = PlayCardUgAsync,
             PlayUxAsync = PlayCardUxAsync,
             OnSelectBgHidden = StopSelectBgFeedback,
-            OnActivated = EnsurePreloaded,
-            OnPreloadCombat = EnsurePreloaded,
+            // 不在启动/选人界面切换皮肤时提前加载战斗 VFX，改为进局（GenerateMap / 进战斗）再后台分帧预热。
+            OnPreloadCombat = () => EnsurePreloaded(),
         });
     }
 

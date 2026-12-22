@@ -109,6 +109,11 @@ public static class CompositeVfxBuilder
     // VFX 场景缓存：固化已加载的 PackedScene，避免重复 IO
     private static readonly Dictionary<string, PackedScene> _sceneCache = new();
 
+    public static void ClearCache()
+    {
+        _sceneCache.Clear();
+    }
+
     /// <summary>
     /// 构建 Spine 层级
     /// </summary>

@@ -13,6 +13,7 @@ using MegaCrit.Sts2.Core.Saves;
 using MegaCrit.Sts2.Core.Settings;
 using STS2RitsuLib;
 using YukiMod.YukiModCode.Mechanics.Settings;
+using YukiMod.YukiModCode.Mechanics.Vfx;
 
 namespace chizuruCharacter.chizuruCharacterCode.Vfx;
 
@@ -55,14 +56,28 @@ public partial class ChizuruBattleReady : Node2D
 
     internal static void Preload()
     {
+        if (_cachedScene != null)
+            return;
+
         try
         {
-            _cachedScene ??= ResourceLoader.Load<PackedScene>(ScenePath, cacheMode: ResourceLoader.CacheMode.Reuse);
+            YukiBudgetedScenePrewarmer.Enqueue(ScenePath, SeedScene);
         }
         catch (Exception ex)
         {
             ChizuruMainFile.Logger.Warn($"[ChizuruBattleReady] Preload failed: {ex.Message}");
         }
+    }
+
+    internal static void SeedScene(PackedScene? scene)
+    {
+        if (scene != null)
+            _cachedScene = scene;
+    }
+
+    internal static void ClearCache()
+    {
+        _cachedScene = null;
     }
 
     internal static void OnCombatStarting(CombatStartingEvent evt)

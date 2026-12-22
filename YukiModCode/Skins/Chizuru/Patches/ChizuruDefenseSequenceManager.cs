@@ -16,42 +16,52 @@ namespace chizuruCharacter.chizuruCharacterCode.Patches;
 public static class ChizuruDefenseSequenceManager
 {
     public static bool IsInSequence => _currentSequence != null;
+    private static readonly object ManagerLock = new();
     private static DefenseSequence? _currentSequence;
     private const int SequenceTimeoutMs = 8000;
 
-    /// <summary>
-    /// 触发防御动画并等待该段完成。
-    /// 如果已有进行中的序列且在超时内，则增加一段；
-    /// 否则取消旧序列，创建新序列。
-    /// </summary>
+    public static void CancelAndReset()
+    {
+        DefenseSequence? seq;
+        lock (ManagerLock)
+        {
+            seq = _currentSequence;
+            _currentSequence = null;
+        }
+        seq?.Cancel();
+    }
+
     public static async Task TriggerDefenseAndWaitAsync(NCreature casterNode)
     {
         var now = DateTime.Now;
+        Task waitTask;
 
-        if (_currentSequence != null)
+        lock (ManagerLock)
         {
-            var elapsed = (now - _currentSequence.LastDefenseTime).TotalMilliseconds;
-            GD.Print($"[ChizuruDefenseSequenceManager] Existing sequence found, elapsed={elapsed:F0}ms, timeout={SequenceTimeoutMs}ms");
-
-            if (elapsed < SequenceTimeoutMs)
+            if (_currentSequence != null)
             {
-                var tcs = _currentSequence.AddHit();
-                GD.Print($"[ChizuruDefenseSequenceManager] AddHit called, waiting for completion...");
-                await tcs.Task;
-                GD.Print($"[ChizuruDefenseSequenceManager] Hit completed");
-                return;
+                var elapsed = (now - _currentSequence.LastDefenseTime).TotalMilliseconds;
+                if (elapsed < SequenceTimeoutMs && _currentSequence.TryAddHit(out var addedTask))
+                {
+                    waitTask = addedTask;
+                }
+                else
+                {
+                    _currentSequence.Cancel();
+                    var created = new DefenseSequence(casterNode);
+                    _currentSequence = created;
+                    waitTask = created.GetHitTask(0);
+                }
             }
             else
             {
-                GD.Print($"[ChizuruDefenseSequenceManager] Sequence timed out, cancelling...");
-                _currentSequence.Cancel();
+                var created = new DefenseSequence(casterNode);
+                _currentSequence = created;
+                waitTask = created.GetHitTask(0);
             }
         }
 
-        GD.Print($"[ChizuruDefenseSequenceManager] Creating new defense sequence");
-        _currentSequence = new DefenseSequence(casterNode);
-        await _currentSequence.WaitForHitAsync(0);
-        GD.Print($"[ChizuruDefenseSequenceManager] First hit completed");
+        await ChizuruAttackSequenceManager.WaitWithSafetyTimeoutAsync(waitTask, "[ChizuruDefenseSequenceManager]");
     }
 
     /// <summary>
@@ -59,6 +69,7 @@ public static class ChizuruDefenseSequenceManager
     /// </summary>
     public interface IDefenseSequenceState
     {
+        bool ConsumePendingHit(out int hitIndex);
         bool ConsumePendingHit();
         bool IsLastHit { get; }
         int GetCurrentHitIndex();
@@ -75,8 +86,10 @@ public static class ChizuruDefenseSequenceManager
     {
         private readonly NCreature _casterNode;
         private bool _isCancelled;
+        private bool _isClosed;
         private int _pendingHits = 1;
         private int _totalHits = 1;
+        private int _nextConsumeIndex = 0;
         private int _completedHits = 0;
         private bool _newHitAdded = false;
         private TaskCompletionSource<bool>? _newHitSignal;
@@ -91,18 +104,18 @@ public static class ChizuruDefenseSequenceManager
         {
             _casterNode = casterNode;
             LastDefenseTime = DateTime.Now;
-            _hitCompletionSources.Add(new TaskCompletionSource());
+            _hitCompletionSources.Add(new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously));
             _ = PlayDefenseSequenceAsync();
         }
 
-        public TaskCompletionSource AddHit()
+        public bool TryAddHit(out Task hitTask)
         {
             lock (_lock)
             {
-                if (_isCancelled)
+                if (_isCancelled || _isClosed)
                 {
-                    GD.PrintErr($"[ChizuruDefenseSequenceManager] AddHit ignored: sequence is cancelled");
-                    return new TaskCompletionSource();
+                    hitTask = Task.CompletedTask;
+                    return false;
                 }
                 LastDefenseTime = DateTime.Now;
                 _pendingHits++;
@@ -111,46 +124,43 @@ public static class ChizuruDefenseSequenceManager
                 _endRequested = false;
                 _newHitSignal?.TrySetResult(true);
                 _newHitSignal = null;
-                var tcs = new TaskCompletionSource();
+                var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 _hitCompletionSources.Add(tcs);
-                GD.Print($"[ChizuruDefenseSequenceManager] AddHit: total={_totalHits}, pending={_pendingHits}, tcsIndex={_hitCompletionSources.Count - 1}");
-                return tcs;
+                hitTask = tcs.Task;
+                return true;
             }
         }
 
-        public async Task WaitForHitAsync(int hitIndex)
+        public Task GetHitTask(int hitIndex)
         {
-            TaskCompletionSource? tcs;
             lock (_lock)
             {
-                if (hitIndex < _hitCompletionSources.Count)
-                    tcs = _hitCompletionSources[hitIndex];
-                else
-                {
-                    GD.PrintErr($"[ChizuruDefenseSequenceManager] WaitForHitAsync: hitIndex={hitIndex} out of range (Count={_hitCompletionSources.Count}), returning immediately");
-                    return;
-                }
+                if (hitIndex >= 0 && hitIndex < _hitCompletionSources.Count)
+                    return _hitCompletionSources[hitIndex].Task;
+                return Task.CompletedTask;
             }
-            GD.Print($"[ChizuruDefenseSequenceManager] WaitForHitAsync({hitIndex}) starting...");
-            await tcs.Task;
-            GD.Print($"[ChizuruDefenseSequenceManager] WaitForHitAsync({hitIndex}) completed");
         }
 
         public void CompleteHit(int hitIndex)
         {
             lock (_lock)
             {
-                if (hitIndex < _hitCompletionSources.Count)
+                if (hitIndex >= 0 && hitIndex < _hitCompletionSources.Count)
                 {
                     _hitCompletionSources[hitIndex].TrySetResult();
                     _completedHits = Math.Max(_completedHits, hitIndex + 1);
-                    GD.Print($"[ChizuruDefenseSequenceManager] CompleteHit({hitIndex}) executed, total={_totalHits}, pending={_pendingHits}, completed={_completedHits}");
-                }
-                else
-                {
-                    GD.PrintErr($"[ChizuruDefenseSequenceManager] CompleteHit({hitIndex}) out of range (Count={_hitCompletionSources.Count}), IGNORED! total={_totalHits}, pending={_pendingHits}");
                 }
             }
+        }
+
+        private void CompleteAllPendingLocked()
+        {
+            for (int i = 0; i < _hitCompletionSources.Count; i++)
+                _hitCompletionSources[i].TrySetResult();
+            _pendingHits = 0;
+            _newHitAdded = false;
+            _newHitSignal?.TrySetResult(false);
+            _newHitSignal = null;
         }
 
         public void Cancel()
@@ -158,12 +168,12 @@ public static class ChizuruDefenseSequenceManager
             lock (_lock)
             {
                 _isCancelled = true;
-                _pendingHits = 0;
-                _newHitAdded = false;
-                foreach (var tcs in _hitCompletionSources)
-                    tcs.TrySetCanceled();
-                _newHitSignal?.TrySetResult(false);
-                _newHitSignal = null;
+                _isClosed = true;
+                CompleteAllPendingLocked();
+            }
+
+            lock (ManagerLock)
+            {
                 if (_currentSequence == this)
                     _currentSequence = null;
             }
@@ -185,19 +195,23 @@ public static class ChizuruDefenseSequenceManager
             }
         }
 
-        public bool ConsumePendingHit()
+        public bool ConsumePendingHit(out int hitIndex)
         {
             lock (_lock)
             {
-                if (_pendingHits > 0)
+                if (_pendingHits > 0 && _nextConsumeIndex < _hitCompletionSources.Count)
                 {
                     _pendingHits--;
                     _newHitAdded = false;
+                    hitIndex = _nextConsumeIndex++;
                     return true;
                 }
+                hitIndex = -1;
                 return false;
             }
         }
+
+        public bool ConsumePendingHit() => ConsumePendingHit(out _);
 
         public bool IsLastHit => _pendingHits <= 0 && !_newHitAdded;
         public int GetCurrentHitIndex() => _totalHits - _pendingHits;
@@ -227,7 +241,7 @@ public static class ChizuruDefenseSequenceManager
             {
                 if (_isCancelled || _endRequested) return false;
                 if (_pendingHits > 0 || _newHitAdded) return true;
-                _newHitSignal = new TaskCompletionSource<bool>();
+                _newHitSignal = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                 tcs = _newHitSignal;
             }
             if (tcs != null)
@@ -250,31 +264,33 @@ public static class ChizuruDefenseSequenceManager
 
         private void EndSequence()
         {
+            bool shouldRestart = false;
             lock (_lock)
             {
-                GD.Print($"[ChizuruDefenseSequenceManager] EndSequence called, _pendingHits={_pendingHits}, _newHitAdded={_newHitAdded}, _isCancelled={_isCancelled}, _endRequested={_endRequested}");
-                
-                if (_isCancelled || _endRequested)
+                if (!_isCancelled && !_endRequested && !_isClosed && (_pendingHits > 0 || _newHitAdded))
                 {
-                    if (_currentSequence == this)
-                        _currentSequence = null;
-                    return;
-                }
-
-                if (_pendingHits > 0 || _newHitAdded)
-                {
-                    GD.Print($"[ChizuruDefenseSequenceManager] EndSequence: restarting sequence with _pendingHits={_pendingHits}");
                     _newHitAdded = false;
                     _endRequested = false;
-                    _ = PlayDefenseSequenceAsync();
-                    return;
+                    shouldRestart = true;
                 }
+                else
+                {
+                    _isClosed = true;
+                    _endRequested = true;
+                    CompleteAllPendingLocked();
+                }
+            }
 
-                RequestEnd();
+            if (shouldRestart)
+            {
+                _ = PlayDefenseSequenceAsync();
+                return;
+            }
 
+            lock (ManagerLock)
+            {
                 if (_currentSequence == this)
                     _currentSequence = null;
-                GD.Print($"[ChizuruDefenseSequenceManager] EndSequence: sequence ended, _currentSequence cleared");
             }
         }
     }

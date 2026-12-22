@@ -17,10 +17,11 @@ internal static class YukiBudgetedScenePrewarmer
     private const double MaxFrameBudgetMs = 2.0;
     private const double SlowFrameThresholdMs = 33.3;
 
-    private sealed class WorkItem(string path)
+    private sealed class WorkItem(string path, string typeHint)
     {
         public string Path { get; } = path;
-        public List<Action<PackedScene>> Callbacks { get; } = new(2);
+        public string TypeHint { get; } = typeHint;
+        public List<Action<Resource>> Callbacks { get; } = new(2);
     }
 
     private static readonly object Sync = new();
@@ -39,8 +40,24 @@ internal static class YukiBudgetedScenePrewarmer
 
     public static void Enqueue(string? path, Action<PackedScene>? onLoaded = null)
     {
+        EnqueueResource(
+            path,
+            "PackedScene",
+            onLoaded != null
+                ? res =>
+                {
+                    if (res is PackedScene scene)
+                        onLoaded(scene);
+                }
+                : null);
+    }
+
+    public static void EnqueueResource(string? path, string typeHint, Action<Resource>? onLoaded = null)
+    {
         if (string.IsNullOrWhiteSpace(path))
             return;
+
+        string normalizedHint = string.IsNullOrWhiteSpace(typeHint) ? string.Empty : typeHint;
 
         lock (Sync)
         {
@@ -54,7 +71,7 @@ internal static class YukiBudgetedScenePrewarmer
                 return;
             }
 
-            var item = new WorkItem(path);
+            var item = new WorkItem(path, normalizedHint);
             if (onLoaded != null)
                 item.Callbacks.Add(onLoaded);
             Known[path] = item;
@@ -77,6 +94,49 @@ internal static class YukiBudgetedScenePrewarmer
             string captured = path;
             Enqueue(captured, onLoaded != null ? scene => onLoaded(captured, scene) : null);
         }
+    }
+
+    public static void CancelAndResetPrefix(string pathPrefix)
+    {
+        if (string.IsNullOrWhiteSpace(pathPrefix))
+            return;
+
+        lock (Sync)
+        {
+            if (Pending.Count > 0)
+            {
+                int count = Pending.Count;
+                for (int i = 0; i < count; i++)
+                {
+                    var item = Pending.Dequeue();
+                    if (item.Path.StartsWith(pathPrefix, StringComparison.OrdinalIgnoreCase))
+                    {
+                        item.Callbacks.Clear();
+                        Known.Remove(item.Path);
+                    }
+                    else
+                    {
+                        Pending.Enqueue(item);
+                    }
+                }
+            }
+
+            for (int i = InFlight.Count - 1; i >= 0; i--)
+            {
+                var item = InFlight[i];
+                if (item.Path.StartsWith(pathPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    item.Callbacks.Clear();
+                    Known.Remove(item.Path);
+                    InFlight.RemoveAt(i);
+                }
+            }
+
+            Completed.RemoveWhere(p => p.StartsWith(pathPrefix, StringComparison.OrdinalIgnoreCase));
+            Failed.RemoveWhere(p => p.StartsWith(pathPrefix, StringComparison.OrdinalIgnoreCase));
+        }
+
+        DetachPumpIfIdle();
     }
 
     public static bool TryTakeLoadedImmediate(string path, out PackedScene? scene)
@@ -116,14 +176,14 @@ internal static class YukiBudgetedScenePrewarmer
 
     private static void MarkCompletedExternal(string path, PackedScene scene)
     {
-        List<Action<PackedScene>>? callbacks = null;
+        List<Action<Resource>>? callbacks = null;
         lock (Sync)
         {
             if (Completed.Add(path))
                 _totalLoaded++;
             if (Known.TryGetValue(path, out var item))
             {
-                callbacks = new List<Action<PackedScene>>(item.Callbacks);
+                callbacks = new List<Action<Resource>>(item.Callbacks);
                 item.Callbacks.Clear();
                 Known.Remove(path);
                 InFlight.Remove(item);
@@ -216,28 +276,28 @@ internal static class YukiBudgetedScenePrewarmer
             if (status == ResourceLoader.ThreadLoadStatus.InProgress)
                 continue;
 
-            PackedScene? scene = null;
+            Resource? resource = null;
             if (status == ResourceLoader.ThreadLoadStatus.Loaded)
             {
                 try
                 {
-                    scene = ResourceLoader.LoadThreadedGet(item.Path) as PackedScene;
+                    resource = ResourceLoader.LoadThreadedGet(item.Path);
                 }
                 catch
                 {
-                    scene = null;
+                    resource = null;
                 }
             }
 
-            List<Action<PackedScene>> callbacks;
+            List<Action<Resource>> callbacks;
             lock (Sync)
             {
                 InFlight.Remove(item);
                 Known.Remove(item.Path);
-                callbacks = new List<Action<PackedScene>>(item.Callbacks);
+                callbacks = new List<Action<Resource>>(item.Callbacks);
                 item.Callbacks.Clear();
 
-                if (scene != null)
+                if (resource != null)
                 {
                     if (Completed.Add(item.Path))
                         _totalLoaded++;
@@ -249,8 +309,8 @@ internal static class YukiBudgetedScenePrewarmer
                 }
             }
 
-            if (scene != null)
-                InvokeCallbacks(callbacks, scene);
+            if (resource != null)
+                InvokeCallbacks(callbacks, resource);
 
             claims++;
         }
@@ -283,7 +343,7 @@ internal static class YukiBudgetedScenePrewarmer
                 err = ResourceLoader.Exists(next.Path)
                     ? ResourceLoader.LoadThreadedRequest(
                         next.Path,
-                        "PackedScene",
+                        next.TypeHint,
                         useSubThreads: false,
                         cacheMode: ResourceLoader.CacheMode.Reuse)
                     : Error.FileNotFound;
@@ -311,7 +371,7 @@ internal static class YukiBudgetedScenePrewarmer
         DetachPumpIfIdle();
     }
 
-    private static void InvokeCallbacks(List<Action<PackedScene>>? callbacks, PackedScene scene)
+    private static void InvokeCallbacks(List<Action<Resource>>? callbacks, Resource resource)
     {
         if (callbacks == null || callbacks.Count == 0)
             return;
@@ -320,7 +380,7 @@ internal static class YukiBudgetedScenePrewarmer
         {
             try
             {
-                callbacks[i](scene);
+                callbacks[i](resource);
             }
             catch
             {
