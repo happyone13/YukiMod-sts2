@@ -1,5 +1,6 @@
 using chizuruCharacter.chizuruCharacterCode.Patches;
 using chizuruCharacter.chizuruCharacterCode.Timeline;
+using cznlib.CombatMotion;
 using Godot;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Runs;
@@ -93,45 +94,36 @@ public static class ChizuruAnimationCoordinator
     }
 
     /// <summary>
-    /// 检查 ActionQueue 中是否还有玩家驱动的卡牌在排队。
-    /// 使用游戏自身的 API：GetReadyAction() + IsGameActionPlayerDriven()。
-    /// GetReadyAction() 只返回 WaitingForExecution/ReadyToResumeExecuting 状态的 action，
-    /// 不会返回当前 Executing 的 action，所以能正确看到队列中的下一张牌。
+    /// 检查本机玩家可续接的牌。实际动画收尾按施法者的 NetId 判断。
     /// </summary>
     public static async Task<bool> HasAnyCardInQueueAsync()
     {
-        bool result = CheckHasCardInQueue();
+        ulong? owner = RunManager.Instance?.NetService?.NetId;
+        bool result = CheckHasCardInQueue(owner);
         if (!result)
         {
             // 二次检查：等待 100ms 后再检查一次，覆盖"稍有延迟"的连续出牌场景
             await Task.Delay(100);
-            result = CheckHasCardInQueue();
+            result = CheckHasCardInQueue(owner);
         }
         return result;
     }
 
-    private static bool CheckHasCardInQueue()
+    private static bool CheckHasCardInQueue(ulong? owner)
     {
         try
         {
-            var actionQueueSet = RunManager.Instance?.ActionQueueSet;
-            if (actionQueueSet == null) return false;
+            var manager = RunManager.Instance;
+            var actionQueueSet = manager?.ActionQueueSet;
+            if (actionQueueSet == null || actionQueueSet.IsEmpty) return false;
 
-            // 方案1：使用 IsEmpty 属性判断队列是否为空
-            // 如果队列不空，说明还有卡牌在处理或等待
-            if (!actionQueueSet.IsEmpty)
-            {
-                GD.Print($"[ChizuruAnimationCoordinator] HasAnyCardInQueue: queue not empty (IsEmpty=false)");
-                return true;
-            }
-
-            return false;
+            return CznCombatQueue.ClassifyReady(actionQueueSet.GetReadyAction(), owner)
+                is CznQueuedActionKind.LocalAttack or CznQueuedActionKind.LocalSkill or CznQueuedActionKind.LocalPower;
         }
         catch (Exception ex)
         {
             GD.PrintErr($"[ChizuruAnimationCoordinator] HasAnyCardInQueue error: {ex.Message}");
-            // 异常时保守处理：假设有卡牌在排队，避免错误执行收尾
-            return true;
+            return false;
         }
     }
 
@@ -208,6 +200,7 @@ public static class ChizuruAnimationCoordinator
                 if (_currentAnimation == AnimationType.None)
                 {
                     _currentAnimation = AnimationType.Attack;
+                    cznlib.Runtime.CznBenchmarkRuntime.MarkCombatAction();
                     _animationCompletion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
                     // 取消待执行的收尾（新动画开始，不需要收尾了）
@@ -263,6 +256,7 @@ public static class ChizuruAnimationCoordinator
                 if (_currentAnimation == AnimationType.None)
                 {
                     _currentAnimation = AnimationType.Skill;
+                    cznlib.Runtime.CznBenchmarkRuntime.MarkCombatAction();
                     _animationCompletion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
                     // 衔接优化：攻击→Skill，设置 skipReadyPhase
@@ -416,31 +410,23 @@ public static class ChizuruAnimationCoordinator
         _finishingCancelled = false;
         await Task.Delay(50);
 
-        // 检查是否已被取消
-        if (_finishingCancelled)
-        {
-            GD.Print($"[ChizuruAnimationCoordinator] Finishing cancelled (new animation started during delay)");
+        // A newer EndAttack/EndSkill replaces the weak reference, even for the same actor.
+        bool Current() => ReferenceEquals(_finishingCasterNodeRef, casterNodeRef) &&
+            !_finishingCancelled && _currentAnimation == AnimationType.None &&
+            casterNodeRef.GetRef().AsGodotObject() is NCreature n && GodotObject.IsInstanceValid(n) &&
+            n.IsInsideTree() && !n.IsQueuedForDeletion() && n.Entity.IsAlive;
+        if (!Current()) return;
+        var casterNode = (NCreature)casterNodeRef.GetRef().AsGodotObject();
+        var owner = casterNode.Entity.Player?.NetId;
+        if (!await CznCombatMotion.WaitForReturnAsync(0.35f, 0.05f, Current,
+                () => CheckHasCardInQueue(owner), seconds => Task.Delay(TimeSpan.FromSeconds(seconds))))
             return;
-        }
-
-        // 检查是否已经开始新的动画
-        if (_currentAnimation != AnimationType.None)
-        {
-            GD.Print($"[ChizuruAnimationCoordinator] Skipping finishing (new animation started)");
-            return;
-        }
 
         // 清除待执行标记
         _pendingFinishingType = FinishingType.None;
         _finishingCasterNodeRef = null;
 
-        var casterNode = casterNodeRef.GetRef().AsGodotObject() as NCreature;
-        if (casterNode == null || !GodotObject.IsInstanceValid(casterNode))
-        {
-            GD.PrintErr("[ChizuruAnimationCoordinator] Finishing skipped: casterNode invalid");
-            return;
-        }
-
+        _previousAnimationType = AnimationType.None;
         _finishingInProgress = true;
         _finishingCancelled = false;
         try
@@ -454,6 +440,8 @@ public static class ChizuruAnimationCoordinator
         finally
         {
             _finishingInProgress = false;
+            if (_pendingFinishingType != FinishingType.None)
+                _ = TryStartFinishingAsync();
         }
     }
 

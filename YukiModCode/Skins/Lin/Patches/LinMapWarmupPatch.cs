@@ -11,6 +11,7 @@ internal static class LinMapWarmupPatch
 {
     private static void Postfix(RunManager __instance, ref Task __result)
     {
+        if (!cznlib.Warmup.CznWarmup.Enabled) return;
         if (NRun.Instance is { } run && __instance.State?.Players.Any(p => LinSkin.IsLinCharacter(p.Character)) == true)
             __result = LinPresentationWarmup.WaitForMap(__result, run);
     }

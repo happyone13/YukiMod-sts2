@@ -77,6 +77,7 @@ public static class YukiUxPresentation
             return;
         }
 
+        using var sampling = cznlib.Runtime.CznBenchmarkRuntime.BeginCinematic();
         if (YukiSkinRegistry.TryGetUxHandler(out var skinUxHandler) && skinUxHandler != null)
         {
             await skinUxHandler(caster, targets.ToArray(), onHit);

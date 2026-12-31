@@ -1,3 +1,4 @@
+using cznlib.Runtime;
 using Godot;
 using MegaCrit.Sts2.Core.Logging;
 using YukiMod.YukiModCode.Mechanics.Settings;
@@ -7,31 +8,12 @@ namespace YukiMod.YukiModCode.Mechanics.Vfx;
 public static class ChaosOneShotVfx
 {
     private static readonly HashSet<string> Warned = new(StringComparer.Ordinal);
-    private static readonly object SceneCacheLock = new();
-    private static readonly Dictionary<string, PackedScene?> SceneCache = new(StringComparer.Ordinal);
     private static readonly string[] WarmAnimationCandidates = ["animation", "eff_b", "eff_f"];
 
-    internal static void SeedScene(string scenePath, PackedScene? scene)
-    {
-        if (string.IsNullOrWhiteSpace(scenePath) || scene == null)
-            return;
+    internal static void SeedScene(string scenePath, PackedScene? scene) =>
+        CznRuntime.SeedScene(scenePath, scene, CznAssetScope.Persistent);
 
-        lock (SceneCacheLock)
-        {
-            SceneCache[scenePath] = scene;
-        }
-    }
-
-    internal static bool IsSceneCached(string scenePath)
-    {
-        if (string.IsNullOrWhiteSpace(scenePath))
-            return false;
-
-        lock (SceneCacheLock)
-        {
-            return SceneCache.TryGetValue(scenePath, out var cached) && cached != null;
-        }
-    }
+    internal static bool IsSceneCached(string scenePath) => CznRuntime.TryGetCachedScene(scenePath, out _);
 
     public static ChaosVfxPrewarmReport Prewarm(IEnumerable<string> scenePaths)
     {
@@ -43,18 +25,14 @@ public static class ChaosOneShotVfx
         return new ChaosVfxPrewarmReport(paths.Length, loaded);
     }
 
-    private static PackedScene? GetOrLoadScene(string scenePath)
+    internal static PackedScene? GetOrLoadScene(string scenePath)
     {
-        lock (SceneCacheLock)
-        {
-            if (SceneCache.TryGetValue(scenePath, out var cached))
-                return cached;
-        }
+        if (CznRuntime.TryGetCachedScene(scenePath, out var cached))
+            return cached;
 
         if (YukiBudgetedScenePrewarmer.TryTakeLoadedImmediate(scenePath, out var threadedScene) && threadedScene != null)
         {
-            lock (SceneCacheLock)
-                SceneCache[scenePath] = threadedScene;
+            SeedScene(scenePath, threadedScene);
             return threadedScene;
         }
 
@@ -63,8 +41,7 @@ public static class ChaosOneShotVfx
             var scene = ResourceLoader.Load<PackedScene>(scenePath, "", ResourceLoader.CacheMode.Reuse);
             if (scene != null)
             {
-                lock (SceneCacheLock)
-                    SceneCache[scenePath] = scene;
+                SeedScene(scenePath, scene);
                 return scene;
             }
             WarnOnce($"miss:{scenePath}", $"[{YukiModInfo.ModId}] OneShotVfx missing: {scenePath}");

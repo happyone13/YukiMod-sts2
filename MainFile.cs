@@ -40,6 +40,7 @@ public static class MainFile
 
     internal static void PreloadCharacterEffects()
     {
+        if (!cznlib.Warmup.CznWarmup.Enabled) return;
         if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
         {
             YukiSkinRegistry.NotifyPreloadCombat();
@@ -61,11 +62,7 @@ public static class MainFile
                 .Where(path => !string.IsNullOrWhiteSpace(path))
                 .Distinct(StringComparer.Ordinal)
                 .ToArray();
-            YukiBudgetedScenePrewarmer.EnqueueRange(paths, static (path, scene) =>
-            {
-                ChaosOneShotVfx.SeedScene(path, scene);
-                ChaosSpineVfxInstance.SeedScene(path, scene);
-            });
+            YukiBudgetedScenePrewarmer.EnqueueRange(paths, ChaosOneShotVfx.SeedScene);
         }
 
         if (YukiModConfig.UseDynamicCardPortraits)

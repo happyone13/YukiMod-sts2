@@ -3,6 +3,7 @@ using System.IO;
 using System.Text.Json;
 using Godot;
 using MegaCrit.Sts2.Core.Logging;
+using YukiMod.YukiModCode.Mechanics.Skins;
 
 namespace YukiMod.YukiModCode.Mechanics.Settings;
 
@@ -106,14 +107,9 @@ public static class YukiModSharedSettings
 		}
 	}
 
-	public static string SelectedSkinId
-	{
-		get
-		{
-			EnsureSettingsLoaded();
-			return GetSharedString(SharedSelectedSkinIdKey, _selectedSkinId);
-		}
-	}
+	// The shared settings file belongs to multiple mods. Keep its legacy field intact,
+	// but always route Yuki's public selection API through the active profile.
+	public static string SelectedSkinId => YukiSkinRegistry.ActiveSkin.Id;
 
 	public static void SetVoiceVolume(float value, bool persist)
 	{
@@ -214,16 +210,8 @@ public static class YukiModSharedSettings
 		}
 	}
 
-	public static void SetSelectedSkinId(string? value, bool persist)
-	{
-		EnsureSettingsLoaded();
-		_selectedSkinId = string.IsNullOrWhiteSpace(value) ? "yuki" : value.Trim();
-		SetSharedString(SharedSelectedSkinIdKey, _selectedSkinId);
-		if (persist)
-		{
-			Save();
-		}
-	}
+	public static void SetSelectedSkinId(string? value, bool persist) =>
+		YukiSkinRegistry.SetSelectedSkin(value, persist);
 
 	public static void EnsureSettingsLoaded()
 	{

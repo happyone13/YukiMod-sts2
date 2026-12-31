@@ -78,8 +78,11 @@ internal static class ChizuruSkin
             {
                 VfxConfigRegistry.LoadAllConfigs();
             }
-            ChizuruBattleReady.Preload();
-            VfxPreloader.SchedulePreloadAll();
+            if (cznlib.Warmup.CznWarmup.Enabled)
+            {
+                ChizuruBattleReady.Preload();
+                VfxPreloader.SchedulePreloadAll();
+            }
         }
         catch (Exception ex)
         {

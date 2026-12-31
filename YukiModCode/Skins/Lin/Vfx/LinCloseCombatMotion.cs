@@ -1,3 +1,4 @@
+using cznlib.CombatMotion;
 using Godot;
 using lin.Characters;
 using lin.Diagnostics;
@@ -10,9 +11,8 @@ internal sealed class LinCloseCombatMotion(LinCreatureVisuals visuals)
 {
     private const double FadeSeconds = 0.08;
     private object? _owner;
-    private Node2D? _body;
-    private float _visibleAlpha;
-    private Tween? _tween;
+    private int _generation;
+    private readonly CznCombatMotion _motion = new();
 
     internal async Task<bool> Move(NCombatRoom room, NCreature actor, object owner, Func<bool> isCurrent,
         Vector2 destination, double duration, bool returning = false, bool mirrorX = false)
@@ -22,6 +22,7 @@ internal sealed class LinCloseCombatMotion(LinCreatureVisuals visuals)
             return false;
 
         CancelCurrent();
+        if (!returning) cznlib.Runtime.CznBenchmarkRuntime.MarkCombatAction();
         var position = returning ? visuals.Position : visuals.GlobalPosition;
         if (position.IsEqualApprox(destination))
             return true;
@@ -30,83 +31,40 @@ internal sealed class LinCloseCombatMotion(LinCreatureVisuals visuals)
         LinTrace.Info("motion.start",
             $"actor={actor.Entity.Name} returning={returning} from=({position.X:F1},{position.Y:F1}) " +
             $"to=({destination.X:F1},{destination.Y:F1}) duration_s={duration:F3}");
-        var body = visuals.GetCurrentBody();
-        var tree = visuals.GetTree();
-        var tween = visuals.CreateTween();
-        var activeTween = tween;
+        int generation = ++_generation;
         _owner = owner;
-        _body = body;
-        _visibleAlpha = body.Modulate.A;
-        _tween = tween;
-
         try
         {
             LinSingleAttack.SpawnStepEffect(room, returning ? "target_move" : "player_move",
                 visuals.GlobalPosition, mirrorX);
-            // Fade at the departure point. Only the trail is visible between the two anchors.
-            double fadeOut = Math.Min(FadeSeconds, duration * 0.5);
-            tween.TweenProperty(body, "modulate:a", 0f, fadeOut);
-            tween.TweenProperty(visuals, returning ? "position" : "global_position", destination, duration - fadeOut)
-                .SetTrans(Tween.TransitionType.Quad)
-                .SetEase(returning ? Tween.EaseType.InOut : Tween.EaseType.Out);
-            while (ReferenceEquals(_tween, tween) && isCurrent() && tween.IsRunning())
-                await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
-
-            if (!ReferenceEquals(_tween, tween) || !isCurrent())
+            bool Current() => GodotObject.IsInstanceValid(actor) && actor.Entity.IsAlive &&
+                ReferenceEquals(actor.Visuals, visuals) && ReferenceEquals(_owner, owner) && isCurrent();
+            var arrived = await _motion.BlinkAsync(visuals, visuals.GetCurrentBody(), destination,
+                duration, FadeSeconds, Current,
+                () => LinSingleAttack.SpawnStepEffect(room, returning ? "player_arrive" : "target_arrive",
+                    visuals.GlobalPosition, mirrorX), localDestination: returning);
+            if (!arrived)
                 return false;
-
-            if (returning)
-                visuals.Position = destination;
-            else
-                visuals.GlobalPosition = destination;
-            LinSingleAttack.SpawnStepEffect(room, returning ? "player_arrive" : "target_arrive",
-                visuals.GlobalPosition, mirrorX);
-
-            var reveal = visuals.CreateTween();
-            reveal.TweenProperty(body, "modulate:a", _visibleAlpha, FadeSeconds);
-            _tween = activeTween = reveal;
-            while (ReferenceEquals(_tween, reveal) && isCurrent() && reveal.IsRunning())
-                await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
-
-            if (!ReferenceEquals(_tween, reveal) || !isCurrent())
-                return false;
-            Clear();
             LinTrace.Info("motion.end",
                 $"actor={actor.Entity.Name} returning={returning} x={destination.X:F1} y={destination.Y:F1}");
             return true;
         }
         finally
         {
-            if (ReferenceEquals(_tween, activeTween))
-                CancelActive();
+            if (ReferenceEquals(_owner, owner) && _generation == generation)
+                _owner = null;
         }
     }
 
     internal void Cancel(object owner)
     {
         if (ReferenceEquals(_owner, owner))
-            CancelActive();
+            CancelCurrent();
     }
 
-    internal void CancelCurrent() => CancelActive();
-
-    private void CancelActive()
+    internal void CancelCurrent()
     {
-        if (_tween is { } tween && tween.IsValid())
-            tween.Kill();
-        if (_body is { } body && GodotObject.IsInstanceValid(body))
-        {
-            var color = body.Modulate;
-            color.A = _visibleAlpha;
-            body.Modulate = color;
-        }
-        Clear();
-    }
-
-    private void Clear()
-    {
-        _tween = null;
-        _body = null;
+        _motion.Cancel();
         _owner = null;
     }
 }

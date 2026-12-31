@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $workspace = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $source = (Resolve-Path -LiteralPath $SourceDirectory).Path
-$staging = Join-Path $workspace 'tmp\testthespire-114'
+$staging = Join-Path $workspace 'tmp\testthespire-115'
 New-Item -ItemType Directory -Path $staging -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $source 'TestTheSpire.csproj') -Destination $staging -Force
 
@@ -25,7 +25,7 @@ try {
         "-p:Sts2DataDir=$(Join-Path $GameDirectory 'data_sts2_windows_x86_64')" `
         "-p:RestorePackagesPath=$(Join-Path $workspace 'packages')" -v:minimal
     if ($LASTEXITCODE -ne 0) {
-        throw "TestTheSpire 0.114 rebuild failed with exit code $LASTEXITCODE."
+        throw "TestTheSpire 0.115 rebuild failed with exit code $LASTEXITCODE."
     }
 }
 finally {

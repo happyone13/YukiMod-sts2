@@ -232,6 +232,8 @@ public static class YukiCharacterSelectBgToggleButtonPatch
 			var btn = new Button
 			{
 				Text = labelText,
+				Disabled = cznlib.Skins.CznSkins.GetSkinStatus(YukiCharacterId, YukiModInfo.ModId, targetSkinId)
+					== cznlib.Skins.CznSkinStatus.MissingResources,
 				CustomMinimumSize = new Vector2(108f, 40f),
 				FocusMode = Control.FocusModeEnum.None,
 				MouseFilter = Control.MouseFilterEnum.Stop,
@@ -249,9 +251,11 @@ public static class YukiCharacterSelectBgToggleButtonPatch
 						return;
 					}
 
+					var selectedSkin = YukiSkinRegistry.SetSelectedSkin(targetSkinId, persist: true);
+					if (!string.Equals(selectedSkin.Id, targetSkinId, StringComparison.OrdinalIgnoreCase))
+						return;
 					StopCustomSkinBgFeedback(screen);
 					YukiAudioService.StopSelectVoice();
-					var selectedSkin = YukiSkinRegistry.SetSelectedSkin(targetSkinId, persist: true);
 					Log.Info($"[{YukiModInfo.ModId}] Switched Yuki skin to '{selectedSkin.Id}' ({selectedSkin.ResolvedDisplayName}).");
 					if (_lastSelectedYukiButton != null && GodotObject.IsInstanceValid(_lastSelectedYukiButton))
 					{

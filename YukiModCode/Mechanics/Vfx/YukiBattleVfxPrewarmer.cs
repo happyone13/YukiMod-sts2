@@ -122,7 +122,7 @@ public static class YukiBattleVfxPrewarmer
 
     private static bool IsCurrent(NCombatRoom room, int generation)
     {
-        return generation == Volatile.Read(ref _generation) &&
+        return cznlib.Warmup.CznWarmup.Enabled && generation == Volatile.Read(ref _generation) &&
                YukiModSharedSettings.CombatEffectsEnabled &&
                GodotObject.IsInstanceValid(room) &&
                ReferenceEquals(NCombatRoom.Instance, room) &&

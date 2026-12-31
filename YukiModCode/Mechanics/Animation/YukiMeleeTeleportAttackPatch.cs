@@ -6,6 +6,7 @@ using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
+using cznlib.CombatMotion;
 using YukiMod.YukiModCode.Cards;
 using YukiMod.YukiModCode.Services;
 using Godot;
@@ -55,9 +56,7 @@ public static class YukiMeleeTeleportAttackPatch
 		public bool HasOriginFoot;
 		public Vector2 OriginFootPos;
 		public int LastRequestId;
-		public int DamageRequestId;
-		public TaskCompletionSource<bool>? DamageTcs;
-		public bool DamageSignaled;
+		public readonly CznImpactWait Impact = new();
 		public bool Teleported;
 		public bool ReadyPlaying;
 		public int ReadyWatchId;
@@ -71,9 +70,9 @@ public static class YukiMeleeTeleportAttackPatch
 		public string ActiveAttackPlayF = "";
 		public bool ReadyTeleportedByEvent;
 		public bool StepPlayerMovePlayed;
-		public bool ReadyEventConnected;
+		public MegaSprite? ReadyEmitter;
 		public Callable ReadyEventCb;
-		public bool PlayEventConnected;
+		public MegaSprite? PlayEmitter;
 		public Callable PlayEventCb;
 		public int PendingDeferredTeleportForRequestId;
 		public bool Logged;
@@ -129,24 +128,7 @@ public static class YukiMeleeTeleportAttackPatch
 			// Otherwise a final process-frame callback can move Yuki back beside the target
 			// after the victory animation has already started.
 			session.LastRequestId++;
-			try
-			{
-				MegaSprite? spine = attackerNode.Visuals?.SpineBody;
-				if (spine != null)
-				{
-					if (session.ReadyEventConnected)
-					{
-						spine.DisconnectAnimationEvent(session.ReadyEventCb);
-					}
-					if (session.PlayEventConnected)
-					{
-						spine.DisconnectAnimationEvent(session.PlayEventCb);
-					}
-				}
-			}
-			catch
-			{
-			}
+			DisconnectEvents(session);
 
 			RestoreLayer(attackerNode, session);
 			session.Teleported = false;
@@ -160,10 +142,6 @@ public static class YukiMeleeTeleportAttackPatch
 			session.PlannedTeleportGlobalPos = Vector2.Zero;
 			session.ReadyTeleportedByEvent = false;
 			session.StepPlayerMovePlayed = false;
-			session.ReadyEventConnected = false;
-			session.ReadyEventCb = default;
-			session.PlayEventConnected = false;
-			session.PlayEventCb = default;
 			session.ActivePlayAnim = "";
 			session.ActiveAttackPlayB = "";
 			session.ActiveAttackPlayF = "";
@@ -438,11 +416,7 @@ public static class YukiMeleeTeleportAttackPatch
 			Vector2 pendingOrigin = session.OriginGlobalPos;
 			ChaosTeleportAttackProfile pendingReturnProfile = session.Profile ?? ChaosTeleportAttackProfiles.Default;
 			session.Profile = ChaosTeleportAttackProfiles.U2Attack;
-			session.LastRequestId++;
-			int requestId = session.LastRequestId;
-			session.DamageRequestId = requestId;
-			session.DamageTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-			session.DamageSignaled = false;
+			int requestId = BeginRequest(session);
 			session.Teleported = false;
 			session.ReadyPlaying = false;
 			session.HasPlannedTeleport = false;
@@ -453,7 +427,7 @@ public static class YukiMeleeTeleportAttackPatch
 
 			StartU2Sequence(attacker, requestId, room, attackerNode, target, pendingReturnToOrigin, pendingOrigin, pendingReturnProfile);
 			float timeout = Mathf.Max(Mathf.Max(waitTime, attackerNode.GetCurrentAnimationLength()), 0.25f) + 1.0f;
-			return WaitForDamage(attacker, requestId, timeout);
+			return WaitForDamage(session, requestId, timeout);
 		}
 		catch
 		{
@@ -497,7 +471,8 @@ public static class YukiMeleeTeleportAttackPatch
 			float readyLen = Mathf.Max(attackerNode.GetCurrentAnimationLength(), 0.01f);
 			await Cmd.CustomScaledWait(readyLen, readyLen);
 
-			if (!Sessions.TryGetValue(attacker, out MeleeSession? s) || s == null || s.LastRequestId != requestId)
+			if (!Sessions.TryGetValue(attacker, out MeleeSession? s) || s == null || s.LastRequestId != requestId ||
+			    !TryGetRoomAndNode(attacker, out room, out attackerNode))
 			{
 				return;
 			}
@@ -506,12 +481,13 @@ public static class YukiMeleeTeleportAttackPatch
 			float playLen = Mathf.Max(attackerNode.GetCurrentAnimationLength(), 0.01f);
 			PlayU2PlayVfxPhase1(room, targetPos, targetScale);
 			TryTriggerTargetHitFx(target);
-			SignalDamage(attacker, requestId);
+			s.Impact.Signal(requestId);
 
 			float phaseDelay = Mathf.Clamp(playLen * 0.5f, 0.08f, Mathf.Max(0.08f, playLen));
 			await Cmd.CustomScaledWait(phaseDelay, playLen);
 
-			if (!Sessions.TryGetValue(attacker, out s) || s == null || s.LastRequestId != requestId)
+			if (!Sessions.TryGetValue(attacker, out s) || s == null || s.LastRequestId != requestId ||
+			    !TryGetRoomAndNode(attacker, out room, out attackerNode))
 			{
 				return;
 			}
@@ -522,7 +498,8 @@ public static class YukiMeleeTeleportAttackPatch
 			float rest = Mathf.Max(playLen - phaseDelay, 0.08f);
 			await Cmd.CustomScaledWait(rest, playLen);
 
-			if (!Sessions.TryGetValue(attacker, out s) || s == null || s.LastRequestId != requestId)
+			if (!Sessions.TryGetValue(attacker, out s) || s == null || s.LastRequestId != requestId ||
+			    !TryGetRoomAndNode(attacker, out room, out attackerNode))
 			{
 				return;
 			}
@@ -548,7 +525,6 @@ public static class YukiMeleeTeleportAttackPatch
 
 				RestoreLayer(attackerNode, s);
 				GetModelRoot(attackerNode).GlobalPosition = pendingOrigin;
-				GetModelRoot(attackerNode).GlobalPosition = pendingOrigin;
 				TryAddIdleLoop(attackerNode);
 
 				float uniformScale = GetChaosEffUniformScale(attackerNode, pendingReturnProfile.UniformScaleMultiplier);
@@ -566,10 +542,6 @@ public static class YukiMeleeTeleportAttackPatch
 				s.PlannedTeleportGlobalPos = Vector2.Zero;
 				s.ReadyTeleportedByEvent = false;
 				s.StepPlayerMovePlayed = false;
-				s.ReadyEventConnected = false;
-				s.ReadyEventCb = default;
-				s.PlayEventConnected = false;
-				s.PlayEventCb = default;
 				s.ActivePlayAnim = "";
 				s.ActiveAttackPlayB = "";
 				s.ActiveAttackPlayF = "";
@@ -787,41 +759,13 @@ public static class YukiMeleeTeleportAttackPatch
 
 			MeleeSession session = Sessions.GetOrCreateValue(attacker);
 			session.Profile = profile;
-			session.LastRequestId++;
-			int requestId = session.LastRequestId;
+			int requestId = BeginRequest(session);
 			YukiVictoryAnimCoordinator.MarkTeleportStart(attacker);
-
-			session.DamageRequestId = requestId;
-			session.DamageTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-			session.DamageSignaled = false;
 
 			session.HasOriginFoot = false;
 			session.OriginFootPos = Vector2.Zero;
 			session.ReadyTeleportedByEvent = false;
 			session.StepPlayerMovePlayed = false;
-
-			try
-			{
-				MegaSprite? spine = attackerNode.Visuals?.SpineBody;
-				if (spine != null)
-				{
-					if (session.ReadyEventConnected)
-					{
-						spine.DisconnectAnimationEvent(session.ReadyEventCb);
-					}
-					if (session.PlayEventConnected)
-					{
-						spine.DisconnectAnimationEvent(session.PlayEventCb);
-					}
-				}
-			}
-			catch
-			{
-			}
-			session.ReadyEventConnected = false;
-			session.ReadyEventCb = default;
-			session.PlayEventConnected = false;
-			session.PlayEventCb = default;
 
 			if (profile.ForceLeftmostTarget)
 			{
@@ -903,7 +847,7 @@ public static class YukiMeleeTeleportAttackPatch
 				PlayAttackPlayVfx(room, GetFootPos(attackerNode), profile, session, uniformScale);
 				if (string.IsNullOrWhiteSpace(profile.DamageEvent))
 				{
-					SignalDamage(attacker, requestId);
+					session.Impact.Signal(requestId);
 				}
 				else
 				{
@@ -915,7 +859,7 @@ public static class YukiMeleeTeleportAttackPatch
 
 			TryPlayAttackSfx(attacker);
 			float timeout = Mathf.Max(Mathf.Max(waitTime, attackerNode.GetCurrentAnimationLength()), 0.25f) + 0.5f;
-			return WaitForDamage(attacker, requestId, timeout);
+			return WaitForDamage(session, requestId, timeout);
 		}
 		catch (Exception ex)
 		{
@@ -1045,7 +989,7 @@ public static class YukiMeleeTeleportAttackPatch
 							catch
 							{
 							}
-							session.ReadyEventConnected = false;
+							session.ReadyEmitter = null;
 							session.ReadyEventCb = default;
 						}
 						catch
@@ -1058,7 +1002,7 @@ public static class YukiMeleeTeleportAttackPatch
 						spine.ConnectAnimationEvent(readyEventCb);
 						if (Sessions.TryGetValue(attacker, out MeleeSession? session) && session != null)
 						{
-							session.ReadyEventConnected = true;
+							session.ReadyEmitter = spine;
 							session.ReadyEventCb = readyEventCb;
 						}
 					}
@@ -1097,7 +1041,7 @@ public static class YukiMeleeTeleportAttackPatch
 
 					try
 					{
-						if (session.ReadyEventConnected)
+						if (session.ReadyEmitter != null)
 						{
 							spine.DisconnectAnimationEvent(session.ReadyEventCb);
 						}
@@ -1105,11 +1049,15 @@ public static class YukiMeleeTeleportAttackPatch
 					catch
 					{
 					}
-					session.ReadyEventConnected = false;
+					session.ReadyEmitter = null;
 					session.ReadyEventCb = default;
 
 					Vector2 originFoot = session.HasOriginFoot ? session.OriginFootPos : GetFootPos(attackerNode);
-					if (string.IsNullOrWhiteSpace(activeProfile.StepPlayerMoveEvent))
+					// The shipped chaos_yuki.skel has no event keys. Fall back once
+					// at takeoff when the ready clip did not emit its configured jump.
+					if (!session.StepPlayerMovePlayed &&
+					    (string.IsNullOrWhiteSpace(activeProfile.StepPlayerMoveEvent) ||
+					     activeProfile.StepPlayerMoveEvent == activeProfile.ReadyTeleportEvent))
 					{
 						PlayOneShotLayers(room, originFoot, vfx.StepPlayerMoveB, vfx.StepAnimBack, vfx.StepPlayerMoveF, vfx.StepAnimFront, uniformScale);
 						session.StepPlayerMovePlayed = true;
@@ -1142,7 +1090,7 @@ public static class YukiMeleeTeleportAttackPatch
 
 					if (string.IsNullOrWhiteSpace(activeProfile.DamageEvent))
 					{
-						SignalDamage(attacker, session.LastRequestId);
+						session.Impact.Signal(session.LastRequestId);
 					}
 
 					session.Teleported = true;
@@ -1191,8 +1139,12 @@ public static class YukiMeleeTeleportAttackPatch
 			float uniformScale = GetChaosEffUniformScale(attackerNode, activeProfile.UniformScaleMultiplier);
 			ChaosTeleportAttackVfxSet vfx = activeProfile.Vfx;
 
-			Vector2 originFoot = GetFootPos(attackerNode);
-			PlayOneShotLayers(room, originFoot, vfx.StepPlayerMoveB, vfx.StepAnimBack, vfx.StepPlayerMoveF, vfx.StepAnimFront, uniformScale);
+			if (!session.StepPlayerMovePlayed)
+			{
+				Vector2 originFoot = GetFootPos(attackerNode);
+				PlayOneShotLayers(room, originFoot, vfx.StepPlayerMoveB, vfx.StepAnimBack, vfx.StepPlayerMoveF, vfx.StepAnimFront, uniformScale);
+				session.StepPlayerMovePlayed = true;
+			}
 
 			Vector2 plannedPos = session.HasPlannedTeleport
 				? session.PlannedTeleportGlobalPos
@@ -1221,7 +1173,7 @@ public static class YukiMeleeTeleportAttackPatch
 
 			if (string.IsNullOrWhiteSpace(activeProfile.DamageEvent))
 			{
-				SignalDamage(attacker, session.LastRequestId);
+				session.Impact.Signal(session.LastRequestId);
 			}
 
 			session.Teleported = true;
@@ -1269,24 +1221,7 @@ public static class YukiMeleeTeleportAttackPatch
 			PlayReturnVfxAtPlayEnd(room, playEndFoot, activeProfile, uniformScale);
 
 			Vector2 origin = session.OriginGlobalPos;
-			try
-			{
-				MegaSprite? spine = attackerNode.Visuals?.SpineBody;
-				if (spine != null)
-				{
-					if (session.ReadyEventConnected)
-					{
-						spine.DisconnectAnimationEvent(session.ReadyEventCb);
-					}
-					if (session.PlayEventConnected)
-					{
-						spine.DisconnectAnimationEvent(session.PlayEventCb);
-					}
-				}
-			}
-			catch
-			{
-			}
+			DisconnectEvents(session);
 			RestoreLayer(attackerNode, session);
 			session.Teleported = false;
 			session.HasOrigin = false;
@@ -1299,10 +1234,6 @@ public static class YukiMeleeTeleportAttackPatch
 			session.PlannedTeleportGlobalPos = Vector2.Zero;
 			session.ReadyTeleportedByEvent = false;
 			session.StepPlayerMovePlayed = false;
-			session.ReadyEventConnected = false;
-			session.ReadyEventCb = default;
-			session.PlayEventConnected = false;
-			session.PlayEventCb = default;
 			session.ActivePlayAnim = "";
 			session.ActiveAttackPlayB = "";
 			session.ActiveAttackPlayF = "";
@@ -1364,24 +1295,7 @@ public static class YukiMeleeTeleportAttackPatch
 					PlayReturnVfxAtPlayEnd(room, playEndFoot, activeProfile, uniformScale);
 
 					Vector2 origin = session.OriginGlobalPos;
-					try
-					{
-						MegaSprite? spine = attackerNode.Visuals?.SpineBody;
-						if (spine != null)
-						{
-							if (session.ReadyEventConnected)
-							{
-								spine.DisconnectAnimationEvent(session.ReadyEventCb);
-							}
-							if (session.PlayEventConnected)
-							{
-								spine.DisconnectAnimationEvent(session.PlayEventCb);
-							}
-						}
-					}
-					catch
-					{
-					}
+					DisconnectEvents(session);
 					RestoreLayer(attackerNode, session);
 					session.Teleported = false;
 					session.HasOrigin = false;
@@ -1394,10 +1308,6 @@ public static class YukiMeleeTeleportAttackPatch
 					session.PlannedTeleportGlobalPos = Vector2.Zero;
 					session.ReadyTeleportedByEvent = false;
 					session.StepPlayerMovePlayed = false;
-					session.ReadyEventConnected = false;
-					session.ReadyEventCb = default;
-					session.PlayEventConnected = false;
-					session.PlayEventCb = default;
 					session.ActivePlayAnim = "";
 					session.ActiveAttackPlayB = "";
 					session.ActiveAttackPlayF = "";
@@ -1429,54 +1339,51 @@ public static class YukiMeleeTeleportAttackPatch
 		return Cmd.CustomScaledWait(Mathf.Min(waitTime * 0.5f, 0.25f), waitTime);
 	}
 
-	private static void SignalDamage(Creature attacker, int requestId)
+	private static int BeginRequest(MeleeSession session)
 	{
-		try
-		{
-			if (!Sessions.TryGetValue(attacker, out MeleeSession? session) || session == null)
-			{
-				return;
-			}
-			if (session.DamageRequestId != requestId)
-			{
-				return;
-			}
-			if (session.DamageSignaled)
-			{
-				return;
-			}
-			session.DamageSignaled = true;
-			session.DamageTcs?.TrySetResult(true);
-		}
-		catch
-		{
-		}
+		cznlib.Runtime.CznBenchmarkRuntime.MarkCombatAction();
+		session.LastRequestId++;
+		DisconnectEvents(session);
+		session.ReadyPlaying = false;
+		session.Impact.Begin(session.LastRequestId);
+		return session.LastRequestId;
 	}
 
-	private static async Task WaitForDamage(Creature attacker, int requestId, float timeoutSeconds)
+	private static void DisconnectEvents(MeleeSession session)
+	{
+		session.Impact.Cancel();
+		DisconnectEvent(ref session.ReadyEmitter, ref session.ReadyEventCb);
+		DisconnectEvent(ref session.PlayEmitter, ref session.PlayEventCb);
+	}
+
+	private static void DisconnectEvent(ref MegaSprite? emitter, ref Callable callback)
 	{
 		try
 		{
-			TaskCompletionSource<bool>? tcs = null;
-			if (Sessions.TryGetValue(attacker, out MeleeSession? session) && session != null && session.DamageRequestId == requestId)
-			{
-				tcs = session.DamageTcs;
-			}
-			if (tcs == null)
-			{
-				return;
-			}
-
-			timeoutSeconds = Mathf.Max(timeoutSeconds, 0.05f);
-			Task finished = await Task.WhenAny(tcs.Task, Task.Delay((int)(timeoutSeconds * 1000f)));
-			if (finished == tcs.Task)
-			{
-				await tcs.Task;
-			}
+			emitter?.DisconnectAnimationEvent(callback);
 		}
-		catch
+		catch (Exception ex)
 		{
+			WarnOnce("disconnect-animation", $"[{YukiModInfo.ModId}] Animation event disconnect failed: {ex.Message}");
 		}
+		emitter = null;
+		callback = default;
+	}
+
+	private static async Task WaitForDamage(MeleeSession session, int requestId, float timeoutSeconds)
+	{
+		await session.Impact.WaitAsync(requestId, TimeSpan.FromSeconds(Mathf.Max(timeoutSeconds, 0.05f)));
+		if (session.LastRequestId == requestId)
+			DisconnectFinishedPlayEvent(session, requestId);
+	}
+
+	private static void DisconnectFinishedPlayEvent(MeleeSession session, int requestId)
+	{
+		var profile = session.Profile ?? ChaosTeleportAttackProfiles.Default;
+		bool stepDone = string.IsNullOrWhiteSpace(profile.StepPlayerMoveEvent) || session.StepPlayerMovePlayed;
+		bool hitDone = string.IsNullOrWhiteSpace(profile.DamageEvent) || !session.Impact.IsPending(requestId);
+		if (stepDone && hitDone)
+			DisconnectEvent(ref session.PlayEmitter, ref session.PlayEventCb);
 	}
 
 	private static void TryConnectPlayEvent(Creature attacker, int requestId)
@@ -1496,7 +1403,7 @@ public static class YukiMeleeTeleportAttackPatch
 			{
 				return;
 			}
-			if (session.PlayEventConnected)
+			if (session.LastRequestId != requestId || session.PlayEmitter != null)
 			{
 				return;
 			}
@@ -1537,25 +1444,10 @@ public static class YukiMeleeTeleportAttackPatch
 						}
 					}
 
-					if (!s.DamageSignaled && !string.IsNullOrWhiteSpace(p.DamageEvent) && string.Equals(eventName, p.DamageEvent, StringComparison.Ordinal))
-					{
-						SignalDamage(attacker, requestId);
-					}
+					if (!string.IsNullOrWhiteSpace(p.DamageEvent) && string.Equals(eventName, p.DamageEvent, StringComparison.Ordinal))
+						s.Impact.Signal(requestId);
 
-					bool stepDone = string.IsNullOrWhiteSpace(p.StepPlayerMoveEvent) || s.StepPlayerMovePlayed;
-					bool dmgDone = string.IsNullOrWhiteSpace(p.DamageEvent) || s.DamageSignaled;
-					if (stepDone && dmgDone)
-					{
-						try
-						{
-							spine.DisconnectAnimationEvent(cb);
-						}
-						catch
-						{
-						}
-						s.PlayEventConnected = false;
-						s.PlayEventCb = default;
-					}
+					DisconnectFinishedPlayEvent(s, requestId);
 				}
 				catch
 				{
@@ -1565,7 +1457,7 @@ public static class YukiMeleeTeleportAttackPatch
 			try
 			{
 				spine.ConnectAnimationEvent(cb);
-				session.PlayEventConnected = true;
+				session.PlayEmitter = spine;
 				session.PlayEventCb = cb;
 			}
 			catch
@@ -1891,7 +1783,6 @@ public static class YukiMeleeTeleportAttackPatch
 			session.PlannedTeleportGlobalPos = pos;
 			RaiseAboveCombatants(room, attackerNode, session);
 			GetModelRoot(attackerNode).GlobalPosition = pos;
-			GetModelRoot(attackerNode).GlobalPosition = pos;
 			Vector2 targetFoot = GetFootPos(attackerNode);
 			PlayOneShotLayers(room, targetFoot, vfx.StepTargetArriveB, vfx.StepAnimBack, vfx.StepTargetArriveF, vfx.StepAnimFront, uniformScale);
 				PlayAttackPlayVfx(room, targetFoot, profile, session, uniformScale);
@@ -1943,9 +1834,7 @@ public static class YukiMeleeTeleportAttackPatch
 			session.HasPlannedTeleport = false;
 			session.PlannedTeleportGlobalPos = Vector2.Zero;
 			session.PendingDeferredTeleportForRequestId = 0;
-			session.PendingDeferredTeleportForRequestId = 0;
 
-			GetModelRoot(attackerNode).GlobalPosition = origin;
 			GetModelRoot(attackerNode).GlobalPosition = origin;
 			Vector2 endFoot = GetFootPos(attackerNode);
 			PlayReturnVfxAtOrigin(room, endFoot, profile, uniformScale);
@@ -1984,33 +1873,16 @@ public static class YukiMeleeTeleportAttackPatch
 	{
 		try
 		{
-			float remaining = Mathf.Max(seconds, 0.01f);
-			while (remaining > 0f)
-			{
-				if (CombatManager.Instance.IsEnding)
-				{
-					return;
-				}
-				if (!Sessions.TryGetValue(attacker, out MeleeSession? session) || session == null)
-				{
-					return;
-				}
-				if (session.LastRequestId != requestId || !session.Teleported)
-				{
-					return;
-				}
-				if (!TryGetRoomAndNode(attacker, out _, out NCreature attackerNode))
-				{
-					return;
-				}
-
-				GetModelRoot(attackerNode).GlobalPosition = plannedGlobalPos;
-				float dt = await attackerNode.AwaitProcessFrame(CancellationToken.None);
-				remaining -= Mathf.Max(dt, 0.0f);
-			}
+			if (!Sessions.TryGetValue(attacker, out var session) || !TryGetRoomAndNode(attacker, out _, out var actor))
+				return;
+			var root = GetModelRoot(actor);
+			await CznCombatMotion.HoldPositionAsync(root, plannedGlobalPos, Mathf.Max(seconds, 0.01f),
+				() => session.LastRequestId == requestId && session.Teleported && !CombatManager.Instance.IsEnding &&
+				      GodotObject.IsInstanceValid(actor) && ReferenceEquals(GetModelRoot(actor), root));
 		}
-		catch
+		catch (Exception ex)
 		{
+			WarnOnce("position-lock", $"[{YukiModInfo.ModId}] Teleport position lock failed: {ex.Message}");
 		}
 	}
 
@@ -2159,44 +2031,26 @@ public static class YukiMeleeTeleportAttackPatch
 
 	private static Vector2 GetTargetsCenter(NCombatRoom room, IReadOnlyList<Creature> targets)
 	{
-		Vector2 sum = Vector2.Zero;
-		int count = 0;
+		var anchors = new CznTargetAnchors();
 		for (int i = 0; i < targets.Count; i++)
 		{
-			Creature t = targets[i];
-			NCreature? node = room.GetCreatureNode(t);
-			if (node == null || !GodotObject.IsInstanceValid(node))
-			{
-				continue;
-			}
-			sum += node.VfxSpawnPosition;
-			count++;
+			var node = room.GetCreatureNode(targets[i]);
+			if (node != null && GodotObject.IsInstanceValid(node))
+				anchors.Add(node.VfxSpawnPosition);
 		}
-		if (count <= 0)
-		{
-			return Vector2.Zero;
-		}
-		return sum / count;
+		return anchors.Center;
 	}
 
 	private static Vector2 GetLeftmostTargetFoot(NCombatRoom room, IReadOnlyList<Creature> targets)
 	{
-		Vector2 best = Vector2.Zero;
-		bool has = false;
+		var anchors = new CznTargetAnchors();
 		for (int i = 0; i < targets.Count; i++)
 		{
-			Vector2 foot = GetSingleTargetFoot(room, targets[i]);
-			if (foot == Vector2.Zero)
-			{
-				continue;
-			}
-			if (!has || foot.X < best.X)
-			{
-				best = foot;
-				has = true;
-			}
+			var foot = GetSingleTargetFoot(room, targets[i]);
+			if (foot != Vector2.Zero)
+				anchors.Add(foot);
 		}
-		return best;
+		return anchors.Leftmost;
 	}
 
 	private static Vector2 GetSingleTargetFoot(NCombatRoom room, Creature target)
@@ -2240,41 +2094,13 @@ public static class YukiMeleeTeleportAttackPatch
 		}
 	}
 
-	private static Vector2 ComputeDesiredGlobalPos(NCreature attackerNode, Vector2 targetCenter, float distance, CombatSide side)
-	{
-		Vector2 attackerCenter = attackerNode.VfxSpawnPosition;
-		Vector2 dir = targetCenter - attackerCenter;
-		if (dir.LengthSquared() < 0.001f)
-		{
-			dir = side == CombatSide.Player ? Vector2.Right : Vector2.Left;
-		}
-		else
-		{
-			dir = dir.Normalized();
-		}
+	private static Vector2 ComputeDesiredGlobalPos(NCreature attackerNode, Vector2 targetCenter, float distance, CombatSide side) =>
+		Snap(CznCombatMotion.ApproachPosition(GetModelRoot(attackerNode).GlobalPosition, attackerNode.VfxSpawnPosition,
+			targetCenter, distance, side == CombatSide.Player));
 
-		Vector2 desiredCenter = targetCenter - dir * distance;
-		Vector2 anchorOffset = attackerCenter - GetModelRoot(attackerNode).GlobalPosition;
-		return Snap(desiredCenter - anchorOffset);
-	}
-
-	private static Vector2 ComputeDesiredGlobalPosByFoot(NCreature attackerNode, Vector2 targetFoot, float distance, CombatSide side)
-	{
-		Vector2 attackerAnchor = GetFootPos(attackerNode);
-		Vector2 dir = targetFoot - attackerAnchor;
-		if (dir.LengthSquared() < 0.001f)
-		{
-			dir = side == CombatSide.Player ? Vector2.Right : Vector2.Left;
-		}
-		else
-		{
-			dir = dir.Normalized();
-		}
-
-		Vector2 desiredAnchor = targetFoot - dir * distance;
-		Vector2 anchorOffset = attackerAnchor - GetModelRoot(attackerNode).GlobalPosition;
-		return Snap(desiredAnchor - anchorOffset);
-	}
+	private static Vector2 ComputeDesiredGlobalPosByFoot(NCreature attackerNode, Vector2 targetFoot, float distance, CombatSide side) =>
+		Snap(CznCombatMotion.ApproachPosition(GetModelRoot(attackerNode).GlobalPosition, GetFootPos(attackerNode),
+			targetFoot, distance, side == CombatSide.Player));
 
 	private static float GetVisualScaleX(NCreature node)
 	{

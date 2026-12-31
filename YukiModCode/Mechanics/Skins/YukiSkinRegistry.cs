@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using cznlib.Skins;
 using Godot;
 using MegaCrit.Sts2.Core.Animation;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
@@ -105,8 +106,9 @@ public static class YukiSkinRegistry
                 TryUpsertExternalLocked(kv.Key, kv.Value);
             }
 
-            RefreshActiveSkinLocked(invokeActivated: true);
+            AppDomain.CurrentDomain.SetData(ActiveSkinIdDomainKey, _activeSkin.Id);
         }
+        PublishSkins();
     }
 
     private static void EnsureInitialized()
@@ -130,19 +132,9 @@ public static class YukiSkinRegistry
             return;
         }
 
-        YukiSkinDefinition? newlyActive = null;
+        EnsureInitialized();
         lock (Sync)
         {
-            if (!_initialized)
-            {
-                _initialized = true;
-                YukiModSharedSettings.EnsureSettingsLoaded();
-                AppDomain.CurrentDomain.SetData(
-                    RegisterCallbackDomainKey,
-                    new Action<string, Dictionary<string, object?>>(RegisterExternalDescriptor));
-            }
-
-            var previous = _activeSkin;
             int existingIndex = SkinsList.FindIndex(s => string.Equals(s.Id, id, StringComparison.OrdinalIgnoreCase));
             if (existingIndex >= 0)
             {
@@ -154,24 +146,15 @@ public static class YukiSkinRegistry
             }
 
             Log.Info($"[{YukiModInfo.ModId}] Registered skin '{definition.Id}' ({definition.DisplayName}).");
-            RefreshActiveSkinLocked(invokeActivated: true);
-            if (!ReferenceEquals(previous, _activeSkin))
-            {
-                newlyActive = _activeSkin;
-            }
         }
 
+        PublishSkins();
         try
         {
             SkinsChanged?.Invoke();
         }
         catch
         {
-        }
-
-        if (newlyActive != null)
-        {
-            NotifyActiveSkinChanged(newlyActive);
         }
     }
 
@@ -182,33 +165,16 @@ public static class YukiSkinRegistry
             return;
         }
 
-        YukiSkinDefinition? newlyActive = null;
+        EnsureInitialized();
         bool addedOrUpdated;
         lock (Sync)
         {
-            if (!_initialized)
-            {
-                _initialized = true;
-                YukiModSharedSettings.EnsureSettingsLoaded();
-                AppDomain.CurrentDomain.SetData(
-                    RegisterCallbackDomainKey,
-                    new Action<string, Dictionary<string, object?>>(RegisterExternalDescriptor));
-            }
-
-            var previous = _activeSkin;
             addedOrUpdated = TryUpsertExternalLocked(skinId, descriptor);
-            if (addedOrUpdated)
-            {
-                RefreshActiveSkinLocked(invokeActivated: true);
-                if (!ReferenceEquals(previous, _activeSkin))
-                {
-                    newlyActive = _activeSkin;
-                }
-            }
         }
 
         if (addedOrUpdated)
         {
+            PublishSkins();
             try
             {
                 SkinsChanged?.Invoke();
@@ -217,54 +183,30 @@ public static class YukiSkinRegistry
             {
             }
         }
-
-        if (newlyActive != null)
-        {
-            NotifyActiveSkinChanged(newlyActive);
-        }
     }
 
     public static YukiSkinDefinition SetSelectedSkin(string? skinId, bool persist = true)
     {
         EnsureInitialized();
         string normalized = string.IsNullOrWhiteSpace(skinId) ? DefaultSkinId : skinId.Trim();
-        YukiModSharedSettings.SetSelectedSkinId(normalized, persist);
-
-        YukiSkinDefinition active;
-        bool changed;
-        lock (Sync)
-        {
-            var previous = _activeSkin;
-            RefreshActiveSkinLocked(invokeActivated: true);
-            active = _activeSkin;
-            changed = !ReferenceEquals(previous, active);
-        }
-
-        if (changed)
-        {
-            NotifyActiveSkinChanged(active);
-        }
-
-        return active;
+        if (!CznSkins.TryEquip(YukiModInfo.CharacterId, YukiModInfo.ModId, normalized, persist, out var error))
+            Log.Warn($"[{YukiModInfo.ModId}] {error}");
+        return ActiveSkin;
     }
 
     public static YukiSkinDefinition CycleSkin(bool persist = true)
     {
-        EnsureInitialized();
-        string nextId;
-        lock (Sync)
+        var skins = Skins;
+        var current = ActiveSkin;
+        int index = skins.ToList().FindIndex(s => s.Id.Equals(current.Id, StringComparison.OrdinalIgnoreCase));
+        for (int offset = 1; offset <= skins.Count; offset++)
         {
-            if (SkinsList.Count <= 1)
-            {
-                return _activeSkin;
-            }
-
-            int idx = SkinsList.FindIndex(s => ReferenceEquals(s, _activeSkin));
-            int nextIdx = idx < 0 ? 0 : (idx + 1) % SkinsList.Count;
-            nextId = SkinsList[nextIdx].Id;
+            var next = skins[(index + offset) % skins.Count];
+            if (!next.Id.Equals(current.Id, StringComparison.OrdinalIgnoreCase) &&
+                CznSkins.GetSkinStatus(YukiModInfo.CharacterId, YukiModInfo.ModId, next.Id) == CznSkinStatus.Available)
+                return SetSelectedSkin(next.Id, persist);
         }
-
-        return SetSelectedSkin(nextId, persist);
+        return current;
     }
 
     public static bool TryCreateAnimator(MegaSprite controller, out CreatureAnimator? animator)
@@ -389,27 +331,50 @@ public static class YukiSkinRegistry
         return true;
     }
 
-    private static void RefreshActiveSkinLocked(bool invokeActivated)
+    private static void PublishSkins()
     {
-        string desired = YukiModSharedSettings.SelectedSkinId;
-        var matched = SkinsList.FirstOrDefault(s =>
-            string.Equals(s.Id, desired, StringComparison.OrdinalIgnoreCase)) ?? DefaultSkin;
-
-        bool changed = !ReferenceEquals(_activeSkin, matched);
-        _activeSkin = matched;
-        AppDomain.CurrentDomain.SetData(ActiveSkinIdDomainKey, _activeSkin.Id);
-
-        if (invokeActivated && changed)
+        var definitions = Skins.Select(s => new CznSkinDefinition(s.Id, s.DisplayName)
         {
-            try
-            {
-                _activeSkin.OnActivated?.Invoke();
-            }
-            catch (Exception ex)
-            {
-                Log.Warn($"[{YukiModInfo.ModId}] Skin '{_activeSkin.Id}' OnActivated failed: {ex.Message}");
-            }
+            RequiredPaths = new[] { s.VisualsPath, s.CharacterSelectBgPath, s.RestSiteAnimPath, s.MerchantAnimPath,
+                s.IconPath, s.IconTexturePath, s.MapMarkerPath }.OfType<string>().Distinct().ToArray()
+        }).ToArray();
+        CznSkins.Register(new CznSkinProvider
+        {
+            CharacterId = YukiModInfo.CharacterId,
+            ModId = YukiModInfo.ModId,
+            DisplayName = DefaultSkin.DisplayName,
+            IsStandaloneCharacter = true,
+            Skins = definitions,
+            OnActivated = Activate
+        });
+    }
+
+    private static void Activate(CznSkinChoice choice)
+    {
+        YukiSkinDefinition next;
+        YukiSkinDefinition previous;
+        lock (Sync)
+        {
+            next = SkinsList.First(s => s.Id.Equals(choice.SkinId, StringComparison.OrdinalIgnoreCase));
+            previous = _activeSkin;
+            if (ReferenceEquals(previous, next)) return;
+            _activeSkin = next;
+            AppDomain.CurrentDomain.SetData(ActiveSkinIdDomainKey, next.Id);
         }
+        try
+        {
+            next.OnActivated?.Invoke();
+        }
+        catch
+        {
+            lock (Sync)
+            {
+                _activeSkin = previous;
+                AppDomain.CurrentDomain.SetData(ActiveSkinIdDomainKey, previous.Id);
+            }
+            throw;
+        }
+        NotifyActiveSkinChanged(next);
     }
 
     private static void NotifyActiveSkinChanged(YukiSkinDefinition active)

@@ -10,8 +10,6 @@ namespace YukiMod.YukiModCode.Mechanics.Vfx;
 public sealed class ChaosSpineVfxInstance
 {
 	private static readonly HashSet<string> Warned = new HashSet<string>(StringComparer.Ordinal);
-	private static readonly object SceneCacheLock = new object();
-	private static readonly Dictionary<string, PackedScene?> SceneCache = new Dictionary<string, PackedScene?>(StringComparer.Ordinal);
 
 	public Node2D Node { get; }
 	public MegaSprite Controller { get; }
@@ -30,7 +28,7 @@ public sealed class ChaosSpineVfxInstance
 			return false;
 		}
 
-		PackedScene? scene = GetOrLoadScene(scenePath);
+		PackedScene? scene = ChaosOneShotVfx.GetOrLoadScene(scenePath);
 		if (scene == null)
 			return false;
 
@@ -80,65 +78,11 @@ public sealed class ChaosSpineVfxInstance
 		int loaded = 0;
 		foreach (string scenePath in paths)
 		{
-			if (GetOrLoadScene(scenePath) != null)
+			if (ChaosOneShotVfx.GetOrLoadScene(scenePath) != null)
 				loaded++;
 		}
 
 		return new ChaosVfxPrewarmReport(paths.Length, loaded);
-	}
-
-	internal static void SeedScene(string scenePath, PackedScene? scene)
-	{
-		if (string.IsNullOrWhiteSpace(scenePath) || scene == null)
-			return;
-
-		lock (SceneCacheLock)
-		{
-			SceneCache[scenePath] = scene;
-		}
-	}
-
-	private static PackedScene? GetOrLoadScene(string scenePath)
-	{
-		lock (SceneCacheLock)
-		{
-			if (SceneCache.TryGetValue(scenePath, out PackedScene? cachedScene))
-			{
-				return cachedScene;
-			}
-		}
-
-		if (YukiBudgetedScenePrewarmer.TryTakeLoadedImmediate(scenePath, out PackedScene? threadedScene) && threadedScene != null)
-		{
-			lock (SceneCacheLock)
-			{
-				SceneCache[scenePath] = threadedScene;
-			}
-			return threadedScene;
-		}
-
-		PackedScene? scene;
-		try
-		{
-			scene = ResourceLoader.Load<PackedScene>(scenePath, "", ResourceLoader.CacheMode.Reuse);
-		}
-		catch (Exception ex)
-		{
-			WarnOnce($"scene_load:{scenePath}", $"[{YukiModInfo.ModId}] Vfx scene load failed: {scenePath}: {ex.GetType().Name}: {ex.Message}");
-			return null;
-		}
-
-		if (scene == null)
-		{
-			WarnOnce($"scene_null:{scenePath}", $"[{YukiModInfo.ModId}] Vfx scene missing: {scenePath}");
-			return null;
-		}
-
-		lock (SceneCacheLock)
-		{
-			SceneCache[scenePath] = scene;
-		}
-		return scene;
 	}
 
 	public bool HasAnimation(string name)
