@@ -1,3 +1,4 @@
+using cznlib.Warmup;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -404,7 +405,7 @@ public static class YukiCardSpinePortraitPatch
         if (SceneCache.TryGetValue(scenePath, out PackedScene? cachedScene))
             return cachedScene;
 
-        if (YukiBudgetedScenePrewarmer.TryTakeLoadedImmediate(scenePath, out PackedScene? threadedScene) && threadedScene != null)
+        if (CznScenePrewarmer.TryTakeLoadedImmediate(scenePath, out PackedScene? threadedScene) && threadedScene != null)
         {
             SceneCache[scenePath] = threadedScene;
             return threadedScene;

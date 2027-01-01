@@ -1,3 +1,4 @@
+using cznlib.Runtime;
 using System.Runtime.CompilerServices;
 using Godot;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
@@ -8,7 +9,6 @@ namespace YukiMod.YukiModCode.Mechanics.Vfx;
 internal static class OneShotVfxPool
 {
     private const int MaxIdlePerEffect = 2;
-    private static readonly ConditionalWeakTable<Node, Dictionary<string, Stack<Lease>>> Pools = new();
     private static readonly ConditionalWeakTable<Node2D, Lease> Leases = new();
 
     internal sealed class Lease
@@ -16,28 +16,17 @@ internal static class OneShotVfxPool
         internal readonly Node2D Root;
         internal readonly List<Node> Nodes = new();
         internal readonly List<(Node Node, MegaSprite Sprite)> Spines = new();
-        private readonly Stack<Lease> _idle;
-        private readonly Transform2D _transform;
-        private readonly Color _modulate;
-        private readonly Color _selfModulate;
-        private readonly int _zIndex;
-        private readonly bool _zAsRelative;
-        private readonly Node.ProcessModeEnum _processMode;
+        private long _generation;
+        private readonly string _path;
         private readonly List<(CanvasItem Item, bool Visible)> _visibility = new();
-        private readonly List<(MegaSprite Sprite, Callable Callback)> _callbacks = new();
+        private readonly List<(Node Node, MegaSprite Sprite, Callable Callback)> _callbacks = new();
         private bool _active;
         internal int Generation { get; private set; }
 
-        internal Lease(Node2D root, Stack<Lease> idle)
+        internal Lease(Node2D root, string path)
         {
             Root = root;
-            _idle = idle;
-            _transform = root.Transform;
-            _modulate = root.Modulate;
-            _selfModulate = root.SelfModulate;
-            _zIndex = root.ZIndex;
-            _zAsRelative = root.ZAsRelative;
-            _processMode = root.ProcessMode;
+            _path = path;
             Collect(root);
         }
 
@@ -52,85 +41,65 @@ internal static class OneShotVfxPool
                 Collect(child);
         }
 
-        internal void Begin()
+        internal void Begin(long generation)
         {
+            _generation = generation;
             Generation++;
             _active = true;
-            Root.Transform = _transform;
-            Root.Modulate = _modulate;
-            Root.SelfModulate = _selfModulate;
-            Root.ZIndex = _zIndex;
-            Root.ZAsRelative = _zAsRelative;
             foreach (var pair in _visibility)
-                pair.Item.Visible = pair.Visible;
-            Root.ProcessMode = _processMode;
+                if (GodotObject.IsInstanceValid(pair.Item)) pair.Item.Visible = pair.Visible;
         }
 
         internal bool IsCurrent(int generation) =>
             _active && generation == Generation &&
             GodotObject.IsInstanceValid(Root) && !Root.IsQueuedForDeletion();
 
-        internal void Connect(MegaSprite sprite, Callable callback)
+        internal void Connect(Node node, MegaSprite sprite, Callable callback)
         {
             sprite.ConnectAnimationCompleted(callback);
-            _callbacks.Add((sprite, callback));
+            _callbacks.Add((node, sprite, callback));
         }
 
         internal void Return(int generation)
         {
             if (!IsCurrent(generation))
                 return;
+            CznRuntime.ReleasePooledVfx(Root, _path, MaxIdlePerEffect, _generation);
+        }
+
+        internal void Stop()
+        {
             _active = false;
             foreach (var pair in _callbacks)
-                pair.Sprite.DisconnectAnimationCompleted(pair.Callback);
+                if (GodotObject.IsInstanceValid(pair.Node))
+                    pair.Sprite.DisconnectAnimationCompleted(pair.Callback);
             _callbacks.Clear();
             foreach (Node node in Nodes)
-            {
-                if (node is GpuParticles2D particles)
+                if (node is GpuParticles2D particles && GodotObject.IsInstanceValid(particles))
                     particles.Emitting = false;
-            }
-            Root.Hide();
-            Root.ProcessMode = Node.ProcessModeEnum.Disabled;
-            if (_idle.Count < MaxIdlePerEffect && Root.GetParent() is { } parent &&
-                GodotObject.IsInstanceValid(parent) && !parent.IsQueuedForDeletion())
-                _idle.Push(this);
-            else
-                Root.QueueFree();
         }
     }
 
     internal static Lease Rent(Node parent, string key, PackedScene scene)
     {
-        var pool = Pools.GetOrCreateValue(parent);
-        if (!pool.TryGetValue(key, out var idle))
-            pool[key] = idle = new Stack<Lease>();
-        Lease? lease = null;
-        while (idle.Count > 0)
+        // Keep native SpineSprite nodes for MegaSprite completion callbacks.
+        var root = CznRuntime.AcquireNativeVfx(scene, key, parent, static node => Find(node)?.Stop(),
+            out _, out long generation);
+        try
         {
-            var candidate = idle.Pop();
-            if (GodotObject.IsInstanceValid(candidate.Root) && !candidate.Root.IsQueuedForDeletion())
+            if (!Leases.TryGetValue(root, out var lease))
             {
-                lease = candidate;
-                break;
-            }
-        }
-        if (lease == null)
-        {
-            var root = scene.Instantiate<Node2D>(PackedScene.GenEditState.Disabled);
-            try
-            {
-                parent.AddChild(root);
-                lease = new Lease(root, idle);
+                lease = new Lease(root, key);
                 Leases.Add(root, lease);
             }
-            catch
-            {
-                root.QueueFree();
-                throw;
-            }
+            lease.Begin(generation);
+            return lease;
         }
-        lease.Begin();
-        return lease;
+        catch
+        {
+            CznRuntime.ReleasePooledVfx(root, key, 0, generation);
+            throw;
+        }
     }
 
     internal static Lease? Find(Node2D root) => Leases.TryGetValue(root, out var lease) ? lease : null;

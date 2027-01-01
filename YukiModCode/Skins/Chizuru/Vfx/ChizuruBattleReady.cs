@@ -1,3 +1,4 @@
+using cznlib.Warmup;
 using System;
 using chizuruCharacter.chizuruCharacterCode.Character;
 using chizuruCharacter.chizuruCharacterCode.Timeline;
@@ -61,7 +62,7 @@ public partial class ChizuruBattleReady : Node2D
 
         try
         {
-            YukiBudgetedScenePrewarmer.Enqueue(ScenePath, SeedScene);
+            CznScenePrewarmer.Enqueue(ScenePath, SeedScene);
         }
         catch (Exception ex)
         {

@@ -95,7 +95,8 @@ public sealed class PresentationPerformanceTests : CombatTestSuite
         actor.Position = new Vector2(300, 650);
         enemy.Position = new Vector2(950, 650);
         var enemyTransform = enemy.Transform;
-        var helper = typeof(CharacterModel).Assembly.GetType(VfxNamespace + ".CinematicFirstDraw", true)!;
+        var helper = AppDomain.CurrentDomain.GetAssemblies().Single(a => a.GetName().Name == "cznlib")
+            .GetType("cznlib.Presentation.CznCinematicFirstDraw", true)!;
         async Task<bool> Prepare(Node stage, Func<bool> current) =>
             await (Task<bool>)helper.GetMethod("PrepareAsync", Internal)!.Invoke(null, [stage, current])!;
         try

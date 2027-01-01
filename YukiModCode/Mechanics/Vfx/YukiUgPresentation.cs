@@ -1,3 +1,5 @@
+using cznlib.Presentation;
+using cznlib.Warmup;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,7 +31,7 @@ public static class YukiUgPresentation
     {
         if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime || !YukiModSharedSettings.CombatEffectsEnabled || !YukiModSharedSettings.UltimateCinematicsEnabled) return;
         if (_scene != null) return;
-        if (YukiBudgetedScenePrewarmer.TryTakeLoadedImmediate(ScenePath, out var preloaded) && preloaded != null)
+        if (CznScenePrewarmer.TryTakeLoadedImmediate(ScenePath, out var preloaded) && preloaded != null)
         {
             _scene = preloaded;
             return;
@@ -74,7 +76,7 @@ public static class YukiUgPresentation
                 if (stage != null)
                 {
                     room.AddChild(stage);
-                    prepared = await CinematicFirstDraw.PrepareAsync(stage, () =>
+                    prepared = await CznCinematicFirstDraw.PrepareAsync(stage, () =>
                             GodotObject.IsInstanceValid(room) && NCombatRoom.Instance == room &&
                             !CombatManager.Instance.IsOverOrEnding &&
                             YukiModSharedSettings.CombatEffectsEnabled &&

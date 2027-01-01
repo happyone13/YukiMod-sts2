@@ -1,3 +1,4 @@
+using cznlib.Warmup;
 using System.Diagnostics;
 using Godot;
 using HarmonyLib;
@@ -60,7 +61,7 @@ public static class YukiBattleVfxPrewarmer
                 // Let the background threaded loader decode the PackedScene off the main thread first.
                 int waitFrames = 0;
                 while (!ChaosOneShotVfx.IsSceneCached(scenePath) &&
-                       !YukiBudgetedScenePrewarmer.IsCompletedOrFailed(scenePath) &&
+                       !CznScenePrewarmer.IsCompletedOrFailed(scenePath) &&
                        waitFrames < 20)
                 {
                     await NextFrame(room);

@@ -1,3 +1,4 @@
+using cznlib.Warmup;
 using cznlib.Runtime;
 using Godot;
 using MegaCrit.Sts2.Core.Logging;
@@ -30,7 +31,7 @@ public static class ChaosOneShotVfx
         if (CznRuntime.TryGetCachedScene(scenePath, out var cached))
             return cached;
 
-        if (YukiBudgetedScenePrewarmer.TryTakeLoadedImmediate(scenePath, out var threadedScene) && threadedScene != null)
+        if (CznScenePrewarmer.TryTakeLoadedImmediate(scenePath, out var threadedScene) && threadedScene != null)
         {
             SeedScene(scenePath, threadedScene);
             return threadedScene;
@@ -109,7 +110,7 @@ public static class ChaosOneShotVfx
                     if (--remaining == 0)
                         lease.Return(generation);
                 }
-                lease.Connect(pair.Sprite,
+                lease.Connect(pair.Node, pair.Sprite,
                     Callable.From<GodotObject, GodotObject, GodotObject>((_, _, _) => Complete()));
                 try
                 {

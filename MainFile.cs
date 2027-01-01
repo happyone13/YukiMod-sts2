@@ -1,3 +1,4 @@
+using cznlib.Warmup;
 using Godot.Bridge;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Logging;
@@ -54,20 +55,20 @@ public static class MainFile
         {
             if (YukiModSharedSettings.UltimateCinematicsEnabled)
             {
-                YukiBudgetedScenePrewarmer.Enqueue(YukiUgPresentation.ScenePath, YukiUgPresentation.SeedScene);
-                YukiBudgetedScenePrewarmer.Enqueue(YukiUxPresentation.ScenePath, YukiUxPresentation.SeedScene);
+                CznScenePrewarmer.Enqueue(YukiUgPresentation.ScenePath, YukiUgPresentation.SeedScene);
+                CznScenePrewarmer.Enqueue(YukiUxPresentation.ScenePath, YukiUxPresentation.SeedScene);
             }
 
             string[] paths = YukiMeleeTeleportAttackPatch.GetPreloadScenePaths()
                 .Where(path => !string.IsNullOrWhiteSpace(path))
                 .Distinct(StringComparer.Ordinal)
                 .ToArray();
-            YukiBudgetedScenePrewarmer.EnqueueRange(paths, ChaosOneShotVfx.SeedScene);
+            CznScenePrewarmer.EnqueueRange(paths, ChaosOneShotVfx.SeedScene);
         }
 
         if (YukiModConfig.UseDynamicCardPortraits)
         {
-            YukiBudgetedScenePrewarmer.EnqueueRange(
+            CznScenePrewarmer.EnqueueRange(
                 YukiCardSpinePortraitPatch.GetDynamicPortraitScenePaths(),
                 YukiCardSpinePortraitPatch.SeedScene);
         }

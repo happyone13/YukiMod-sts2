@@ -1,3 +1,4 @@
+using cznlib.Warmup;
 using Godot;
 using YukiMod.YukiModCode.Mechanics.Vfx;
 
@@ -49,13 +50,13 @@ public static class VfxPreloader
         foreach (var path in scenePaths)
         {
             var captured = path;
-            YukiBudgetedScenePrewarmer.Enqueue(captured, scene => SeedScene(captured, scene));
+            CznScenePrewarmer.Enqueue(captured, scene => SeedScene(captured, scene));
         }
 
         foreach (var path in texturePaths)
         {
             var captured = path;
-            YukiBudgetedScenePrewarmer.EnqueueResource(captured, "Texture2D", res =>
+            CznScenePrewarmer.EnqueueResource(captured, "Texture2D", res =>
             {
                 if (res is Texture2D texture)
                     SeedTexture(captured, texture);
@@ -91,7 +92,7 @@ public static class VfxPreloader
         _sceneCache.Clear();
         _textureCache.Clear();
         _preloadedPaths.Clear();
-        YukiBudgetedScenePrewarmer.CancelAndResetPrefix(ChizuruAssetPrefix);
+        CznScenePrewarmer.CancelAndResetPrefix(ChizuruAssetPrefix);
 
         if (scenes > 0 || textures > 0)
         {
