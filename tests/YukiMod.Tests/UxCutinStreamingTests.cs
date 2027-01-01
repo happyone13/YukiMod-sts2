@@ -4,7 +4,6 @@ using TestTheSpire;
 using Xunit;
 using CharacterModel = YukiMod.YukiModCode.Character.YukiMod;
 using Defend = YukiMod.YukiModCode.Cards.DefendYuki;
-using UxPresentation = YukiMod.YukiModCode.Mechanics.Vfx.YukiUxPresentation;
 
 namespace YukiMod.Tests;
 
@@ -162,9 +161,9 @@ public sealed class UxCutinStreamingTests : CombatTestSuite
     }
 
     private static Task FirstFrame(Node stage, Func<bool> isCurrent) =>
-        (Task)typeof(UxPresentation).GetMethod("WaitForOpeningAsync",
-            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!
-            .Invoke(null, [stage, isCurrent])!;
+        (Task)AppDomain.CurrentDomain.GetAssemblies().Single(a => a.GetName().Name == "cznlib")
+            .GetType("cznlib.Presentation.CznCinematicFirstDraw", true)!
+            .GetMethod("WaitForOpeningAsync")!.Invoke(null, [stage, isCurrent])!;
 
     private static int Count(Node window) => window.Get("textures").AsGodotDictionary().Count;
 

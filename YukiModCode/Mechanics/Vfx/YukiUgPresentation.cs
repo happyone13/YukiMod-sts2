@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Godot;
-using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using YukiMod.YukiModCode.Mechanics.Settings;
@@ -48,7 +47,8 @@ public static class YukiUgPresentation
         }
 
         var room = NCombatRoom.Instance;
-        var actor = room?.GetCreatureNode(caster)?.Visuals;
+        var actor = room != null && GodotObject.IsInstanceValid(room) && room.IsInsideTree() && !room.IsQueuedForDeletion()
+            ? room.GetCreatureNode(caster)?.Visuals : null;
         if (!YukiModSharedSettings.CombatEffectsEnabled
             || !YukiModSharedSettings.UltimateCinematicsEnabled
             || caster.Player?.Character is not YukiCharacterModel
@@ -65,87 +65,21 @@ public static class YukiUgPresentation
             return;
         }
 
-        Node? stage = null;
-        bool prepared = false;
-        try
-        {
-            try
+        var skin = YukiSkinRegistry.ActiveSkin;
+        await CznCinematicSession.PlayCombatAsync(room, caster, actor, targets,
+            () => _scene ??= ResourceLoader.Load<PackedScene>(ScenePath),
+            () => ReferenceEquals(skin, YukiSkinRegistry.ActiveSkin) &&
+                  YukiModSharedSettings.CombatEffectsEnabled && YukiModSharedSettings.UltimateCinematicsEnabled,
+            onStarted: () =>
             {
-                _scene ??= ResourceLoader.Load<PackedScene>(ScenePath);
-                stage = _scene?.Instantiate();
-                if (stage != null)
-                {
-                    room.AddChild(stage);
-                    prepared = await CznCinematicFirstDraw.PrepareAsync(stage, () =>
-                            GodotObject.IsInstanceValid(room) && NCombatRoom.Instance == room &&
-                            !CombatManager.Instance.IsOverOrEnding &&
-                            YukiModSharedSettings.CombatEffectsEnabled &&
-                            YukiModSharedSettings.UltimateCinematicsEnabled);
-                    if (prepared)
-                    {
-                        var visuals = new Godot.Collections.Array<GodotObject>();
-                        foreach (var target in targets.Where(t => t.IsAlive).OrderBy(t => room.GetCreatureNode(t)?.GlobalPosition.X))
-                        {
-                            var node = room.GetCreatureNode(target)?.Visuals;
-                            if (node != null) visuals.Add(node);
-                        }
-                        stage.Call("begin", actor, visuals);
-                        // Bind sound to the presentation epoch so resource loading
-                        // cannot make audio lead the visuals on first use.
-                        YukiAudioService.SuppressNextDefaultAttackSfx(caster.Player);
-                        YukiAudioService.TryPlayUgAttackVoice(caster.Player);
-                        YukiAudioService.TryPlayUgAttackSound(caster.Player);
-                    }
-                }
-            }
-            catch (Exception ex)
+                YukiAudioService.TryPlayUgAttackVoice(caster.Player);
+                YukiAudioService.TryPlayUgAttackSound(caster.Player);
+            },
+            onHit: played =>
             {
-                MainFile.Logger.Warn($"[UG] Presentation unavailable: {ex.Message}");
-                Cleanup(stage);
-                stage = null;
-            }
-
-            if (stage == null || !prepared)
-            {
-                await onHit(false);
-                return;
-            }
-
-            var tree = room.GetTree();
-            var config = stage.Get("config").AsGodotDictionary();
-            double hit = config["hit"].AsDouble();
-            double total = config["total"].AsDouble();
-            bool hitFired = false;
-            // The presentation and waits use the same real-time clock. Faster game
-            // settings must not move damage ahead of the authored HIT beat.
-            while (GodotObject.IsInstanceValid(stage) && GodotObject.IsInstanceValid(room)
-                   && NCombatRoom.Instance == room && !CombatManager.Instance.IsOverOrEnding)
-            {
-                double elapsed = stage.Get("elapsed").AsDouble();
-                if (!hitFired && elapsed >= hit)
-                {
-                    hitFired = true;
-                    await onHit(true);
-                }
-                if (elapsed >= total) break;
-                await stage.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
-            }
-
-            if (!hitFired && !CombatManager.Instance.IsOverOrEnding)
-            {
-                await onHit(false);
-            }
-        }
-        finally
-        {
-            Cleanup(stage);
-        }
-    }
-
-    private static void Cleanup(Node? stage)
-    {
-        if (stage == null || !GodotObject.IsInstanceValid(stage)) return;
-        if (stage.HasMethod("finish")) stage.Call("finish");
-        stage.QueueFree();
+                if (played) YukiAudioService.SuppressNextDefaultAttackSfx(caster.Player);
+                return onHit(played);
+            },
+            warn: message => MainFile.Logger.Warn($"[{ScenePath}] {message}"));
     }
 }

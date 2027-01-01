@@ -361,25 +361,43 @@ func finish() -> void:
     restore()
     $Stage.visible = false
 
-func restore() -> void:
+func restore(exiting := false) -> void:
     if restored:
         return
     restored = true
     if is_instance_valid(actor_original):
         actor_original.visible = actor_was_visible
-    for snapshot in borrowed:
-        var node: Node2D = snapshot.node
-        if not is_instance_valid(node):
+    # Each index was captured after the previous removal. Undo those removals in reverse.
+    for i in range(borrowed.size() - 1, -1, -1):
+        var snapshot: Dictionary = borrowed[i]
+        if not is_instance_valid(snapshot.node) or snapshot.node.get_parent() != $Stage/World:
             continue
-        if is_instance_valid(snapshot.parent) and node.get_parent() == $Stage/World:
-            node.reparent(snapshot.parent, false)
-            snapshot.parent.move_child(node, mini(snapshot.index, snapshot.parent.get_child_count() - 1))
-            node.transform = snapshot.transform
-            node.modulate = snapshot.modulate
-            node.visible = snapshot.visible
-            node.z_index = snapshot.z
-            node.z_as_relative = snapshot.relative
+        if exiting:
+            # The room can be locked while removing this stage. Detach before the stage is freed.
+            $Stage/World.remove_child(snapshot.node)
+            restore_detached.call_deferred(snapshot)
+        elif is_instance_valid(snapshot.parent):
+            snapshot.node.reparent(snapshot.parent, false)
+            restore_state(snapshot)
     borrowed.clear()
 
+static func restore_detached(snapshot: Dictionary) -> void:
+    if not is_instance_valid(snapshot.node) or snapshot.node.get_parent() != null:
+        return
+    if not is_instance_valid(snapshot.parent) or snapshot.parent.is_queued_for_deletion():
+        snapshot.node.queue_free()
+        return
+    snapshot.parent.add_child(snapshot.node)
+    restore_state(snapshot)
+
+static func restore_state(snapshot: Dictionary) -> void:
+    var node: Node2D = snapshot.node
+    snapshot.parent.move_child(node, mini(snapshot.index, snapshot.parent.get_child_count() - 1))
+    node.transform = snapshot.transform
+    node.modulate = snapshot.modulate
+    node.visible = snapshot.visible
+    node.z_index = snapshot.z
+    node.z_as_relative = snapshot.relative
+
 func _exit_tree() -> void:
-    restore()
+    restore(true)
