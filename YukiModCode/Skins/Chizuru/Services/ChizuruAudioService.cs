@@ -1,5 +1,6 @@
 using chizuruCharacter.chizuruCharacterCode.Character;
 using chizuruCharacter.chizuruCharacterCode.Settings;
+using cznlib.Audio;
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Players;
 using YukiMod.YukiModCode.Mechanics.Settings;
@@ -109,9 +110,6 @@ public static class ChizuruAudioService
         if (!TryResolvePath(key, out var path))
             return false;
 
-        // 应用用户设置的 SFX 音量倍率
-        linearVolume *= (float)GetSfxVolume();
-
         // 如果是攻击语音，检查冷却时间，避免连续攻击时重复播放
         if (key.Contains("attack", StringComparison.Ordinal))
         {
@@ -149,23 +147,6 @@ public static class ChizuruAudioService
     {
         if (string.IsNullOrWhiteSpace(resourcePath))
             return false;
-
-        // 判断是否为角色语音（攻击/受击/技能/Power 语音）
-        bool isVoice = resourcePath.Contains("/attack/", StringComparison.OrdinalIgnoreCase)
-                       || resourcePath.Contains("/hit/", StringComparison.OrdinalIgnoreCase)
-                       || resourcePath.Contains("/skill/", StringComparison.OrdinalIgnoreCase)
-                       || resourcePath.Contains("/power/", StringComparison.OrdinalIgnoreCase)
-                       || resourcePath.Contains("/death/", StringComparison.OrdinalIgnoreCase);
-
-        // 语音使用独立的 VoiceVolume 设置，其他 SFX 使用 SfxVolume
-        if (isVoice)
-        {
-            linearVolume *= (float)GetVoiceVolume();
-        }
-        else
-        {
-            linearVolume *= (float)GetSfxVolume();
-        }
 
         // 如果是攻击语音，检查冷却时间，避免重复播放
         if (resourcePath.Contains("/attack/", StringComparison.OrdinalIgnoreCase))
@@ -258,7 +239,7 @@ public static class ChizuruAudioService
         {
             Name = $"ChizuruSfx_{++_playerCounter}",
             Stream = stream,
-            VolumeDb = LinearToDb(linearVolume)
+            VolumeLinear = Mix(resourcePath, linearVolume)
         };
 
         host.AddChild(player);
@@ -294,12 +275,24 @@ public static class ChizuruAudioService
         return pool[index];
     }
 
-    private static float LinearToDb(float linearVolume)
+    private static float Mix(string path, float gain)
     {
-        if (linearVolume <= 0f)
-            return -80f;
-
-        return Mathf.LinearToDb(Mathf.Max(linearVolume, 0.0001f));
+        const string root = "res://YukiMod/skins/chizuru/audio/voices/";
+        float trim = path switch
+        {
+            DeathPath => -3.5f,
+            SelectPath => 0f,
+            SkillReadySfxPath => -13.5f,
+            $"{root}sfx/attack_end.wav" => 0f,
+            $"{root}sfx/skill/system_buff_shield.wav" => -4f,
+            $"{root}sfx/power/power_1.wav" => -12f,
+            _ when path.Contains("/sfx/", StringComparison.Ordinal) => -9f,
+            _ when path.StartsWith(root + "cast/", StringComparison.Ordinal) => -13f,
+            _ when path.StartsWith(root + "hit/", StringComparison.Ordinal) => -1f,
+            _ when path.StartsWith(root + "ux/", StringComparison.Ordinal) => -6.5f,
+            _ => -4f
+        };
+        return CznAudioMix.GameSfx(gain * YukiModSharedSettings.VoiceVolume, trim);
     }
 
     public static bool IsChizuruPlayer(Player? player) =>
@@ -319,7 +312,6 @@ public static class ChizuruAudioService
             _lastAttackVoiceTime = now;
         }
 
-        linearVolume *= (float)GetVoiceVolume();
         return TryPlay(PickRandom(AttackPool), linearVolume);
     }
 
@@ -328,21 +320,8 @@ public static class ChizuruAudioService
     /// </summary>
     public static bool TryPlaySkillReadySfx(float linearVolume = 1f)
     {
-        linearVolume *= (float)GetSfxVolume();
         return TryPlay(SkillReadySfxPath, linearVolume);
     }
-
-    /// <summary>
-    /// 遵循 YukiMod 全局音量倍率（0.0 ~ 1.0）
-    /// </summary>
-    private static double GetSfxVolume() =>
-        Mathf.Clamp(YukiModSharedSettings.VoiceVolume, 0f, 1f);
-
-    /// <summary>
-    /// 遵循 YukiMod 全局音量倍率（0.0 ~ 1.0）
-    /// </summary>
-    private static double GetVoiceVolume() =>
-        Mathf.Clamp(YukiModSharedSettings.VoiceVolume, 0f, 1f);
 
     /// <summary>
     /// Hit 语音冷却跟踪
@@ -374,8 +353,6 @@ public static class ChizuruAudioService
             }
             _lastHitVoiceTime = now;
         }
-        // 应用语音音量设置
-        linearVolume *= (float)GetVoiceVolume();
         return TryPlay(PickRandom(HitPool), linearVolume);
     }
 
@@ -394,8 +371,6 @@ public static class ChizuruAudioService
             }
             _lastPowerVoiceTime = now;
         }
-        // 应用语音音量设置
-        linearVolume *= (float)GetVoiceVolume();
         return TryPlay(PickRandom(PowerPool), linearVolume);
     }
 
@@ -416,9 +391,6 @@ public static class ChizuruAudioService
             _lastPowerVoiceTime = now;
         }
 
-        // 应用语音音量设置
-        linearVolume *= (float)GetVoiceVolume();
-
         var path = PickRandom(PowerPool);
         var stream = ResourceLoader.Load<AudioStream>(path, cacheMode: ResourceLoader.CacheMode.Reuse);
         if (stream == null)
@@ -436,7 +408,7 @@ public static class ChizuruAudioService
         {
             Name = $"ChizuruSfx_{++_playerCounter}",
             Stream = stream,
-            VolumeDb = LinearToDb(linearVolume)
+            VolumeLinear = Mix(path, linearVolume)
         };
 
         host.AddChild(player);
@@ -464,8 +436,6 @@ public static class ChizuruAudioService
             }
             _lastSkillVoiceTime = now;
         }
-        // 应用语音音量设置
-        linearVolume *= (float)GetVoiceVolume();
         return TryPlay(PickRandom(SkillPool), linearVolume);
     }
 
@@ -486,9 +456,6 @@ public static class ChizuruAudioService
             _lastSkillVoiceTime = now;
         }
 
-        // 应用语音音量设置
-        linearVolume *= (float)GetVoiceVolume();
-
         var path = PickRandom(SkillPool);
         var stream = ResourceLoader.Load<AudioStream>(path, cacheMode: ResourceLoader.CacheMode.Reuse);
         if (stream == null)
@@ -506,7 +473,7 @@ public static class ChizuruAudioService
         {
             Name = $"ChizuruSfx_{++_playerCounter}",
             Stream = stream,
-            VolumeDb = LinearToDb(linearVolume)
+            VolumeLinear = Mix(path, linearVolume)
         };
 
         host.AddChild(player);

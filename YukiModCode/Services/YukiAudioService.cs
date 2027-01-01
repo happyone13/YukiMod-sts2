@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using cznlib.Audio;
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Players;
 using YukiMod.YukiModCode.Mechanics.Settings;
@@ -10,10 +11,6 @@ namespace YukiMod.YukiModCode.Services;
 
 public static class YukiAudioService
 {
-    private const float VolumeScale = 0.39f;
-    private const float UgEffectScale = 0.6f;
-    private const float UxEffectScale = 0.7f;
-
     private static readonly string[] FmodPrefixes = ["event:/", "snapshot:/", "bus:/", "vca:/", "parameter:/"];
 
     private static readonly string[] AttackPool =
@@ -169,7 +166,7 @@ public static class YukiAudioService
 
     public static bool TryPlayUgAttackSound(Player? player = null, float linearVolume = 1f)
     {
-        return !YukiSkinRegistry.ActiveUsesCustomAudio && IsYukiPlayer(player) && TryPlay(UgSoundPath, linearVolume * UgEffectScale);
+        return !YukiSkinRegistry.ActiveUsesCustomAudio && IsYukiPlayer(player) && TryPlay(UgSoundPath, linearVolume);
     }
     public static bool TryPlayUxVoice(Player? player = null, float linearVolume = 1f)
     {
@@ -178,7 +175,7 @@ public static class YukiAudioService
 
     public static bool TryPlayUxSound(Player? player = null, float linearVolume = 1f)
     {
-        return !YukiSkinRegistry.ActiveUsesCustomAudio && IsYukiPlayer(player) && TryPlay(UxSoundPath, linearVolume * UxEffectScale);
+        return !YukiSkinRegistry.ActiveUsesCustomAudio && IsYukiPlayer(player) && TryPlay(UxSoundPath, linearVolume);
     }
 
     public static bool TryPlayCustomCardClip(string clipKey, Player? player = null, float linearVolume = 1f)
@@ -317,7 +314,7 @@ public static class YukiAudioService
         {
             Name = $"YukiSfx_{++_playerCounter}",
             Stream = stream,
-            VolumeDb = LinearToDb(linearVolume * VolumeScale * YukiModSharedSettings.VoiceVolume)
+            VolumeLinear = CznAudioMix.GameSfx(linearVolume * YukiModSharedSettings.VoiceVolume, TrimDb(resourcePath))
         };
 
         host.AddChild(player);
@@ -358,13 +355,21 @@ public static class YukiAudioService
         return pool[index];
     }
 
-    private static float LinearToDb(float linearVolume)
+    // Trim in dB at the shared slider's default 0.8. The event OGGs are much quieter than the MP3s.
+    private static float TrimDb(string path) => path switch
     {
-        if (linearVolume <= 0f)
-            return -80f;
-
-        return Mathf.LinearToDb(Mathf.Max(linearVolume, 0.0001f));
-    }
+        SelectPath => -3f,
+        DiePath => -6.5f,
+        CombatStartVoicePath or VictoryVoicePath or RestSiteVoicePath => 6f,
+        UgVoicePath or UxVoicePath => -6.5f,
+        UgSoundPath => -12f,
+        UxSoundPath => -10f,
+        _ when path.StartsWith("res://YukiMod/sound/yuki_attack_", StringComparison.Ordinal) => -3.5f,
+        _ when path.StartsWith("res://YukiMod/sound/yuki_cast_", StringComparison.Ordinal) => -14.5f,
+        _ when path.StartsWith("res://YukiMod/sound/gloomy_monsters/", StringComparison.Ordinal) => -10f,
+        _ when path.StartsWith("res://YukiMod/sound/", StringComparison.Ordinal) => -5f,
+        _ => 0f
+    };
 
     private static bool IsYukiPlayer(Player? player)
     {

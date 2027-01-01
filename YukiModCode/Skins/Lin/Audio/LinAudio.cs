@@ -7,7 +7,7 @@ using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
-using MegaCrit.Sts2.Core.Saves;
+using cznlib.Audio;
 using STS2RitsuLib;
 
 namespace lin.Audio;
@@ -17,14 +17,10 @@ internal static class LinAudio
     private const string Root = $"{Entry.ResPath}/audio";
     private const string Effects = $"{Root}/char_1018[0]";
     private const string LobbyVoiceChannel = "LinLobbyVoice";
-    private const float SfxGain = 1.10f;
-    // char_1018[0] 里的角色音效默认再提 60%。只作用于这一目录（Effect 走的就是它），
-    // 不涉及 Common 的通用音效、语音，更不碰原版 FMOD 的 SFX 线路。
-    private const float CharacterSfxGain = 1.60f;
     private static readonly HashSet<string> MissingClips = new(StringComparer.Ordinal);
 
     internal static void Effect(Node parent, string clip, float gain = 1f, string? channel = null) =>
-        Play(parent, $"{Effects}/{clip}.wav", gain * CharacterSfxGain, channel: channel);
+        Play(parent, $"{Effects}/{clip}.wav", gain, channel: channel);
 
     internal static void Common(Node parent, string clip, float gain = 1f) =>
         Play(parent, $"{Root}/{clip}.ogg", gain);
@@ -74,6 +70,30 @@ internal static class LinAudio
         }
     }
 
+    // Keep quiet wind-ups distinct from the attack itself. All three voice banks share these groups.
+    private static float TrimDb(string path, bool voice)
+    {
+        if (voice)
+        {
+            if (path.Contains("/vo_1018_lobby_", StringComparison.Ordinal)) return -4f;
+            if (path.Contains("/vo_1018_death_", StringComparison.Ordinal)) return -7f;
+            if (path.Contains("/vo_1018_defense_", StringComparison.Ordinal)) return -12f;
+            return -6f;
+        }
+        return path switch
+        {
+            $"{Effects}/se_1001006_normal_casting.wav" => -20.5f,
+            $"{Effects}/se_yisol_buff.wav" => -11f,
+            $"{Effects}/se_yisol_debuff.wav" => -17f,
+            $"{Effects}/se_1018_touch.wav" => -1f,
+            $"{Effects}/se_1018_u3_attack_ready.wav" => -2.5f,
+            $"{Effects}/se_yisol_strong_attack_ready.wav" => -10f,
+            $"{Root}/system_buff_shield.ogg" => -4f,
+            $"{Root}/screen_fx_collapse_impulse.ogg" => -12f,
+            _ => -9f
+        };
+    }
+
     private static void Play(Node parent, string path, float gain, bool voice = false, string? channel = null,
         bool interrupt = true)
     {
@@ -84,10 +104,8 @@ internal static class LinAudio
         {
             var existing = channel != null ? parent.GetNodeOrNull<AudioStreamPlayer>(channel) : null;
             var settings = LinVisualSettings.Read();
-            var game = SaveManager.Instance.SettingsSave;
-            float volume = game.VolumeMaster * game.VolumeMaster * gain * (voice
-                ? (float)settings.VoiceVolume
-                : (float)settings.SfxVolume * game.VolumeSfx * game.VolumeSfx * SfxGain);
+            float slider = (float)(voice ? settings.VoiceVolume : settings.SfxVolume);
+            float volume = CznAudioMix.GameSfx(gain * slider, TrimDb(path, voice));
             if (volume <= 0f)
             {
                 existing?.Stop();
