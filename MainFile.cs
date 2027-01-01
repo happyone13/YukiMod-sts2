@@ -1,5 +1,5 @@
 using cznlib.Runtime;
-using cznlib.Warmup;
+using cznlib.Cards;
 using Godot.Bridge;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Logging;
@@ -50,6 +50,11 @@ public static class MainFile
     internal static void PreloadCharacterEffects()
     {
         if (!cznlib.Warmup.CznWarmup.Enabled) return;
+        if (!_portraitsPreloaded && YukiModConfig.UseDynamicCardPortraits)
+        {
+            _portraitsPreloaded = true;
+            CznCardSkinRegistry.PrewarmCardPortraits(ModId);
+        }
         if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
         {
             YukiSkinRegistry.NotifyPreloadCombat();
@@ -69,14 +74,6 @@ public static class MainFile
                 .ToArray();
             foreach (var path in paths)
                 CznRuntime.PrewarmRunScene(path);
-        }
-
-        if (!_portraitsPreloaded && YukiModConfig.UseDynamicCardPortraits)
-        {
-            _portraitsPreloaded = true;
-            CznScenePrewarmer.EnqueueRange(
-                YukiCardSpinePortraitPatch.GetDynamicPortraitScenePaths(),
-                YukiCardSpinePortraitPatch.SeedScene);
         }
     }
 }

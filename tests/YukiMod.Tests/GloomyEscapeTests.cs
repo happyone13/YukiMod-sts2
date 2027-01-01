@@ -31,7 +31,7 @@ public sealed class GloomyEscapeTests : CombatTestSuite
         Assert.IsType<ColorlessCardPool>(card.Pool);
         Assert.Contains(CardKeyword.Retain, card.Keywords);
         Assert.Contains(CardKeyword.Exhaust, card.Keywords);
-        Assert.False(card.UseCustomFrame);
+        Assert.True(cznlib.Cards.CznCardSkinRegistry.HasRegisteredSkins(card.Id.Entry));
         Assert.True(encounter.EscapeCardsDealt);
 
         await Play(await AddToHand<DefendYuki>());

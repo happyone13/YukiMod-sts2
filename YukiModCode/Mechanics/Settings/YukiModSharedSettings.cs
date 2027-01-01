@@ -204,6 +204,7 @@ public static class YukiModSharedSettings
 		EnsureSettingsLoaded();
 		_dynamicCardPortraitsEnabled = value;
 		SetSharedBool(SharedDynamicCardPortraitsEnabledKey, _dynamicCardPortraitsEnabled);
+		cznlib.Cards.CznCardSkinRegistry.RefreshCardPortraits();
 		if (persist)
 		{
 			Save();

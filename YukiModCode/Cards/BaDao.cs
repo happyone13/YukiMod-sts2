@@ -20,9 +20,6 @@ public class BaDao() : YukiModCard(0, CardType.Attack, CardRarity.Basic, TargetT
 {
     public string TeleportAttackProfileId => ChaosTeleportAttackProfiles.U2Attack.Id;
 
-    public override string? CustomSpinePortraitScenePath =>
-        "res://YukiMod/scenes/cards/ba_dao_dynamic.tscn";
-
     public override YukiCardSchool School => YukiCardSchool.BlackCloud;
     public override bool HasOwnBlackCloudEffect => true;
 

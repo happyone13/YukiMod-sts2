@@ -103,7 +103,13 @@
 - 对会互相引用的卡，不要双方都用递归版预览
 - 至少一侧改成 `HoverTipFactory.FromCard<T>()`
 
-## 6. 案例：自定义卡框污染原版卡 UI
+## 6. 0.3.0 起的卡面接入
+
+角色只向 `CznCardSkinRegistry.RegisterCardDefaults` 提供默认图。`CznCardSkinHost` 负责 `NCard`，费用、标题、动态肖像及池回收均由 `CznCardSkinFace` 管理。动态开关写入共享值后调用 `RefreshCardPortraits()`。战斗预热放在凛、千鹤专用分支之前。角色层不再注册 `optional-card-visual`。
+
+### 旧版自绘问题记录
+
+下列快照方法和旧补丁仅用于追溯历史问题。新回归直接检查 `%CardContainer/CznCardSkinFace` 在复用和回收时的状态。
 
 这类问题的核心结论不是“原版卡主动调用了自定义 UI”，而是：
 

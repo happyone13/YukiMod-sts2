@@ -42,7 +42,7 @@
 - `YukiModCode/Character`
   - 角色模型与牌池/遗物池/药水池定义
 - `YukiModCode/Cards`
-  - 当前为空
+  - 当前有 107 个具体卡牌模型，含衍生牌与遭遇牌
 - `YukiModCode/Powers`
   - 当前为空
 - `YukiModCode/Relics`
@@ -57,7 +57,7 @@
 - `YukiMod/scenes`
   - 已有友纪场景骨架和商店场景路径
 - `YukiMod/images/cards/chaos_frame` 与 `YukiMod/images/cards/card_effects`
-  - 已接入一套可复用的 Yuki 卡框资源，默认卡牌可直接走静态图 + 统一框体，动态肖像仅对个别卡按需开启
+  - 保留源资源供编辑。0.3.0 已移除角色自绘，100 张普通基类和 7 张衍生基类的卡面均由 cznlib 1.6.0 绘制。`YukiRitsuContentRegistration` 按完整 ID 注册，16 个动态场景与静态图共用前置缓存和设置刷新。`GloomyEscape` 保持无色卡池，插画使用 `card.png`。
 - `YukiMod/images/charui`
   - 仍保留多张 `meilin` 命名的模板图片
 - `YukiMod/localization`
@@ -103,7 +103,7 @@
 
 - Windows 下默认依赖本机 `Slay the Spire 2` 安装目录
 - Windows 下 `GodotPath` 固定指向 `E:\SOFT\godot\Godot_v4.5.1-stable_mono_win64/Godot_v4.5.1-stable_mono_win64.exe`
-- 此分支只构建 `115`（v0.115.0），要求同级 `../cznlib/cznlib.csproj`。运行时分别安装 `cznlib` 1.5.0（含 `CznLib.SpineCSharp.dll` 和资源包）及 `STS2-RitsuLib` 0.6.26。
+- 此分支只构建 `115`（v0.115.0），要求同级 `../cznlib/cznlib.csproj`。运行时分别安装 `cznlib` 1.6.0（含 `CznLib.SpineCSharp.dll` 和资源包）及 `STS2-RitsuLib` 0.6.26。
 - 友纪默认 UG/UX 由 `CznCinematicSession.PlayCombatAsync` 驱动，开场同步触发语音与音效，按舞台 `elapsed` 触发一次原卡牌回调。命中前中断时仅在原战斗有效的条件下回退。凛、千鹤和外部皮肤保留原有自定义委托优先级。
 - UG/UX 首帧和分帧预热分别使用 `CznCinematicFirstDraw` 和 `CznScenePrewarmer`。`CznOneShotVfxPool` 负责原生 Spine 实例复用、归还代次、解绑、可见性恢复和停止粒子。角色层负责播放时间和触发条件。
 - `CznAttackSession` 管理友纪每个角色的请求代次，切房、胜利或换招时旧回调失效。凛按模型管理移动会话，保留局部坐标归位。千鹤按 `NCreature` 独立持有 `CznPresentationLock`、`CznAttackSession`、四类出牌序列和攻击目标。攻击或技能序列只为同一玩家的同类牌延长等待，统一收尾可续接同一玩家的攻击、技能或能力。千鹤 UX 独占镜头，重复进入时由皮肤委托回退普通结算。

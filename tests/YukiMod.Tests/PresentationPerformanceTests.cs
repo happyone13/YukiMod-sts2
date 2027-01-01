@@ -212,7 +212,7 @@ public sealed class PresentationPerformanceTests : CombatTestSuite
         var container = scene.GetNode<SubViewportContainer>("ViewportContainer");
         var viewport = container.GetNode<SubViewport>("SubViewport");
         var spine = viewport.GetNode("SpineSprite");
-        var activity = typeof(CharacterModel).Assembly.GetType(Prefix + ".Patches.DynamicPortraitActivity", true)!;
+        var activity = typeof(cznlib.Cards.CznCardSkinFace).Assembly.GetType("cznlib.Cards.CznCardPortraitActivity", true)!;
         bool Visible() => (bool)activity.GetMethod("ShouldRender")!.Invoke(null, [container])!;
         void Active(bool active) => activity.GetMethod("SetActive")!.Invoke(null, [viewport, active]);
         double TrackTime()

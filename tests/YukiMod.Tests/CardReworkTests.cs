@@ -52,22 +52,18 @@ public sealed class CardReworkTests : CombatTestSuite
         Assert.IsType<YukiMod.YukiModCode.Character.YukiModCardPool>(ModelDb.Card<YiShan>().Pool);
         Assert.Equal(CardMultiplayerConstraint.MultiplayerOnly, ModelDb.Card<YiShan>().MultiplayerConstraint);
 
-        var normalRegionsField = typeof(YukiCardCustomFramePatch).GetField(
-            "NormalDigitRegions",
-            BindingFlags.NonPublic | BindingFlags.Static);
-        var normalRegions = Assert.IsType<Dictionary<char, Rect2>>(normalRegionsField?.GetValue(null));
-        Assert.Equal(new Rect2(395f, 96f, 74f, 83f), normalRegions['X']);
-
-        var atlasTextMethod = typeof(YukiCardCustomFramePatch).GetMethod(
-            "IsAtlasCostText",
-            BindingFlags.NonPublic | BindingFlags.Static);
-        Assert.True(Assert.IsType<bool>(atlasTextMethod?.Invoke(null, ["X"])));
-
-        var fallbackTextMethod = typeof(YukiCardCustomFramePatch).GetMethod(
-            "GetFallbackCostText",
-            BindingFlags.NonPublic | BindingFlags.Static);
-        Assert.Equal("x", Assert.IsType<string>(fallbackTextMethod?.Invoke(null, ["X"])));
-        Assert.Equal("2", Assert.IsType<string>(fallbackTextMethod?.Invoke(null, ["2"])));
+        var card = ResourceLoader.Load<PackedScene>("res://scenes/cards/card.tscn").Instantiate<MegaCrit.Sts2.Core.Nodes.Cards.NCard>();
+        ((SceneTree)Engine.GetMainLoop()).Root.AddChild(card);
+        try
+        {
+            card.Model = await AddToHand<MingDing>();
+            card.UpdateVisuals(PileType.Hand, CardPreviewMode.Normal);
+            var cost = card.GetNode<Control>("%CardContainer/CznCardSkinFace/Header/EnergyGroup");
+            Assert.True(cost.Visible);
+            Assert.Equal("X", cost.GetNode<Label>("EnergyLabel").Text);
+            Assert.True(cost.GetNode<Control>("EnergyDigits").Visible || cost.GetNode<Label>("EnergyLabel").Visible);
+        }
+        finally { card.Free(); }
 
         await Play(await AddToHand<DefendYuki>());
     }

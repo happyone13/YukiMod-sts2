@@ -19,8 +19,6 @@ public sealed class GloomyEscape() : YukiModTokenCard(0, CardType.Skill, CardRar
     public override IEnumerable<CardKeyword> CanonicalKeywords =>
         [CardKeyword.Retain, CardKeyword.Exhaust];
 
-    public override bool UseCustomFrame => false;
-
     protected override bool ShouldGlowGoldInternal => false;
 
     public override Task BeforeCardPlayed(CardPlay cardPlay) => Task.CompletedTask;

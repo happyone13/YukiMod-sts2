@@ -27,9 +27,6 @@ public class YueYing() : YukiModTokenCard(0, CardType.Attack, CardRarity.Token, 
 {
     public string TeleportAttackProfileId => ChaosTeleportAttackProfiles.U2Attack.Id;
 
-    public override string? CustomSpinePortraitScenePath =>
-        "res://YukiMod/scenes/cards/yue_ying_dynamic.tscn";
-
     private const string AttackHitDamageKey = "AttackHitDamage";
     private const string CurrentDamageKey = "CurrentDamage";
 

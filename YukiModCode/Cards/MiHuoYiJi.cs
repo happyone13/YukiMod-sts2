@@ -23,9 +23,6 @@ public class MiHuoYiJi() : YukiModCard(1, CardType.Attack, CardRarity.Common, Ta
 {
     public string TeleportAttackProfileId => ChaosTeleportAttackProfiles.U3Attack.Id;
 
-    public override string? CustomSpinePortraitScenePath =>
-        "res://YukiMod/scenes/cards/mi_huo_yi_ji_dynamic.tscn";
-
     public override YukiCardSchool School => YukiCardSchool.Inspiration;
 
     protected override IEnumerable<IHoverTip> AdditionalHoverTips =>

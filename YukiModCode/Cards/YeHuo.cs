@@ -16,8 +16,6 @@ namespace YukiMod.YukiModCode.Cards;
 [Pool(typeof(YukiModCardPool))]
 public class YeHuo() : YukiModCard(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
 {
-    public override string? CustomSpinePortraitScenePath =>
-        "res://YukiMod/scenes/cards/ye_huo_dynamic.tscn";
 
     protected override IEnumerable<IHoverTip> AdditionalHoverTips =>
         [HoverTipFactory.FromCard<YueYing>()];

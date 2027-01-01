@@ -1,3 +1,5 @@
+using cznlib.Cards;
+using YukiMod.YukiModCode.Config;
 using System.Reflection;
 using BaseLib.Utils;
 using MegaCrit.Sts2.Core.Models;
@@ -12,6 +14,7 @@ namespace YukiMod.YukiModCode.Migration;
 
 internal static class YukiRitsuContentRegistration
 {
+    private static IDisposable? _cardFaces;
     private static readonly MethodInfo ApplyFixedPublicEntryForModelMethod =
         typeof(ModContentRegistry).GetMethod(
             "ApplyFixedPublicEntryForModel",
@@ -27,12 +30,17 @@ internal static class YukiRitsuContentRegistration
         ApplyLegacyPublicEntry(registry, typeof(Character.YukiMod));
         registry.RegisterCharacter<Character.YukiMod>();
 
+        var faces = new Dictionary<string, CznCardSkinSpec>(StringComparer.OrdinalIgnoreCase);
         foreach (var type in GetConcreteTypes(assembly))
         {
             if (typeof(YukiModCard).IsAssignableFrom(type) || typeof(YukiModTokenCard).IsAssignableFrom(type))
             {
                 var poolType = type.GetCustomAttribute<PoolAttribute>(inherit: true)?.PoolType ?? typeof(YukiModCardPool);
-                registry.RegisterCard(poolType, type, LegacyPublicEntry(type));
+                string stem = ModContentRegistry.NormalizePublicStem(type.Name);
+                string key = $"YUKIMOD_{stem}";
+                registry.RegisterCard(poolType, type, ModelPublicEntryOptions.FromFullPublicEntry(key));
+                faces.Add(key, CznCardSkinAssets.FromCharacterAssets(MainFile.ModId, stem.ToLowerInvariant(),
+                    static () => YukiModConfig.UseDynamicCardPortraits));
                 continue;
             }
 
@@ -56,6 +64,9 @@ internal static class YukiRitsuContentRegistration
                 registry.RegisterPower(type);
             }
         }
+
+        _cardFaces?.Dispose();
+        _cardFaces = CznCardSkinRegistry.RegisterCardDefaults(MainFile.ModId, faces);
     }
 
     private static IEnumerable<Type> GetConcreteTypes(Assembly assembly)
