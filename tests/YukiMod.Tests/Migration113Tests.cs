@@ -37,6 +37,8 @@ public sealed class Migration113Tests : CombatTestSuite
         string selected = YukiSkinRegistry.ActiveSkin.Id;
         Assert.True(cznlib.Presentation.CznCharacterPatches.IsActive($"YukiMod/{selected}", Player.Character));
         var route = AccessTools.Method(typeof(cznlib.Presentation.CznCharacterPatches), "ProviderFor");
+        var profiles = (IReadOnlyDictionary<string, cznlib.Presentation.CznFeedbackProfile>)
+            AccessTools.Field(typeof(cznlib.Presentation.CznNativeFeedback), "Profiles").GetValue(null)!;
         foreach (string id in new[] { "yuki", "lin", "chizuru" })
         {
             var skin = Assert.Single(YukiSkinRegistry.Skins, skin => skin.Id == id);
@@ -50,6 +52,9 @@ public sealed class Migration113Tests : CombatTestSuite
                 typeof(NCreature).GetProperty("Visuals")!.SetValue(actor, visuals);
                 Assert.Equal(path, visuals.SceneFilePath);
                 Assert.Equal($"YukiMod/{id}", route.Invoke(null, [actor]));
+                var profile = profiles[$"YukiMod/{id}"];
+                Assert.Equal(cznlib.Presentation.CznDamageFeedback.All, profile.DamageFeedback);
+                Assert.Equal(id == "lin", profile.FeedbackVolume != null);
             }
             finally
             {

@@ -55,6 +55,10 @@ public static class MainFile
             _portraitsPreloaded = true;
             CznCardSkinRegistry.PrewarmCardPortraits(ModId);
         }
+        if (YukiModSharedSettings.CombatEffectsEnabled &&
+            (YukiSkinRegistry.IsDefaultSkinActive || lin.Characters.LinSkin.IsActiveForYuki() ||
+             chizuruCharacter.chizuruCharacterCode.Character.ChizuruSkin.IsActiveSkin()))
+            cznlib.Presentation.CznPresentation.PrewarmDamageFeedback();
         if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime)
         {
             YukiSkinRegistry.NotifyPreloadCombat();

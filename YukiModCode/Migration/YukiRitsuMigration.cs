@@ -51,7 +51,9 @@ internal static class YukiRitsuMigration
                 ProviderId = $"YukiMod/{skin}",
                 IsEnabled = () => active() && YukiModSharedSettings.CombatEffectsEnabled &&
                     SaveManager.Instance.PrefsSave.FastMode != FastModeType.Instant,
-                ReplaceHeal = true, ReplaceBlock = block, ReplacePowers = powers
+                ReplaceHeal = true, ReplaceBlock = block, ReplacePowers = powers,
+                DamageFeedback = CznDamageFeedback.All,
+                FeedbackVolume = skin == lin.Entry.SkinId ? () => (float)LinVisualSettings.Read().SfxVolume : null
             });
         }
         catch (Exception ex)
