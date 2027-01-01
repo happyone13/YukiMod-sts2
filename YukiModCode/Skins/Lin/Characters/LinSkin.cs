@@ -1,6 +1,7 @@
 using Godot;
 using lin.Patches;
 using lin.Vfx;
+using cznlib.Runtime;
 using MegaCrit.Sts2.Core.Models;
 using YukiMod.YukiModCode.Mechanics.Skins;
 
@@ -23,6 +24,14 @@ internal static class LinSkin
 
     internal static void RegisterWithYukiMod()
     {
+        YukiSkinRegistry.ActiveSkinChanged += skin =>
+        {
+            if (skin.Id != Entry.SkinId)
+            {
+                LinPresentationWarmup.Deactivate();
+                CznRuntime.ReleaseRunScenes("res://YukiMod/skins/lin/");
+            }
+        };
         YukiSkinRegistry.RegisterSkin(new YukiSkinDefinition
         {
             Id = Entry.SkinId,

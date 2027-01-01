@@ -34,8 +34,6 @@ public static class VfxPreloader
     {
         if (_scheduled)
             return;
-        _scheduled = true;
-
         var logger = ChizuruMainFile.Logger;
 
         var scenePaths = CollectScenePaths(VfxScenesRoot)
@@ -63,6 +61,7 @@ public static class VfxPreloader
             });
         }
 
+        _scheduled = true;
         logger.Info($"[VfxPreloader] Scheduled budgeted background prewarm ({scenePaths.Count} ordinary VFX scenes, {texturePaths.Count} particle textures; heavy UX/cutin & atlas PNGs deferred on-demand)");
     }
 

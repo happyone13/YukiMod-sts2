@@ -1,5 +1,5 @@
 using cznlib.Presentation;
-using cznlib.Warmup;
+using cznlib.Runtime;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,7 +20,6 @@ public static class YukiUxPresentation
     private const string SceneDir = "res://YukiMod/scenes/vfx/ux/";
     private const string OpeningNode = "YukiUxOpening";
     public const string ScenePath = SceneDir + "presentation.tscn";
-    private static PackedScene? _scene;
 
     private static bool CanPresent(NCombatRoom room) =>
         GodotObject.IsInstanceValid(room) && !room.IsQueuedForDeletion() && NCombatRoom.Instance == room &&
@@ -31,22 +30,12 @@ public static class YukiUxPresentation
         CznCinematicFirstDraw.PrefetchOpening(room, OpeningNode, SceneDir,
             () => !YukiSkinRegistry.ActiveUsesCustomCombatRuntime && CanPresent(room));
 
-    public static void SeedScene(PackedScene? scene)
-    {
-        if (scene != null)
-            _scene = scene;
-    }
+    public static void SeedScene(PackedScene? scene) => CznRuntime.SeedScene(ScenePath, scene);
 
     public static void Preload()
     {
         if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime || !YukiModSharedSettings.CombatEffectsEnabled || !YukiModSharedSettings.UltimateCinematicsEnabled) return;
-        if (_scene != null) return;
-        if (CznScenePrewarmer.TryTakeLoadedImmediate(ScenePath, out var preloaded) && preloaded != null)
-        {
-            _scene = preloaded;
-            return;
-        }
-        _scene = ResourceLoader.Load<PackedScene>(ScenePath);
+        CznRuntime.GetRunScene(ScenePath);
     }
 
     public static async Task PlayAsync(Creature caster, IEnumerable<Creature> targets, Func<bool, Task> onHit)
@@ -78,7 +67,7 @@ public static class YukiUxPresentation
 
         var skin = YukiSkinRegistry.ActiveSkin;
         await CznCinematicSession.PlayCombatAsync(room, caster, actor, targets,
-            () => _scene ??= ResourceLoader.Load<PackedScene>(ScenePath),
+            () => CznRuntime.GetRunScene(ScenePath),
             () => ReferenceEquals(skin, YukiSkinRegistry.ActiveSkin) &&
                   CanPresent(room),
             onStarted: () =>

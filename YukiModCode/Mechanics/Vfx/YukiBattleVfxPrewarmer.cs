@@ -18,6 +18,8 @@ public static class YukiBattleVfxPrewarmer
     private static readonly double TicksToMs = 1000.0 / Stopwatch.Frequency;
     private static int _generation;
 
+    internal static void Stop() => Interlocked.Increment(ref _generation);
+
     [HarmonyPostfix]
     public static void Postfix(NCombatRoom __instance)
     {
@@ -75,6 +77,10 @@ public static class YukiBattleVfxPrewarmer
                 if (!IsCurrent(room, generation))
                     return;
 
+                // Deep warmup must never switch to blocking playback after the wait budget.
+                if (!ChaosOneShotVfx.IsSceneCached(scenePath))
+                    continue;
+
                 bool back = scenePath.EndsWith("_b.tscn", StringComparison.Ordinal) ||
                             scenePath.EndsWith("/step_target_move.tscn", StringComparison.Ordinal);
                 Node parent = back ? room.BackCombatVfxContainer : room.CombatVfxContainer;
@@ -124,8 +130,8 @@ public static class YukiBattleVfxPrewarmer
     private static bool IsCurrent(NCombatRoom room, int generation)
     {
         return cznlib.Warmup.CznWarmup.Enabled && generation == Volatile.Read(ref _generation) &&
-               YukiModSharedSettings.CombatEffectsEnabled &&
-               GodotObject.IsInstanceValid(room) &&
+               !YukiSkinRegistry.ActiveUsesCustomCombatRuntime && YukiModSharedSettings.CombatEffectsEnabled &&
+               GodotObject.IsInstanceValid(room) && room.IsInsideTree() && !room.IsQueuedForDeletion() &&
                ReferenceEquals(NCombatRoom.Instance, room) &&
                room.CombatVfxContainer != null &&
                GodotObject.IsInstanceValid(room.CombatVfxContainer);

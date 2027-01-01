@@ -7,6 +7,7 @@ using chizuruCharacter.chizuruCharacterCode.Services;
 using chizuruCharacter.chizuruCharacterCode.Timeline;
 using chizuruCharacter.chizuruCharacterCode.Vfx;
 using chizuruCharacter.chizuruCharacterCode.Vfx.Builders;
+using cznlib.Runtime;
 using Godot;
 using MegaCrit.Sts2.Core.Animation;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
@@ -18,6 +19,7 @@ using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Saves;
 using MegaCrit.Sts2.Core.Settings;
+using YukiMod.YukiModCode.Mechanics.Settings;
 using YukiMod.YukiModCode.Mechanics.Skins;
 
 namespace chizuruCharacter.chizuruCharacterCode.Character;
@@ -33,7 +35,7 @@ internal static class ChizuruSkin
     private const string IconTexturePath = "res://YukiMod/skins/chizuru/images/charui/character_icon.png";
     private const string MapMarkerPath = "res://YukiMod/skins/chizuru/images/charui/character_icon.png";
 
-    private static bool _preloaded;
+    private static bool _portraitScheduled;
     private static Node? _trackedRunOwner;
 
     internal static bool IsActiveSkin() =>
@@ -68,21 +70,20 @@ internal static class ChizuruSkin
     {
         TrackRunExit(runOwner ?? NRun.Instance);
 
-        if (_preloaded)
-            return;
-        _preloaded = true;
-
         try
         {
             if (!VfxConfigRegistry.IsLoaded)
             {
                 VfxConfigRegistry.LoadAllConfigs();
             }
-            if (cznlib.Warmup.CznWarmup.Enabled)
+            if (!cznlib.Warmup.CznWarmup.Enabled) return;
+            if (!_portraitScheduled && YukiModSharedSettings.BattleReadyOverlayEnabled)
             {
                 ChizuruBattleReady.Preload();
-                VfxPreloader.SchedulePreloadAll();
+                _portraitScheduled = true;
             }
+            if (YukiModSharedSettings.CombatEffectsEnabled)
+                VfxPreloader.SchedulePreloadAll();
         }
         catch (Exception ex)
         {
@@ -93,7 +94,7 @@ internal static class ChizuruSkin
     internal static void ReleaseRunCaches()
     {
         DetachRunExit();
-        _preloaded = false;
+        _portraitScheduled = false;
 
         try
         {
@@ -146,6 +147,15 @@ internal static class ChizuruSkin
 
     internal static void RegisterWithYukiMod()
     {
+        YukiSkinRegistry.ActiveSkinChanged += skin =>
+        {
+            if (skin.Id == SkinId) return;
+            // Leave live actors and their callbacks alone until combat ends.
+            _portraitScheduled = false;
+            VfxPreloader.ClearCache();
+            ChizuruBattleReady.ClearCache();
+            CznRuntime.ReleaseRunScenes("res://YukiMod/skins/chizuru/");
+        };
         YukiSkinRegistry.RegisterSkin(new YukiSkinDefinition
         {
             Id = SkinId,

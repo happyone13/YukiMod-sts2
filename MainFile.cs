@@ -1,3 +1,4 @@
+using cznlib.Runtime;
 using cznlib.Warmup;
 using Godot.Bridge;
 using HarmonyLib;
@@ -19,7 +20,7 @@ namespace YukiMod;
 public static class MainFile
 {
     public const string ModId = "YukiMod";
-    private static bool _characterEffectsPreloaded;
+    private static bool _portraitsPreloaded;
 
     public static MegaCrit.Sts2.Core.Logging.Logger Logger { get; } = new(ModId, LogType.Generic);
 
@@ -27,6 +28,13 @@ public static class MainFile
     {
         var assembly = typeof(MainFile).Assembly;
         YukiSkinRegistry.Initialize();
+        YukiSkinRegistry.ActiveSkinChanged += skin =>
+        {
+            if (!skin.UsesCustomCombatRuntime) return;
+            YukiBattleVfxPrewarmer.Stop();
+            CznRuntime.ReleaseRunScenes("res://YukiMod/scenes/vfx/");
+            CznRuntime.ReleaseRunScenes("res://YukiMod/ArtWorks/modspine/tscn_point/effect_scenes/");
+        };
         YukiRitsuMigration.Initialize();
         lin.Entry.Initialize();
         chizuruCharacter.ChizuruMainFile.Initialize();
@@ -47,32 +55,28 @@ public static class MainFile
             YukiSkinRegistry.NotifyPreloadCombat();
             return;
         }
-        if (_characterEffectsPreloaded)
-            return;
-        _characterEffectsPreloaded = true;
-
         if (YukiModSharedSettings.CombatEffectsEnabled)
         {
             if (YukiModSharedSettings.UltimateCinematicsEnabled)
             {
-                CznScenePrewarmer.Enqueue(YukiUgPresentation.ScenePath, YukiUgPresentation.SeedScene);
-                CznScenePrewarmer.Enqueue(YukiUxPresentation.ScenePath, YukiUxPresentation.SeedScene);
+                CznRuntime.PrewarmRunScene(YukiUgPresentation.ScenePath);
+                CznRuntime.PrewarmRunScene(YukiUxPresentation.ScenePath);
             }
 
             string[] paths = YukiMeleeTeleportAttackPatch.GetPreloadScenePaths()
                 .Where(path => !string.IsNullOrWhiteSpace(path))
                 .Distinct(StringComparer.Ordinal)
                 .ToArray();
-            CznScenePrewarmer.EnqueueRange(paths, ChaosOneShotVfx.SeedScene);
+            foreach (var path in paths)
+                CznRuntime.PrewarmRunScene(path);
         }
 
-        if (YukiModConfig.UseDynamicCardPortraits)
+        if (!_portraitsPreloaded && YukiModConfig.UseDynamicCardPortraits)
         {
+            _portraitsPreloaded = true;
             CznScenePrewarmer.EnqueueRange(
                 YukiCardSpinePortraitPatch.GetDynamicPortraitScenePaths(),
                 YukiCardSpinePortraitPatch.SeedScene);
         }
-
-        Logger.Info($"[{ModId}] Scheduled budgeted background VFX & dynamic portrait prewarm.");
     }
 }

@@ -1,4 +1,3 @@
-using cznlib.Warmup;
 using cznlib.Runtime;
 using Godot;
 using MegaCrit.Sts2.Core.Logging;
@@ -10,9 +9,6 @@ public static class ChaosOneShotVfx
 {
     private static readonly HashSet<string> Warned = new(StringComparer.Ordinal);
     private static readonly string[] WarmAnimationCandidates = ["animation", "eff_b", "eff_f"];
-
-    internal static void SeedScene(string scenePath, PackedScene? scene) =>
-        CznRuntime.SeedScene(scenePath, scene, CznAssetScope.Persistent);
 
     internal static bool IsSceneCached(string scenePath) => CznRuntime.TryGetCachedScene(scenePath, out _);
 
@@ -28,23 +24,11 @@ public static class ChaosOneShotVfx
 
     internal static PackedScene? GetOrLoadScene(string scenePath)
     {
-        if (CznRuntime.TryGetCachedScene(scenePath, out var cached))
-            return cached;
-
-        if (CznScenePrewarmer.TryTakeLoadedImmediate(scenePath, out var threadedScene) && threadedScene != null)
-        {
-            SeedScene(scenePath, threadedScene);
-            return threadedScene;
-        }
-
         try
         {
-            var scene = ResourceLoader.Load<PackedScene>(scenePath, "", ResourceLoader.CacheMode.Reuse);
+            var scene = CznRuntime.GetRunScene(scenePath);
             if (scene != null)
-            {
-                SeedScene(scenePath, scene);
                 return scene;
-            }
             WarnOnce($"miss:{scenePath}", $"[{YukiModInfo.ModId}] OneShotVfx missing: {scenePath}");
         }
         catch (Exception ex)

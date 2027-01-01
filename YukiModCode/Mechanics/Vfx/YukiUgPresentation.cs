@@ -1,5 +1,5 @@
 using cznlib.Presentation;
-using cznlib.Warmup;
+using cznlib.Runtime;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,24 +18,13 @@ namespace YukiMod.YukiModCode.Mechanics.Vfx;
 public static class YukiUgPresentation
 {
     public const string ScenePath = "res://YukiMod/scenes/vfx/ug/presentation.tscn";
-    private static PackedScene? _scene;
 
-    public static void SeedScene(PackedScene? scene)
-    {
-        if (scene != null)
-            _scene = scene;
-    }
+    public static void SeedScene(PackedScene? scene) => CznRuntime.SeedScene(ScenePath, scene);
 
     public static void Preload()
     {
         if (YukiSkinRegistry.ActiveUsesCustomCombatRuntime || !YukiModSharedSettings.CombatEffectsEnabled || !YukiModSharedSettings.UltimateCinematicsEnabled) return;
-        if (_scene != null) return;
-        if (CznScenePrewarmer.TryTakeLoadedImmediate(ScenePath, out var preloaded) && preloaded != null)
-        {
-            _scene = preloaded;
-            return;
-        }
-        _scene = ResourceLoader.Load<PackedScene>(ScenePath);
+        CznRuntime.GetRunScene(ScenePath);
     }
 
     public static async Task PlayAsync(Creature caster, IEnumerable<Creature> targets, Func<bool, Task> onHit)
@@ -67,7 +56,7 @@ public static class YukiUgPresentation
 
         var skin = YukiSkinRegistry.ActiveSkin;
         await CznCinematicSession.PlayCombatAsync(room, caster, actor, targets,
-            () => _scene ??= ResourceLoader.Load<PackedScene>(ScenePath),
+            () => CznRuntime.GetRunScene(ScenePath),
             () => ReferenceEquals(skin, YukiSkinRegistry.ActiveSkin) &&
                   YukiModSharedSettings.CombatEffectsEnabled && YukiModSharedSettings.UltimateCinematicsEnabled,
             onStarted: () =>

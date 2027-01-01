@@ -103,7 +103,7 @@
 
 - Windows 下默认依赖本机 `Slay the Spire 2` 安装目录
 - Windows 下 `GodotPath` 固定指向 `E:\SOFT\godot\Godot_v4.5.1-stable_mono_win64/Godot_v4.5.1-stable_mono_win64.exe`
-- 此分支只构建 `115`（v0.115.0），要求同级 `../cznlib/cznlib.csproj`。运行时分别安装 `cznlib` 1.4.0（含 `CznLib.SpineCSharp.dll` 和资源包）及 `STS2-RitsuLib` 0.6.26。
+- 此分支只构建 `115`（v0.115.0），要求同级 `../cznlib/cznlib.csproj`。运行时分别安装 `cznlib` 1.5.0（含 `CznLib.SpineCSharp.dll` 和资源包）及 `STS2-RitsuLib` 0.6.26。
 - 友纪默认 UG/UX 由 `CznCinematicSession.PlayCombatAsync` 驱动，开场同步触发语音与音效，按舞台 `elapsed` 触发一次原卡牌回调。命中前中断时仅在原战斗有效的条件下回退。凛、千鹤和外部皮肤保留原有自定义委托优先级。
 - UG/UX 首帧和分帧预热分别使用 `CznCinematicFirstDraw` 和 `CznScenePrewarmer`。`CznOneShotVfxPool` 负责原生 Spine 实例复用、归还代次、解绑、可见性恢复和停止粒子。角色层负责播放时间和触发条件。
 - `CznAttackSession` 管理友纪每个角色的请求代次，切房、胜利或换招时旧回调失效。凛按模型管理移动会话，保留局部坐标归位。千鹤按 `NCreature` 独立持有 `CznPresentationLock`、`CznAttackSession`、四类出牌序列和攻击目标。攻击或技能序列只为同一玩家的同类牌延长等待，统一收尾可续接同一玩家的攻击、技能或能力。千鹤 UX 独占镜头，重复进入时由皮肤委托回退普通结算。

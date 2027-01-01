@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Godot;
 using lin.Diagnostics;
 using MegaCrit.Sts2.Core.Runs;
+using YukiMod.YukiModCode.Mechanics.Settings;
 
 namespace lin.Vfx;
 
@@ -179,6 +180,10 @@ internal static class LinPresentationWarmup
 
     private static void Tick(SceneTree tree)
     {
+        if (!cznlib.Warmup.CznWarmup.Enabled)
+            Deactivate();
+        else if (_run != null && !YukiModSharedSettings.CombatEffectsEnabled)
+            StopMapWarmup();
         if (_clearRunPending)
             ClearRunResources();
         Harvest();
@@ -261,7 +266,7 @@ internal static class LinPresentationWarmup
     {
         HideCurtain(run);
         run.ReleasedAt = Engine.GetProcessFrames();
-        run.Work = new Wave("cinematic", run.Cinematic);
+        run.Work = YukiModSharedSettings.UltimateCinematicsEnabled ? new Wave("cinematic", run.Cinematic) : null;
         run.Gate.TrySetResult();
     }
 
@@ -272,6 +277,21 @@ internal static class LinPresentationWarmup
         curtain.Visible = false;
         curtain.QueueFree();
         run.Curtain = null;
+    }
+
+    internal static void Deactivate()
+    {
+        StopMapWarmup();
+        Wanted.Remove(Body);
+        Ready.Remove(Body);
+        Failed.Remove(Body);
+    }
+
+    private static void StopMapWarmup()
+    {
+        // A skin change must unblock GenerateMap without cancelling the game's task.
+        _run?.Gate.TrySetResult();
+        EndRun();
     }
 
     private static void EndRun()
