@@ -41,6 +41,8 @@ internal static class LinSkin
             RestSiteAnimPath = RestSiteAnimPath,
             CharacterSelectBgPath = CharacterSelectBgPath,
             IconPath = IconPath,
+            PortraitPath = $"{Entry.ResPath}/animations/czn_1018/face/portrait/1018_skel_data.tres",
+            PreviewTexturePath = $"{Faces}/portrait_character_crop_half_1018.png",
             IconTexturePath = $"{Faces}/face_character_1018.png",
             MapMarkerPath = $"{Faces}/bookmark_face_character_map_1018.png",
             UsesCustomCombatRuntime = true,

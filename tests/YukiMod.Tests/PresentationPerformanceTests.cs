@@ -187,7 +187,7 @@ public sealed class PresentationPerformanceTests : CombatTestSuite
                 var sprite = new MegaCrit.Sts2.Core.Bindings.MegaSpine.MegaSprite(spine);
                 string animation = new[] { "animation", "eff_b", "eff_f" }.First(sprite.HasAnimation);
                 await Wait(0.04);
-                int generation = (int)type.GetProperty("Generation", Internal)!.GetValue(lease)!;
+                long generation = Convert.ToInt64(type.GetProperty("Generation", Internal)!.GetValue(lease));
                 type.GetMethod("Return", Internal)!.Invoke(lease, [generation]);
                 ChaosOneShotVfx.PlaySpineOneShot(path, animation, parent, new Vector2(600, 400));
                 Assert.True(root.Visible, $"Warm instance was not reused: {path}");

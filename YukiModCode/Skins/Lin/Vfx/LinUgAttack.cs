@@ -1,3 +1,4 @@
+using cznlib.Presentation;
 using System.Globalization;
 using System.Text.Json;
 using System.Threading;
@@ -114,39 +115,33 @@ internal sealed class LinUgAttack
         }
 
         LinUgAttack? ug = null;
-        bool onHitCalled = false;
-        try
+        await CznCinematicSession.PlayCustomCombatAsync(room, async beat =>
         {
-            visuals.RestoreAttackPosition(recover: false);
-            LinSingleAttack.ResetVisualAppearance(visuals);
-            ug = new LinUgAttack(room, actor, visuals, target,
-                () => GodotObject.IsInstanceValid(visuals) && visuals.IsInsideTree() && ReferenceEquals(visuals.UgAttack, ug));
-            visuals.UgAttack = ug;
-
-            await ug.Begin();
-            await ug.WaitForMergedDamageBeat();
-
-            onHitCalled = true;
-            using (LinAttackDamagePacingPatch.BeginCardUgScope())
+            try
             {
-                await onHit(true);
-            }
+                visuals.RestoreAttackPosition(recover: false);
+                LinSingleAttack.ResetVisualAppearance(visuals);
+                ug = new LinUgAttack(room, actor, visuals, target,
+                    () => GodotObject.IsInstanceValid(visuals) && visuals.IsInsideTree() && ReferenceEquals(visuals.UgAttack, ug));
+                visuals.UgAttack = ug;
 
-            await ug.RecoveryTask;
-        }
-        catch (Exception error)
-        {
-            Entry.Logger.Warn($"Lin card UG cinematic failed: {error.Message}");
-            ug?.Cancel();
-            if (!onHitCalled)
-                await onHit(false);
-        }
-        finally
-        {
-            ug?.Cancel();
-            if (ug != null && ReferenceEquals(visuals.UgAttack, ug))
-                visuals.UgAttack = null;
-        }
+                await ug.Begin();
+                await ug.WaitForMergedDamageBeat();
+
+                using (LinAttackDamagePacingPatch.BeginCardUgScope())
+                {
+                    await beat();
+                }
+
+                await ug.RecoveryTask;
+            }
+            finally
+            {
+                ug?.Cancel();
+                if (ug != null && ReferenceEquals(visuals.UgAttack, ug))
+                    visuals.UgAttack = null;
+            }
+        }, onHit, message => Entry.Logger.Warn($"Lin card UG {message}"));
     }
 
     internal LinUgAttack(NCombatRoom room, NCreature actor, LinCreatureVisuals visuals,

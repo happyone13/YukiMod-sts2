@@ -19,6 +19,8 @@ public sealed class YukiSkinDefinition
     public string? RestSiteAnimPath { get; init; }
     public string? CharacterSelectBgPath { get; init; }
     public string? IconPath { get; init; }
+    public string? PortraitPath { get; init; }
+    public string? PreviewTexturePath { get; init; }
     public string? IconTexturePath { get; init; }
     public string? MapMarkerPath { get; init; }
 

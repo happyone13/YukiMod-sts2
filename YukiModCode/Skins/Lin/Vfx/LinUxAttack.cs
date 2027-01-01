@@ -1,3 +1,4 @@
+using cznlib.Presentation;
 using System.Runtime.CompilerServices;
 using Godot;
 using lin.Audio;
@@ -97,46 +98,40 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
         }
 
         LinUxAttack? ux = null;
-        bool onHitCalled = false;
-        try
+        await CznCinematicSession.PlayCustomCombatAsync(room, async beat =>
         {
-            var source = LinUxTimeline.Source.Value;
-            var sheets = source.Sheets.Select(path => LinPresentationWarmup.Get<Texture2D>(path)
-                ?? throw new InvalidDataException($"Missing UX cut-in sheet: {path}")).ToArray();
-            ux = new LinUxAttack(room, actor, visuals, enemies, source)
+            try
             {
-                _sheets = sheets
-            };
-            visuals.UxAttack = ux;
-            LinPerformanceDiagnostics.MarkOperation("attack.ux.bind");
-            LinTrace.Info("attack.ux.bind",
-                $"source=card enemies={enemies.Length} duration_ms={source.DurationMs:F1}");
+                var source = LinUxTimeline.Source.Value;
+                var sheets = source.Sheets.Select(path => LinPresentationWarmup.Get<Texture2D>(path)
+                    ?? throw new InvalidDataException($"Missing UX cut-in sheet: {path}")).ToArray();
+                ux = new LinUxAttack(room, actor, visuals, enemies, source)
+                {
+                    _sheets = sheets
+                };
+                visuals.UxAttack = ux;
+                LinPerformanceDiagnostics.MarkOperation("attack.ux.bind");
+                LinTrace.Info("attack.ux.bind",
+                    $"source=card enemies={enemies.Length} duration_ms={source.DurationMs:F1}");
 
-            ux.Begin();
-            await ux.WaitForDamage();
+                ux.Begin();
+                await ux.WaitForDamage();
 
-            onHitCalled = true;
-            using (LinAttackDamagePacingPatch.BeginCardUxScope(ux))
-            {
-                await onHit(true);
+                using (LinAttackDamagePacingPatch.BeginCardUxScope(ux))
+                {
+                    await beat();
+                }
+
+                ux._damageFinished = true;
+                await ux._playback;
             }
-
-            ux._damageFinished = true;
-            await ux._playback;
-        }
-        catch (Exception error)
-        {
-            Entry.Logger.Warn($"Lin card UX cinematic failed: {error.Message}");
-            ux?.Restore();
-            if (!onHitCalled)
-                await onHit(false);
-        }
-        finally
-        {
-            ux?.Restore();
-            if (ux != null && ReferenceEquals(visuals.UxAttack, ux))
-                visuals.UxAttack = null;
-        }
+            finally
+            {
+                ux?.Restore();
+                if (ux != null && ReferenceEquals(visuals.UxAttack, ux))
+                    visuals.UxAttack = null;
+            }
+        }, onHit, message => Entry.Logger.Warn($"Lin card UX {message}"));
     }
 
     internal static void OnAttackStarting(AttackStartingEvent evt)

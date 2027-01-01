@@ -208,8 +208,10 @@ public sealed class CardReworkTests : CombatTestSuite
     }
 
     [Fact]
-    public void Singleplayer_random_inspiration_and_black_cloud_pools_exclude_ancient_and_multiplayer_cards()
+    public async Task Singleplayer_random_inspiration_and_black_cloud_pools_exclude_ancient_and_multiplayer_cards()
     {
+        await Play(await AddToHand<DefendYuki>());
+
         var inspirationPool = YukiCardPileService.GetCombatGeneratablePoolCards(Player)
             .Where(YukiInspirationService.IsInspirationCard)
             .ToList();
@@ -252,8 +254,10 @@ public sealed class YiShanMultiplayerTests : CombatTestSuite
     }
 
     [Fact]
-    public void Multiplayer_random_inspiration_pool_allows_multiplayer_cards_but_excludes_ancient()
+    public async Task Multiplayer_random_inspiration_pool_allows_multiplayer_cards_but_excludes_ancient()
     {
+        await Play(await AddToHand<DefendYuki>());
+
         var inspirationPool = YukiCardPileService.GetCombatGeneratablePoolCards(Player)
             .Where(YukiInspirationService.IsInspirationCard)
             .ToList();

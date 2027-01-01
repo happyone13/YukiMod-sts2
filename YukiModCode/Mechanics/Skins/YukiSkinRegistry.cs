@@ -22,6 +22,8 @@ namespace YukiMod.YukiModCode.Mechanics.Skins;
 public static class YukiSkinRegistry
 {
     public const string DefaultSkinId = "yuki";
+    internal const string MainBackground = "res://YukiMod/ArtWorks/scenes/screens/char_select/char_select_bg_chaos_yuki.tscn";
+    internal const string AltBackground = "res://YukiMod/ArtWorks/scenes/screens/char_select/char_select_bg_chaos_yuki_2.tscn";
     public const string ExternalSkinsDomainKey = "YUKIMOD_EXTERNAL_SKINS_V1";
     public const string RegisterCallbackDomainKey = "YUKIMOD_SKIN_REGISTER_CALLBACK_V1";
     public const string ActiveSkinIdDomainKey = "YUKIMOD_ACTIVE_SKIN_ID_V1";
@@ -31,6 +33,8 @@ public static class YukiSkinRegistry
     {
         Id = DefaultSkinId,
         DisplayName = "友纪",
+        PortraitPath = "res://YukiMod/spine/idle/idle.tres",
+        PreviewTexturePath = "res://YukiMod/images/charui/portrait_character_crop_half_1057.png",
         UsesCustomCombatRuntime = false,
         UsesCustomAudio = false,
     };
@@ -306,6 +310,8 @@ public static class YukiSkinRegistry
             CharacterSelectBgPath = GetString(d, "character_select_bg_path"),
             IconPath = GetString(d, "icon_path"),
             IconTexturePath = GetString(d, "icon_texture_path"),
+            PortraitPath = GetString(d, "portrait_path"),
+            PreviewTexturePath = GetString(d, "preview_texture_path"),
             MapMarkerPath = GetString(d, "map_marker_path"),
             UsesCustomCombatRuntime = GetBool(d, "uses_custom_combat_runtime"),
             UsesCustomAudio = GetBool(d, "uses_custom_audio"),
@@ -333,8 +339,20 @@ public static class YukiSkinRegistry
 
     private static void PublishSkins()
     {
-        var definitions = Skins.Select(s => new CznSkinDefinition(s.Id, s.DisplayName)
+        // A custom selection scene owns its background. Skins without one reuse Yuki's pair.
+        var pair = new[]
         {
+            new CznSkinBackground("alt", "背景 2", CznBackgroundKind.Portrait) { ScenePath = AltBackground },
+            new CznSkinBackground("main", "背景 1", CznBackgroundKind.Portrait) { ScenePath = MainBackground },
+        }.Where(bg => ResourceLoader.Exists(bg.ScenePath!)).ToArray();
+        var definitions = Skins.Select(s => new CznSkinDefinition(s.Id, s.ResolvedDisplayName,
+            PortraitPath: !string.IsNullOrWhiteSpace(s.PortraitPath) &&
+                ResourceLoader.Exists(s.PortraitPath, "SpineSkeletonDataResource") ? s.PortraitPath : null,
+            Backgrounds: s.HasCustomSelectBg ? [] : pair)
+        {
+            PreviewTexturePath = s.PreviewTexturePath ?? s.IconTexturePath,
+            ThumbnailTexturePath = s.PreviewTexturePath ?? s.IconTexturePath,
+            CznCharacterId = s.Id == DefaultSkinId ? "1057" : null,
             RequiredPaths = new[] { s.VisualsPath, s.CharacterSelectBgPath, s.RestSiteAnimPath, s.MerchantAnimPath,
                 s.IconPath, s.IconTexturePath, s.MapMarkerPath }.OfType<string>().Distinct().ToArray()
         }).ToArray();
@@ -344,6 +362,7 @@ public static class YukiSkinRegistry
             ModId = YukiModInfo.ModId,
             DisplayName = DefaultSkin.DisplayName,
             IsStandaloneCharacter = true,
+            SettingsPageId = "yuki-settings",
             Skins = definitions,
             OnActivated = Activate
         });

@@ -17,6 +17,7 @@ using YukiMod.YukiModCode.Encounters;
 using YukiMod.YukiModCode.Monsters.Gloomy;
 using YukiMod.YukiModCode.Monsters.Gloomy.Powers;
 using YukiMod.YukiModCode.Patches;
+using YukiMod.YukiModCode.Mechanics.Skins;
 using YukiCharacter = YukiMod.YukiModCode.Character.YukiMod;
 
 namespace YukiMod.Tests;
@@ -55,9 +56,11 @@ public sealed class Migration113Tests : CombatTestSuite
         Assert.NotNull(scene);
         var screen = scene.Instantiate<NCharacterSelectScreen>();
         var tree = (SceneTree)Engine.GetMainLoop();
+        var originalSkin = YukiSkinRegistry.ActiveSkin.Id;
         tree.Root.AddChild(screen);
         try
         {
+            YukiSkinRegistry.SetSelectedSkin(YukiSkinRegistry.DefaultSkinId, persist: false);
             screen.InitializeSingleplayer();
             var button = Assert.Single(screen.GetNode("CharSelectButtons/ButtonContainer")
                 .GetChildren().OfType<NCharacterSelectButton>()
@@ -65,8 +68,12 @@ public sealed class Migration113Tests : CombatTestSuite
             Assert.False(button.IsLocked);
             screen.SelectCharacter(button);
             await tree.ToSignal(tree.CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
-            var toggle = screen.GetNode<Button>("YukiBgToggleButton");
-            Assert.True(toggle.Visible);
+            var toolbar = screen.GetNode<CanvasLayer>("CznSelectToolbarLayer");
+            Assert.True(toolbar.Visible);
+            Assert.True(toolbar.GetNode<TextureButton>("CznSelectToolbar/skin").Visible);
+            Assert.True(toolbar.GetNode<TextureButton>("CznSelectToolbar/relic").Visible);
+            Assert.Null(screen.GetNodeOrNull<Node>("YukiSkinSwitcherPanel"));
+            Assert.Null(screen.GetNodeOrNull<Node>("YukiBgToggleButton"));
             Assert.NotNull(screen.GetNode("AnimatedBg/YukiCharSelectBg1"));
             Assert.NotNull(screen.GetNode("AnimatedBg/YukiCharSelectBg2"));
             if (DisplayServer.GetName() != "headless")
@@ -81,6 +88,7 @@ public sealed class Migration113Tests : CombatTestSuite
         {
             screen.OnSubmenuClosed();
             screen.Free();
+            YukiSkinRegistry.SetSelectedSkin(originalSkin, persist: false);
         }
     }
 

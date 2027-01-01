@@ -8,6 +8,7 @@ using chizuruCharacter.chizuruCharacterCode.Timeline;
 using chizuruCharacter.chizuruCharacterCode.Vfx;
 using chizuruCharacter.chizuruCharacterCode.Vfx.Builders;
 using cznlib.Runtime;
+using cznlib.Presentation;
 using Godot;
 using MegaCrit.Sts2.Core.Animation;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
@@ -165,6 +166,7 @@ internal static class ChizuruSkin
             RestSiteAnimPath = RestSiteAnimPath,
             CharacterSelectBgPath = CharacterSelectBgPath,
             IconPath = IconPath,
+            PreviewTexturePath = "res://YukiMod/skins/chizuru/images/charui/char_select_bg.png",
             IconTexturePath = IconTexturePath,
             MapMarkerPath = MapMarkerPath,
             UsesCustomCombatRuntime = true,
@@ -257,35 +259,13 @@ internal static class ChizuruSkin
             return;
         }
 
-        EnsurePreloaded();
-        bool onHitCalled = false;
-        try
+        await CznCinematicSession.PlayCustomCombatAsync(room, beat =>
         {
-            // 前两刀为快节奏连斩演出，第三刀强攻（u4_all_attack_play）落点结算友纪大招牌真实伤害
-            await DemonHuntTimeline.PlayDemonHuntTimelineAsync(
-                actor,
-                target,
-                async hitNum =>
-                {
-                    if (hitNum == 3 && !onHitCalled)
-                    {
-                        onHitCalled = true;
-                        await onHit(true);
-                    }
-                });
-
-            if (!onHitCalled)
-            {
-                onHitCalled = true;
-                await onHit(false);
-            }
-        }
-        catch (Exception ex)
-        {
-            ChizuruMainFile.Logger.Warn($"[ChizuruSkin] Card UG (DemonHunt) failed: {ex.Message}");
-            if (!onHitCalled)
-                await onHit(false);
-        }
+            EnsurePreloaded();
+            // Only the third strike carries the card's damage.
+            return DemonHuntTimeline.PlayDemonHuntTimelineAsync(actor, target,
+                hitNum => hitNum == 3 ? beat() : Task.CompletedTask);
+        }, onHit, message => ChizuruMainFile.Logger.Warn($"[ChizuruSkin] UG {message}"));
     }
 
     internal static async Task PlayCardUxAsync(
@@ -308,37 +288,14 @@ internal static class ChizuruSkin
             return;
         }
 
-        EnsurePreloaded();
-        ChizuruBattleReady.HideForCinematic();
-        bool onHitCalled = false;
-        try
+        await CznCinematicSession.PlayCustomCombatAsync(room, beat =>
         {
-            // 在相机复位后的终结命中拍（hitNum == 6）触发全敌结算，保留 JuHe 原版伤害与回合末 Buff
-            await UxTimeline.PlayUxTimelineAsync(
-                actor,
-                primaryTarget,
-                async hitNum =>
-                {
-                    if (hitNum == 6 && !onHitCalled)
-                    {
-                        onHitCalled = true;
-                        await onHit(true);
-                    }
-                },
-                damagePerHit: 0);
-
-            if (!onHitCalled)
-            {
-                onHitCalled = true;
-                await onHit(false);
-            }
-        }
-        catch (Exception ex)
-        {
-            ChizuruMainFile.Logger.Warn($"[ChizuruSkin] Card UX failed: {ex.Message}");
-            if (!onHitCalled)
-                await onHit(false);
-        }
+            EnsurePreloaded();
+            ChizuruBattleReady.HideForCinematic();
+            // Resolve all targets at the sixth beat, after the camera returns.
+            return UxTimeline.PlayUxTimelineAsync(actor, primaryTarget,
+                hitNum => hitNum == 6 ? beat() : Task.CompletedTask, damagePerHit: 0);
+        }, onHit, message => ChizuruMainFile.Logger.Warn($"[ChizuruSkin] UX {message}"));
     }
 
     private static void StopSelectBgFeedback(Control bg)
