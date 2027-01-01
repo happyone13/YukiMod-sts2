@@ -41,8 +41,9 @@
     <CompilerVisibleProperty Include="GodotSourceGenerators" />
     <CompilerVisibleProperty Include="IsGodotToolsProject" />
     <ProjectReference Include="../../YukiMod.csproj" />
-    <ProjectReference Include="../../../cznlib/cznlib.csproj" Private="false"
-                      AdditionalProperties="CopyModOnBuild=false;RunPckExport=false;RitsuLibAutoCopy=false;Sts2DataDir=$(Sts2DataDir)" />
+    <!-- The role project builds cznlib. A second project reference can race SpineCSharp in the same obj directory. -->
+    <Reference Include="cznlib" Private="false"
+               HintPath="../../../cznlib/.godot/mono/temp/bin/$(Configuration)/cznlib.dll" />
     <PackageReference Include="STS2.RitsuLib" Version="0.6.26" PrivateAssets="all" />
     <PackageReference Include="TestTheSpire" Version="0.1.2">
       <ExcludeAssets Condition="'$(TestTheSpireAssemblyPath)' != ''">compile;runtime</ExcludeAssets>
