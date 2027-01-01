@@ -53,6 +53,10 @@ internal static class YukiRitsuMigration
                     SaveManager.Instance.PrefsSave.FastMode != FastModeType.Instant,
                 ReplaceHeal = true, ReplaceBlock = block, ReplacePowers = powers,
                 DamageFeedback = CznDamageFeedback.All,
+                CinematicDamageNumbers = skin == YukiSkinRegistry.DefaultSkinId,
+                SuppressVfx = skin == YukiSkinRegistry.DefaultSkinId
+                    ? CznVfxMask.Hit | CznVfxMask.HitSpark : CznVfxMask.None,
+                CanReplace = _ => CznAttackContext.Current?.HasConfirmedImpact == true,
                 FeedbackVolume = skin == lin.Entry.SkinId ? () => (float)LinVisualSettings.Read().SfxVolume : null
             });
         }

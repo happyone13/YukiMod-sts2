@@ -474,8 +474,9 @@ public static class YukiMeleeTeleportAttackPatch
 
 			attackerNode.SpineAnimation.SetAnimation(U2PlayAnim, loop: false);
 			float playLen = Mathf.Max(attackerNode.GetCurrentAnimationLength(), 0.01f);
-			PlayU2PlayVfxPhase1(room, targetPos, targetScale);
-			TryTriggerTargetHitFx(target);
+			if (PlayU2PlayVfxPhase1(room, targetPos, targetScale) && s.Impact.IsPending(requestId) &&
+			    CznAttackContext.Current is { } attack && ReferenceEquals(attack.Attacker, attacker))
+				attack.ConfirmImpact(target);
 			s.Impact.Signal(requestId);
 
 			float phaseDelay = Mathf.Clamp(playLen * 0.5f, 0.08f, Mathf.Max(0.08f, playLen));
@@ -488,7 +489,6 @@ public static class YukiMeleeTeleportAttackPatch
 			}
 
 			PlayU2PlayVfxPhase2(room, targetPos, targetScale);
-			TryTriggerTargetHitFx(target);
 
 			float rest = Mathf.Max(playLen - phaseDelay, 0.08f);
 			await Cmd.CustomScaledWait(rest, playLen);
@@ -585,14 +585,12 @@ public static class YukiMeleeTeleportAttackPatch
 		}
 	}
 
-	private static void PlayU2PlayVfxPhase1(NCombatRoom room, Vector2 targetPos, float targetScale)
+	private static bool PlayU2PlayVfxPhase1(NCombatRoom room, Vector2 targetPos, float targetScale)
 	{
 		PlayOneShotAutoLayer(room, targetPos, U2PlayTargetB, U2VfxAnim, targetScale);
 		Node? front = room.CombatVfxContainer;
-		if (front != null)
-		{
-			ChaosOneShotVfx.PlaySpineOneShot(U2PlayTargetF1, U2VfxAnim, front, targetPos, zIndex: -1, uniformScale: targetScale);
-		}
+		return front != null && ChaosOneShotVfx.TryPlaySpineOneShot(
+			U2PlayTargetF1, U2VfxAnim, front, targetPos, 0f, zIndex: -1, uniformScale: targetScale);
 	}
 
 	private static void PlayU2PlayVfxPhase2(NCombatRoom room, Vector2 targetPos, float targetScale)
@@ -646,35 +644,6 @@ public static class YukiMeleeTeleportAttackPatch
 		}
 
 		return null;
-	}
-
-	private static bool _hitFxMethodResolved;
-	private static MethodInfo? _hitFxMethod;
-
-	private static void TryTriggerTargetHitFx(Creature target)
-	{
-		try
-		{
-			if (!_hitFxMethodResolved)
-			{
-				_hitFxMethodResolved = true;
-				_hitFxMethod =
-					AccessTools.Method(typeof(CreatureCmd), "TriggerHitFx", new[] { typeof(Creature) }) ??
-					AccessTools.Method(typeof(CreatureCmd), "TriggerHitVfx", new[] { typeof(Creature) }) ??
-					AccessTools.Method(typeof(CreatureCmd), "TriggerHurtFx", new[] { typeof(Creature) }) ??
-					AccessTools.Method(typeof(CreatureCmd), "TriggerHurtVfx", new[] { typeof(Creature) });
-			}
-
-			if (_hitFxMethod == null)
-			{
-				return;
-			}
-
-			_hitFxMethod.Invoke(null, new object[] { target });
-		}
-		catch
-		{
-		}
 	}
 
 	private static Task TryRunMeleeTeleportAttack(Creature attacker, string triggerName, float waitTime, AttackCommand command, CardModel card, ChaosTeleportAttackProfile profile)

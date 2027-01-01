@@ -55,6 +55,8 @@ public sealed class Migration113Tests : CombatTestSuite
                 var profile = profiles[$"YukiMod/{id}"];
                 Assert.Equal(cznlib.Presentation.CznDamageFeedback.All, profile.DamageFeedback);
                 Assert.Equal(id == "lin", profile.FeedbackVolume != null);
+                Assert.Equal(id == "yuki", profile.CinematicDamageNumbers);
+                Assert.Equal(id == "yuki", profile.SuppressVfx.HasFlag(cznlib.Presentation.CznVfxMask.HitSpark));
             }
             finally
             {

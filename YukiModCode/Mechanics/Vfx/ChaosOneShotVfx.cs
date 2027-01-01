@@ -43,15 +43,19 @@ public static class ChaosOneShotVfx
         PlaySpineOneShot(scenePath, anim, parent, globalPos, 0f, zIndex, uniformScale);
 
     public static void PlaySpineOneShot(string scenePath, string anim, Node parent, Vector2 globalPos,
+        float rotationDelta, int? zIndex = null, float? uniformScale = null) =>
+        TryPlaySpineOneShot(scenePath, anim, parent, globalPos, rotationDelta, zIndex, uniformScale);
+
+    internal static bool TryPlaySpineOneShot(string scenePath, string anim, Node parent, Vector2 globalPos,
         float rotationDelta, int? zIndex = null, float? uniformScale = null)
     {
         if (!YukiModSharedSettings.CombatEffectsEnabled ||
             parent == null || !GodotObject.IsInstanceValid(parent) || parent.IsQueuedForDeletion() ||
             string.IsNullOrWhiteSpace(scenePath) || string.IsNullOrWhiteSpace(anim))
-            return;
+            return false;
         var scene = GetOrLoadScene(scenePath);
         if (scene == null)
-            return;
+            return false;
 
         CznOneShotVfxPool.Lease? lease = null;
         long generation = 0;
@@ -75,10 +79,11 @@ public static class ChaosOneShotVfx
             {
                 WarnOnce($"anim:{scenePath}:{anim}", $"[{YukiModInfo.ModId}] OneShotVfx missing anim: {anim} in {scenePath}");
                 lease.Return(generation);
-                return;
+                return false;
             }
 
             int remaining = matchCount;
+            bool started = false;
             for (int i = 0; i < lease.Spines.Count; i++)
             {
                 var pair = lease.Spines[i];
@@ -99,17 +104,20 @@ public static class ChaosOneShotVfx
                 try
                 {
                     pair.Sprite.GetAnimationState().SetAnimation(anim, loop: false);
+                    started = true;
                 }
                 catch
                 {
                     Complete();
                 }
             }
+            return started;
         }
         catch (Exception ex)
         {
             lease?.Return(generation);
             WarnOnce($"play:{scenePath}", $"[{YukiModInfo.ModId}] OneShotVfx play failed: {scenePath}: {ex.Message}");
+            return false;
         }
     }
 

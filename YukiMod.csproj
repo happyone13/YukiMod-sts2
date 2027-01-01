@@ -3,7 +3,7 @@
     <TargetFramework>net9.0</TargetFramework>
     <!-- SpineCSharp is built and shipped by cznlib only. -->
     <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
-    <Version>0.3.3</Version>
+    <Version>0.3.4</Version>
     <ImplicitUsings>true</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
