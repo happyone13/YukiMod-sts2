@@ -1,4 +1,6 @@
 using Godot;
+using cznlib.Presentation;
+using YukiMod.YukiModCode.Mechanics.Settings;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using MegaCrit.Sts2.Core.Commands;
@@ -28,7 +30,6 @@ internal sealed class LinSingleAttack
     internal const string RecoverTrigger = "LinSingleRecover";
 
     internal const string CfxRoot = $"{Entry.ResPath}/scenes/vfx/czn_1018/single_attack";
-    private const string StepRoot = $"{Entry.ResPath}/scenes/vfx/common";
     internal const float DashSeconds = 0.2f;
     internal const float ImpactSeconds = 0.06f;
     internal const float ReturnSeconds = 0.15f;
@@ -598,12 +599,12 @@ internal sealed class LinSingleAttack
 
     private Task Wait(float seconds) => Cmd.Wait(seconds * _pace);
 
-    internal static void SpawnStepEffect(NCombatRoom room, string phase, Vector2 position, bool mirrorX = false)
+    internal static void SpawnStepEffect(NCombatRoom room, CznCue phase, Vector2 position, bool mirrorX = false)
     {
-        if (phase is "player_move" or "target_move")
-            LinAudio.Common(room, $"close_combat_step_{phase}", 0.5f);
-        Spawn(room.CombatVfxContainer, $"{StepRoot}/close_combat_step_{phase}.tscn",
-            position, 0.75f, startSpine: true, mirrorX: mirrorX);
+        if (!YukiModSharedSettings.CombatEffectsEnabled || SaveManager.Instance.PrefsSave.FastMode == FastModeType.Instant)
+            return;
+        CznPresentation.TryPlayDashStepAt(phase, room.CombatVfxContainer, position, out _,
+            new() { Volume = NonInteractiveMode.IsActive ? 0 : 0.55f * (float)LinVisualSettings.Read().SfxVolume }, mirrorX);
     }
 
     internal static void ResetVisualAppearance(Node2D visuals)

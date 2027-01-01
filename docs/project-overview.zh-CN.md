@@ -103,7 +103,9 @@
 
 - Windows 下默认依赖本机 `Slay the Spire 2` 安装目录
 - Windows 下 `GodotPath` 固定指向 `E:\SOFT\godot\Godot_v4.5.1-stable_mono_win64/Godot_v4.5.1-stable_mono_win64.exe`
-- 此分支只构建 `115`（v0.115.0），要求同级 `../cznlib/cznlib.csproj`。运行时分别安装 `cznlib` 1.6.0（含 `CznLib.SpineCSharp.dll` 和资源包）及 `STS2-RitsuLib` 0.6.26。
+- 此分支只构建 `115`（v0.115.0），要求同级 `../cznlib/cznlib.csproj`。运行时分别安装 `cznlib` 1.6.2（含 `CznLib.SpineCSharp.dll` 和资源包）及 `STS2-RitsuLib` 0.6.26。
+- 0.3.2 按战斗场景注册 `CznNativeFeedback`。默认友纪接治疗、格挡、新增原版状态及免疫，凛只接治疗，千鹤保留专用护盾并接治疗和新增原版状态及免疫。外部皮肤需自行选择接入项。关闭战斗特效或瞬间模式时保留游戏反馈。
+- 默认友纪和凛通过 `CznPresentation.PrewarmDashSteps` 预热四段烟尘，在原位移事件调用 `TryPlayDashStepAt`。凛继续使用镜像和皮肤音量。`ChaosTeleportAttackVfxSet` 的旧步伐字段保留供已有外部代码读取，内置动作只预热自己的攻击层。
 - 友纪默认 UG/UX 由 `CznCinematicSession.PlayCombatAsync` 驱动，开场同步触发语音与音效，按舞台 `elapsed` 触发一次原卡牌回调。命中前中断时仅在原战斗有效的条件下回退。凛、千鹤和外部皮肤保留原有自定义委托优先级。
 - UG/UX 首帧和分帧预热分别使用 `CznCinematicFirstDraw` 和 `CznScenePrewarmer`。`CznOneShotVfxPool` 负责原生 Spine 实例复用、归还代次、解绑、可见性恢复和停止粒子。角色层负责播放时间和触发条件。
 - `CznAttackSession` 管理友纪每个角色的请求代次，切房、胜利或换招时旧回调失效。凛按模型管理移动会话，保留局部坐标归位。千鹤按 `NCreature` 独立持有 `CznPresentationLock`、`CznAttackSession`、四类出牌序列和攻击目标。攻击或技能序列只为同一玩家的同类牌延长等待，统一收尾可续接同一玩家的攻击、技能或能力。千鹤 UX 独占镜头，重复进入时由皮肤委托回退普通结算。

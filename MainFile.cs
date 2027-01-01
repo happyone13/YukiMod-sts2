@@ -62,6 +62,7 @@ public static class MainFile
         }
         if (YukiModSharedSettings.CombatEffectsEnabled)
         {
+            cznlib.Presentation.CznPresentation.PrewarmDashSteps();
             if (YukiModSharedSettings.UltimateCinematicsEnabled)
             {
                 CznRuntime.PrewarmRunScene(YukiUgPresentation.ScenePath);

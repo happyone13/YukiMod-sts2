@@ -90,7 +90,11 @@ internal static class LinPresentationWarmup
             ClearRunResources();
 
         var tree = owner.GetTree();
-        var scenes = ScenePaths(Effects).Order(StringComparer.Ordinal).ToArray();
+        if (YukiModSharedSettings.CombatEffectsEnabled)
+            cznlib.Presentation.CznPresentation.PrewarmDashSteps();
+        var scenes = ScenePaths(Effects)
+            .Where(path => !path.StartsWith($"{Effects}/common/close_combat_step_", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal).ToArray();
         var ordinary = scenes.Where(path => !IsCinematic(path))
             .OrderByDescending(path => path == LinBattleReady.ScenePath).ToArray();
         var cinematic = Enumerable.Range(0, 3).Select(i => $"{Entry.ResPath}/images/czn_1018/ux/cutin_{i}.webp")

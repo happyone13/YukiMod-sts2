@@ -1,4 +1,5 @@
 using cznlib.CombatMotion;
+using cznlib.Presentation;
 using Godot;
 using lin.Characters;
 using lin.Diagnostics;
@@ -38,12 +39,12 @@ internal sealed class LinCloseCombatMotion(LinCreatureVisuals visuals)
         _owner = owner;
         try
         {
-            LinSingleAttack.SpawnStepEffect(room, returning ? "target_move" : "player_move",
+            LinSingleAttack.SpawnStepEffect(room, returning ? CznCue.DashTargetMove : CznCue.DashPlayerMove,
                 visuals.GlobalPosition, mirrorX);
             bool Current() => _chain.IsCurrent(generation) && ReferenceEquals(_owner, owner) && ValidActor();
             var arrived = await _motion.BlinkAsync(visuals, visuals.GetCurrentBody(), destination,
                 duration, FadeSeconds, Current,
-                () => LinSingleAttack.SpawnStepEffect(room, returning ? "player_arrive" : "target_arrive",
+                () => LinSingleAttack.SpawnStepEffect(room, returning ? CznCue.DashPlayerArrive : CznCue.DashTargetArrive,
                     visuals.GlobalPosition, mirrorX), localDestination: returning);
             if (!arrived)
                 return false;

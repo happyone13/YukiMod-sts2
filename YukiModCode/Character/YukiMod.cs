@@ -54,7 +54,7 @@ public class YukiMod : ModCharacterTemplate<YukiModCardPool, YukiModRelicPool, Y
     public override string CustomIconPath =>
         YukiSkinRegistry.ActiveSkin.IconPath ?? "res://YukiMod/scenes/yuki_icon.tscn";
     public override string? CustomVisualsPath =>
-        YukiSkinRegistry.ActiveSkin.VisualsPath ?? "res://YukiMod/ArtWorks/scenes/creature_visuals/chaos_yuki.tscn";
+        YukiSkinRegistry.ActiveSkin.VisualsPath ?? YukiModInfo.DefaultCombatScene;
     public override string CustomRestSiteAnimPath =>
         YukiSkinRegistry.ActiveSkin.RestSiteAnimPath ?? "res://YukiMod/scenes/yuki_character_camp.tscn";
     public override string CustomMerchantAnimPath =>

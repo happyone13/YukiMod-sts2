@@ -198,13 +198,7 @@ public static class ChaosTeleportAttackProfiles
 
 	private static IEnumerable<string> GetVfxScenePaths(ChaosTeleportAttackVfxSet vfx)
 	{
-		yield return vfx.StepPlayerMoveB;
-		yield return vfx.StepPlayerMoveF;
-		yield return vfx.StepTargetArriveB;
-		yield return vfx.StepTargetArriveF;
-		yield return vfx.StepPlayerArriveB;
-		yield return vfx.StepPlayerArriveF;
-		yield return vfx.StepTargetMove;
+		// Dash scenes are now owned by CznPresentation. Only warm the native attack layers here.
 		yield return vfx.AttackPlayB;
 		yield return vfx.AttackPlayF;
 	}

@@ -30,6 +30,36 @@ public sealed class Migration113Tests : CombatTestSuite
     }
 
     [Fact]
+    public async Task Combat_feedback_routes_by_loaded_scene_without_switching_skins_during_a_run()
+    {
+        await Play(await AddToHand<DefendYuki>());
+        Assert.True(Player.Creature.Block > 0);
+        string selected = YukiSkinRegistry.ActiveSkin.Id;
+        Assert.True(cznlib.Presentation.CznCharacterPatches.IsActive($"YukiMod/{selected}", Player.Character));
+        var route = AccessTools.Method(typeof(cznlib.Presentation.CznCharacterPatches), "ProviderFor");
+        foreach (string id in new[] { "yuki", "lin", "chizuru" })
+        {
+            var skin = Assert.Single(YukiSkinRegistry.Skins, skin => skin.Id == id);
+            var path = skin.VisualsPath ?? "res://YukiMod/ArtWorks/scenes/creature_visuals/chaos_yuki.tscn";
+            var actor = ResourceLoader.Load<PackedScene>("res://scenes/combat/creature.tscn").Instantiate<NCreature>();
+            try
+            {
+                var visuals = RitsuGodotNodeFactories.CreateFromScenePath<NCreatureVisuals>(path);
+                actor.AddChild(visuals);
+                typeof(NCreature).GetProperty("Entity")!.SetValue(actor, Player.Creature);
+                typeof(NCreature).GetProperty("Visuals")!.SetValue(actor, visuals);
+                Assert.Equal(path, visuals.SceneFilePath);
+                Assert.Equal($"YukiMod/{id}", route.Invoke(null, [actor]));
+            }
+            finally
+            {
+                actor.Free();
+            }
+        }
+        Assert.Equal(selected, YukiSkinRegistry.ActiveSkin.Id);
+    }
+
+    [Fact]
     public async Task Reflection_targets_and_both_character_selection_postfixes_are_applied()
     {
         await Play(await AddToHand<DefendYuki>());

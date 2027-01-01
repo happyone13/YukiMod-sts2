@@ -7,6 +7,10 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using cznlib.CombatMotion;
+using cznlib.Presentation;
+using MegaCrit.Sts2.Core.Saves;
+using MegaCrit.Sts2.Core.Settings;
+using YukiMod.YukiModCode.Mechanics.Settings;
 using YukiMod.YukiModCode.Cards;
 using YukiMod.YukiModCode.Services;
 using Godot;
@@ -941,8 +945,7 @@ public static class YukiMeleeTeleportAttackPatch
 								{
 									float us = GetChaosEffUniformScale(n, activeProfile.UniformScaleMultiplier);
 									Vector2 pos = session.HasOriginFoot ? session.OriginFootPos : GetFootPos(n);
-									ChaosTeleportAttackVfxSet vfx = activeProfile.Vfx;
-									PlayOneShotLayers(room, pos, vfx.StepPlayerMoveB, vfx.StepAnimBack, vfx.StepPlayerMoveF, vfx.StepAnimFront, us);
+									PlayStep(room, pos, CznCue.DashPlayerMove, us);
 									session.StepPlayerMovePlayed = true;
 								}
 							}
@@ -1016,7 +1019,6 @@ public static class YukiMeleeTeleportAttackPatch
 
 					ChaosTeleportAttackProfile activeProfile = session.Profile ?? profile;
 					float uniformScale = GetChaosEffUniformScale(attackerNode, activeProfile.UniformScaleMultiplier);
-					ChaosTeleportAttackVfxSet vfx = activeProfile.Vfx;
 
 					try
 					{
@@ -1038,7 +1040,7 @@ public static class YukiMeleeTeleportAttackPatch
 					    (string.IsNullOrWhiteSpace(activeProfile.StepPlayerMoveEvent) ||
 					     activeProfile.StepPlayerMoveEvent == activeProfile.ReadyTeleportEvent))
 					{
-						PlayOneShotLayers(room, originFoot, vfx.StepPlayerMoveB, vfx.StepAnimBack, vfx.StepPlayerMoveF, vfx.StepAnimFront, uniformScale);
+						PlayStep(room, originFoot, CznCue.DashPlayerMove, uniformScale);
 						session.StepPlayerMovePlayed = true;
 					}
 
@@ -1057,7 +1059,7 @@ public static class YukiMeleeTeleportAttackPatch
 					GetModelRoot(attackerNode).GlobalPosition = plannedPos;
 
 					Vector2 targetFoot = GetFootPos(attackerNode);
-					PlayOneShotLayers(room, targetFoot, vfx.StepTargetArriveB, vfx.StepAnimBack, vfx.StepTargetArriveF, vfx.StepAnimFront, uniformScale);
+					PlayStep(room, targetFoot, CznCue.DashTargetArrive, uniformScale);
 					PlayAttackPlayVfx(room, targetFoot, activeProfile, session, uniformScale);
 
 					bool needPlayEvent = (!string.IsNullOrWhiteSpace(activeProfile.StepPlayerMoveEvent) && !session.StepPlayerMovePlayed)
@@ -1120,12 +1122,11 @@ public static class YukiMeleeTeleportAttackPatch
 
 			ChaosTeleportAttackProfile activeProfile = session.Profile ?? ChaosTeleportAttackProfiles.Default;
 			float uniformScale = GetChaosEffUniformScale(attackerNode, activeProfile.UniformScaleMultiplier);
-			ChaosTeleportAttackVfxSet vfx = activeProfile.Vfx;
 
 			if (!session.StepPlayerMovePlayed)
 			{
 				Vector2 originFoot = GetFootPos(attackerNode);
-				PlayOneShotLayers(room, originFoot, vfx.StepPlayerMoveB, vfx.StepAnimBack, vfx.StepPlayerMoveF, vfx.StepAnimFront, uniformScale);
+				PlayStep(room, originFoot, CznCue.DashPlayerMove, uniformScale);
 				session.StepPlayerMovePlayed = true;
 			}
 
@@ -1144,7 +1145,7 @@ public static class YukiMeleeTeleportAttackPatch
 			GetModelRoot(attackerNode).GlobalPosition = plannedPos;
 
 			Vector2 targetFoot = GetFootPos(attackerNode);
-			PlayOneShotLayers(room, targetFoot, vfx.StepTargetArriveB, vfx.StepAnimBack, vfx.StepTargetArriveF, vfx.StepAnimFront, uniformScale);
+			PlayStep(room, targetFoot, CznCue.DashTargetArrive, uniformScale);
 			PlayAttackPlayVfx(room, targetFoot, activeProfile, session, uniformScale);
 
 			bool needPlayEvent = (!string.IsNullOrWhiteSpace(activeProfile.StepPlayerMoveEvent) && !session.StepPlayerMovePlayed)
@@ -1405,8 +1406,7 @@ public static class YukiMeleeTeleportAttackPatch
 						{
 							float us = GetChaosEffUniformScale(n, p.UniformScaleMultiplier);
 							Vector2 pos = s.HasOriginFoot ? s.OriginFootPos : GetFootPos(n);
-							ChaosTeleportAttackVfxSet vfx = p.Vfx;
-							PlayOneShotLayers(room, pos, vfx.StepPlayerMoveB, vfx.StepAnimBack, vfx.StepPlayerMoveF, vfx.StepAnimFront, us);
+							PlayStep(room, pos, CznCue.DashPlayerMove, us);
 							s.StepPlayerMovePlayed = true;
 						}
 					}
@@ -1597,18 +1597,12 @@ public static class YukiMeleeTeleportAttackPatch
 		return string.IsNullOrWhiteSpace(session.ActivePlayAnim) ? (profile.PlayAnim ?? "") : session.ActivePlayAnim;
 	}
 
-	private static void PlayOneShotLayers(NCombatRoom room, Vector2 pos, string backScene, string backAnim, string frontScene, string frontAnim, float uniformScale)
+	private static void PlayStep(NCombatRoom room, Vector2 pos, CznCue cue, float uniformScale)
 	{
-		Node? back = room.BackCombatVfxContainer;
-		Node? front = room.CombatVfxContainer;
-		if (back != null)
-		{
-			ChaosOneShotVfx.PlaySpineOneShot(backScene, backAnim, back, pos, zIndex: null, uniformScale: uniformScale);
-		}
-		if (front != null)
-		{
-			ChaosOneShotVfx.PlaySpineOneShot(frontScene, frontAnim, front, pos, zIndex: -1, uniformScale: uniformScale);
-		}
+		if (!YukiModSharedSettings.CombatEffectsEnabled || SaveManager.Instance.PrefsSave.FastMode == FastModeType.Instant)
+			return;
+		CznPresentation.TryPlayDashStepAt(cue, room.CombatVfxContainer, pos, out _,
+			new() { Scale = uniformScale, Volume = 0.5f });
 	}
 
 	private static void PlayAttackPlayVfx(NCombatRoom room, Vector2 pos, ChaosTeleportAttackProfile profile, MeleeSession session, float uniformScale)
@@ -1647,34 +1641,14 @@ public static class YukiMeleeTeleportAttackPatch
 
 	private static void PlayReturnVfxAtPlayEnd(NCombatRoom room, Vector2 pos, ChaosTeleportAttackProfile profile, float uniformScale)
 	{
-		ChaosTeleportAttackVfxSet vfx = profile.Vfx;
-		if (profile.ReturnVfxTiming == ChaosTeleportReturnVfxTiming.PlayerArriveAtPlayEnd)
-		{
-			PlayOneShotLayers(room, pos, vfx.StepPlayerArriveB, vfx.StepAnimBack, vfx.StepPlayerArriveF, vfx.StepAnimFront, uniformScale);
-			return;
-		}
-
-		Node? back = room.BackCombatVfxContainer;
-		if (back != null)
-		{
-			ChaosOneShotVfx.PlaySpineOneShot(vfx.StepTargetMove, vfx.StepAnimBack, back, pos, zIndex: null, uniformScale: uniformScale);
-		}
+		PlayStep(room, pos, profile.ReturnVfxTiming == ChaosTeleportReturnVfxTiming.PlayerArriveAtPlayEnd
+			? CznCue.DashPlayerArrive : CznCue.DashTargetMove, uniformScale);
 	}
 
 	private static void PlayReturnVfxAtOrigin(NCombatRoom room, Vector2 pos, ChaosTeleportAttackProfile profile, float uniformScale)
 	{
-		ChaosTeleportAttackVfxSet vfx = profile.Vfx;
-		if (profile.ReturnVfxTiming == ChaosTeleportReturnVfxTiming.PlayerArriveAtPlayEnd)
-		{
-			Node? back = room.BackCombatVfxContainer;
-			if (back != null)
-			{
-				ChaosOneShotVfx.PlaySpineOneShot(vfx.StepTargetMove, vfx.StepAnimBack, back, pos, zIndex: null, uniformScale: uniformScale);
-			}
-			return;
-		}
-
-		PlayOneShotLayers(room, pos, vfx.StepPlayerArriveB, vfx.StepAnimBack, vfx.StepPlayerArriveF, vfx.StepAnimFront, uniformScale);
+		PlayStep(room, pos, profile.ReturnVfxTiming == ChaosTeleportReturnVfxTiming.PlayerArriveAtPlayEnd
+			? CznCue.DashTargetMove : CznCue.DashPlayerArrive, uniformScale);
 	}
 
 	private static void PlayOneShotAutoLayer(NCombatRoom room, Vector2 pos, string scenePath, string anim, float uniformScale)
@@ -1740,8 +1714,7 @@ public static class YukiMeleeTeleportAttackPatch
 
 			Vector2 originFoot = GetFootPos(attackerNode);
 			float uniformScale = GetChaosEffUniformScale(attackerNode, profile.UniformScaleMultiplier);
-			ChaosTeleportAttackVfxSet vfx = profile.Vfx;
-			PlayOneShotLayers(room, originFoot, vfx.StepPlayerMoveB, vfx.StepAnimBack, vfx.StepPlayerMoveF, vfx.StepAnimFront, uniformScale);
+			PlayStep(room, originFoot, CznCue.DashPlayerMove, uniformScale);
 
 			Vector2 pos = session.UseFootAnchor
 				? ComputeDesiredGlobalPosByFoot(attackerNode, session.LatestTargetCenter, distance: profile.TeleportDistance, attacker.Side)
@@ -1751,7 +1724,7 @@ public static class YukiMeleeTeleportAttackPatch
 			RaiseAboveCombatants(room, attackerNode, session);
 			GetModelRoot(attackerNode).GlobalPosition = pos;
 			Vector2 targetFoot = GetFootPos(attackerNode);
-			PlayOneShotLayers(room, targetFoot, vfx.StepTargetArriveB, vfx.StepAnimBack, vfx.StepTargetArriveF, vfx.StepAnimFront, uniformScale);
+			PlayStep(room, targetFoot, CznCue.DashTargetArrive, uniformScale);
 				PlayAttackPlayVfx(room, targetFoot, profile, session, uniformScale);
 
 			session.Teleported = true;

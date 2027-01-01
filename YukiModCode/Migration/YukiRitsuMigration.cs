@@ -1,4 +1,10 @@
 using chizuruCharacter.chizuruCharacterCode.Vfx;
+using chizuruCharacter.chizuruCharacterCode.Character;
+using cznlib.Presentation;
+using lin.Characters;
+using MegaCrit.Sts2.Core.Saves;
+using MegaCrit.Sts2.Core.Settings;
+using YukiMod.YukiModCode.Mechanics.Skins;
 using lin.Audio;
 using lin.Settings;
 using lin.Vfx;
@@ -16,6 +22,7 @@ namespace YukiMod.YukiModCode.Migration;
 internal static class YukiRitsuMigration
 {
     private const string SettingsPageId = "yuki-settings";
+    private static readonly Dictionary<string, IDisposable> Feedback = new();
 
     public static void Initialize()
     {
@@ -25,8 +32,32 @@ internal static class YukiRitsuMigration
         YukiRitsuContentRegistration.Register(assembly);
         LinVisualSettings.Register();
         RegisterSettingsPage();
+        RegisterFeedback(YukiSkinRegistry.DefaultSkinId, YukiModInfo.DefaultCombatScene,
+            () => YukiSkinRegistry.IsDefaultSkinActive, block: true, powers: true);
+        // Lin already times shields and powers with cards. Chizuru owns her shield and its audio.
+        RegisterFeedback(lin.Entry.SkinId, LinSkin.CombatScenePath, LinSkin.IsActiveForYuki, block: false, powers: false);
+        RegisterFeedback(ChizuruSkin.SkinId, ChizuruSkin.CombatScenePath, ChizuruSkin.IsActiveSkin, block: false, powers: true);
         RegisterOptionalPatchers();
         MainFile.Logger.Info("[YukiRitsuMigration] RitsuLib integration initialized.");
+    }
+
+    private static void RegisterFeedback(string skin, string scene, Func<bool> active, bool block, bool powers)
+    {
+        if (Feedback.ContainsKey(skin)) return;
+        try
+        {
+            Feedback[skin] = CznNativeFeedback.RegisterCharacter(YukiModInfo.CharacterId, scene, new()
+            {
+                ProviderId = $"YukiMod/{skin}",
+                IsEnabled = () => active() && YukiModSharedSettings.CombatEffectsEnabled &&
+                    SaveManager.Instance.PrefsSave.FastMode != FastModeType.Instant,
+                ReplaceHeal = true, ReplaceBlock = block, ReplacePowers = powers
+            });
+        }
+        catch (Exception ex)
+        {
+            MainFile.Logger.Warn($"[YukiMod] Keeping native combat feedback for {skin}: {ex}");
+        }
     }
 
     private static void RegisterOptionalPatchers()
