@@ -106,7 +106,7 @@
 - 此分支只构建 `115`（v0.115.0），要求同级 `../cznlib/cznlib.csproj`。运行时分别安装 `cznlib` 1.4.0（含 `CznLib.SpineCSharp.dll` 和资源包）及 `STS2-RitsuLib` 0.6.26。
 - 友纪默认 UG/UX 由 `CznCinematicSession.PlayCombatAsync` 驱动，开场同步触发语音与音效，按舞台 `elapsed` 触发一次原卡牌回调。命中前中断时仅在原战斗有效的条件下回退。凛、千鹤和外部皮肤保留原有自定义委托优先级。
 - UG/UX 首帧和分帧预热分别使用 `CznCinematicFirstDraw` 和 `CznScenePrewarmer`。`CznOneShotVfxPool` 负责原生 Spine 实例复用、归还代次、解绑、可见性恢复和停止粒子。角色层负责播放时间和触发条件。
-- `CznAttackSession` 管理友纪每个角色的请求代次，切房、胜利或换招时旧回调失效。凛按模型管理移动会话，保留局部坐标归位。千鹤在原有全局动画锁内管理收尾，按出牌玩家匹配攻击、技能与能力。
+- `CznAttackSession` 管理友纪每个角色的请求代次，切房、胜利或换招时旧回调失效。凛按模型管理移动会话，保留局部坐标归位。千鹤按 `NCreature` 独立持有 `CznPresentationLock`、`CznAttackSession`、四类出牌序列和攻击目标。攻击或技能序列只为同一玩家的同类牌延长等待，统一收尾可续接同一玩家的攻击、技能或能力。千鹤 UX 独占镜头，重复进入时由皮肤委托回退普通结算。
 - `YukiSkinRegistry` 把友纪、凛、千鹤与外部描述符一起注册为独立角色皮肤。`CznSkins` 按游戏档案读写选择，未选择时默认友纪。缺资源时临时回退，原偏好保留。角色仍负责模型、音效与演出。外部扩展可以继续使用 `YUKIMOD_EXTERNAL_SKINS_V1` 和 `YUKIMOD_SKIN_REGISTER_CALLBACK_V1`。
 - `CznCombatMotion` 负责定位与归位，`CznImpactWait` 隔离过期的命中信号。凛用父节点局部坐标归位，千鹤只等当前角色的连续出牌。`CznRuntime` 共享特效场景，角色仍管理 Spine 实例和播放顺序。
 - 当前已知原游戏解包参考目录仍为 `E:\DATA\GODOT\MyMod\sts104`，只能作为旧版行为参考；涉及当前 API 时以本机 0.115 游戏目录中的 `data_sts2_windows_x86_64/sts2.dll` 为准

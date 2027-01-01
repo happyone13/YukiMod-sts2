@@ -177,12 +177,13 @@ public static class ChizuruSkillAnimator
     public static async Task PlaySelfBuffTimelineAsync(NCreature casterNode, Creature? targetCreature)
     {
         // 等待任何正在播放的攻击动画结束，避免 Spine 动画冲突
-        await ChizuruAnimationCoordinator.BeginSkillAsync();
+        var action = await ChizuruAnimationCoordinator.BeginAsync(casterNode, ChizuruAnimationCoordinator.AnimationType.Skill);
+        if (action == null) return;
 
         var room = NCombatRoom.Instance;
         if (room == null)
         {
-            ChizuruAnimationCoordinator.EndSkill();
+            action.End();
             return;
         }
 
@@ -276,7 +277,7 @@ public static class ChizuruSkillAnimator
                 QueueFreeVfx(ready1);
 
                 // 释放 Skill 锁 + 触发统一收尾
-                ChizuruAnimationCoordinator.EndSkill(ChizuruAnimationCoordinator.FinishingType.SelfBuffSkill, casterNode);
+                action.End(ChizuruAnimationCoordinator.FinishingType.SelfBuffSkill);
             }
             else
             {
@@ -288,7 +289,7 @@ public static class ChizuruSkillAnimator
                 await Task.Delay((int)((ReadyDuration + PlayDuration) * 1000));
 
                 // 释放 Skill 锁 + 触发统一收尾
-                ChizuruAnimationCoordinator.EndSkill(ChizuruAnimationCoordinator.FinishingType.SelfBuffSkill, casterNode);
+                action.End(ChizuruAnimationCoordinator.FinishingType.SelfBuffSkill);
             }
         }
         catch (Exception ex)
@@ -298,10 +299,7 @@ public static class ChizuruSkillAnimator
         finally
         {
             // 确保锁一定被释放（如果 EndSkill 还没被调用的话）
-            if (ChizuruAnimationCoordinator.IsSkillPlaying)
-            {
-                ChizuruAnimationCoordinator.EndSkill();
-            }
+            action.End();
         }
     }
 
@@ -330,7 +328,7 @@ public static class ChizuruSkillAnimator
         var selfBuffVfxEnabled = ChizuruVfxSettings.IsSelfBuffSkillVfxEnabled;
 
         // 用于在循环结束后执行收尾的 VFX 引用
-        Node? ready1 = null;
+        Node? ready1 = null, readyF = null, readyGlow = null;
         Node? playF = null;
         Node? playGlow = null;
 
@@ -362,13 +360,15 @@ public static class ChizuruSkillAnimator
 
                     // ready_1 播放 0.05s 后，ready_f 和 ready_glow 开始
                     await Task.Delay((int)(Ready1Duration * 1000));
-                    var readyF = SpawnVfx(room, VfxUniqueBuffReadyF, ref _cachedReadyF, casterPos);
-                    var readyGlow = SpawnVfx(room, VfxUniqueBuffReadyGlow, ref _cachedReadyGlow, casterPos);
+                    if (sequenceState.IsCancelled) return;
+                    readyF = SpawnVfx(room, VfxUniqueBuffReadyF, ref _cachedReadyF, casterPos);
+                    readyGlow = SpawnVfx(room, VfxUniqueBuffReadyGlow, ref _cachedReadyGlow, casterPos);
                     PlayAnimation(readyF);
                     PlayAnimation(readyGlow);
 
                     // ready_f/glow 播放 0.27s 后，play VFX 开始
                     await Task.Delay((int)(PlayStartDelay * 1000));
+                    if (sequenceState.IsCancelled) return;
                     playF = SpawnVfx(room, VfxUniqueBuffPlayF, ref _cachedPlayF, casterPos);
                     playGlow = SpawnVfx(room, VfxUniqueBuffPlayGlow, ref _cachedPlayGlow, casterPos);
                     PlayAnimation(playF);
@@ -382,6 +382,7 @@ public static class ChizuruSkillAnimator
                     }
                     QueueFreeVfx(readyF);
                     QueueFreeVfx(readyGlow);
+                    readyF = readyGlow = null;
                 }
                 else
                 {
@@ -455,6 +456,8 @@ public static class ChizuruSkillAnimator
         }
         finally
         {
+            QueueFreeVfx(readyF);
+            QueueFreeVfx(readyGlow);
             QueueFreeVfx(ready1);
             QueueFreeVfx(playF);
             QueueFreeVfx(playGlow);
@@ -477,12 +480,13 @@ public static class ChizuruSkillAnimator
     /// </summary>
     public static async Task PlayDefenseTimelineAsync(NCreature casterNode)
     {
-        await ChizuruAnimationCoordinator.BeginSkillAsync();
+        var action = await ChizuruAnimationCoordinator.BeginAsync(casterNode, ChizuruAnimationCoordinator.AnimationType.Skill);
+        if (action == null) return;
 
         var room = NCombatRoom.Instance;
         if (room == null)
         {
-            ChizuruAnimationCoordinator.EndSkill();
+            action.End();
             return;
         }
 
@@ -567,7 +571,7 @@ public static class ChizuruSkillAnimator
         }
         finally
         {
-            ChizuruAnimationCoordinator.EndSkill();
+            action.End();
         }
     }
 
@@ -597,12 +601,14 @@ public static class ChizuruSkillAnimator
     public static async Task PlayDefenseSequenceAsync(
         NCreature casterNode, ChizuruDefenseSequenceManager.IDefenseSequenceState sequenceState)
     {
-        await ChizuruAnimationCoordinator.BeginSkillAsync();
+        var action = await ChizuruAnimationCoordinator.BeginAsync(casterNode, ChizuruAnimationCoordinator.AnimationType.Skill,
+            () => sequenceState.IsCancelled);
+        if (action == null) return;
 
         var room = NCombatRoom.Instance;
         if (room == null)
         {
-            ChizuruAnimationCoordinator.EndSkill();
+            action.End();
             return;
         }
 
@@ -730,16 +736,14 @@ public static class ChizuruSkillAnimator
                     new Vector2(casterPos.X, casterPos.Y + 70), 0.6f, 0f, 67);
 
                 // === 在收尾动画开始时释放锁，让下一张牌可以开始 ===
-                ChizuruAnimationCoordinator.EndSkill();
+                action.End();
                 skillLockReleased = true;
 
                 await Task.Delay((int)(durBIdleToIdle * 1000));
 
                 // 仅当期间没有新动画抢占时才切回 idle，防止覆盖后续卡牌动画
                 if (!sequenceState.IsCancelled &&
-                    !ChizuruAnimationCoordinator.IsAttackPlaying &&
-                    !ChizuruAnimationCoordinator.IsSkillPlaying &&
-                    !UxTimeline.UxTimelineActive)
+                    action.IsLatest && !UxTimeline.IsPlaying(casterNode))
                 {
                     PlaySpineAnimation(casterNode, "idle", loop: true);
                 }
@@ -762,7 +766,7 @@ public static class ChizuruSkillAnimator
             QueueFreeVfx(bIdleToIdleF);
             if (!skillLockReleased)
             {
-                ChizuruAnimationCoordinator.EndSkill();
+                action.End();
             }
         }
     }
@@ -776,18 +780,19 @@ public static class ChizuruSkillAnimator
     /// <param name="skipReadyPhase">为 true 时跳过 u1_attack_ready 阶段，直接从 u1_attack_play 开始，用于攻击动画后快速衔接。</param>
     public static async Task PlayOffensiveSkillTimelineAsync(NCreature casterNode, Creature? targetCreature, Func<Task>? onEffect = null, bool skipReadyPhase = false)
     {
-        await ChizuruAnimationCoordinator.BeginSkillAsync();
+        var action = await ChizuruAnimationCoordinator.BeginAsync(casterNode, ChizuruAnimationCoordinator.AnimationType.Skill);
+        if (action == null) return;
 
         // 攻击→Skill 衔接时，Coordinator 已设置 skipReadyPhase 标志
         if (!skipReadyPhase)
         {
-            skipReadyPhase = ChizuruAnimationCoordinator.ConsumeSkipReadyPhase();
+            skipReadyPhase = action.SkipReadyPhase;
         }
 
         var room = NCombatRoom.Instance;
         if (room == null)
         {
-            ChizuruAnimationCoordinator.EndSkill();
+            action.End();
             return;
         }
 
@@ -1002,16 +1007,13 @@ public static class ChizuruSkillAnimator
             QueueFreeVfx(playPati2Particles);
 
             // 释放 Skill 锁 + 触发统一收尾（Coordinator 检查队列后决定是否执行收尾）
-            ChizuruAnimationCoordinator.EndSkill(ChizuruAnimationCoordinator.FinishingType.OffensiveSkill, casterNode);
+            action.End(ChizuruAnimationCoordinator.FinishingType.OffensiveSkill);
         }
         catch (Exception ex)
         {
             GD.PrintErr($"[ChizuruSkillAnimator] PlayOffensiveSkillTimelineAsync error: {ex.Message}");
             // 异常时确保锁被释放
-            if (ChizuruAnimationCoordinator.IsSkillPlaying)
-            {
-                ChizuruAnimationCoordinator.EndSkill();
-            }
+            action.End();
         }
     }
 
@@ -1107,6 +1109,7 @@ public static class ChizuruSkillAnimator
                         await Task.Delay((int)(sfxDelay * 1000));
                         Callable.From(() =>
                         {
+                            if (sequenceState.IsCancelled) return;
                             ChizuruAudioService.TryPlaySfx("res://YukiMod/skins/chizuru/audio/voices/sfx/skill/skill_attack_ready.wav");
                         }).CallDeferred();
                     });
@@ -1116,6 +1119,7 @@ public static class ChizuruSkillAnimator
                         // === 等待 idle_to_b_idle + u1_attack_ready 播放到 0.15s，spawn ready VFX + target_1 ===
                         float readyVfxDelay = durIdleToBIdle + 0.15f;
                         await Task.Delay((int)(readyVfxDelay * 1000));
+                        if (sequenceState.IsCancelled) return;
                         var readyVfx = SpawnCompositeVfx(room, "chizuru_1060_u1_attack_ready", casterPos);
 
                         // === [与 ready 同步] Target VFX: target_1 在目标位置播放 ===
@@ -1129,6 +1133,11 @@ public static class ChizuruSkillAnimator
                         float readyVfxDuration = durU1Ready - 0.15f + 0.15f;
                         await Task.Delay((int)(readyVfxDuration * 1000));
                         QueueFreeVfx(readyVfx);
+                        if (sequenceState.IsCancelled)
+                        {
+                            QueueFreeVfx(target1Vfx);
+                            return;
+                        }
 
                         // target_1 动画时长 0.467s，与 ready 同时开始
                         float target1Duration = 0.467f;
@@ -1259,177 +1268,69 @@ public static class ChizuruSkillAnimator
         }
     }
 
-    // ===== 统一收尾阶段方法（由 ChizuruAnimationCoordinator 调用）=====
+    public static Task PlayOffensiveSkillFinishingAsync(NCreature casterNode) => PlayAttackFinishingAsync(casterNode);
+    public static Task PlaySelfBuffSkillFinishingAsync(NCreature casterNode) => FinishStandaloneAsync(casterNode, true);
+    public static Task PlayAttackFinishingAsync(NCreature casterNode) => FinishStandaloneAsync(casterNode, false);
 
-    /// <summary>
-    /// 对敌 Skill 收尾：b_idle_to_idle Spine + VFX
-    /// </summary>
-    public static async Task PlayOffensiveSkillFinishingAsync(NCreature casterNode)
+    private static Task FinishStandaloneAsync(NCreature node, bool buff)
     {
-        var room = NCombatRoom.Instance;
-        if (room == null) return;
-
-        var casterPos = casterNode.GlobalPosition;
-
-        // 1. 播放 b_idle_to_idle Spine
-        PlaySpineAnimation(casterNode, "b_idle_to_idle", loop: false, mixDuration: 0.167f);
-
-        // 2. 延迟 50ms，生成 b_idle_to_idle VFX + 粒子
-        Node? bIdleVfxB = null;
-        Node? bIdleVfxF = null;
-        Node? bIdleParticles = null;
-
-        await Task.Delay(50);
-        if (ChizuruAnimationCoordinator.IsFinishingCancelled) return;
-
-        bIdleVfxB = SpawnVfx(room, VfxBIdleToIdleB, ref _cachedBIdleToIdleB, casterPos);
-        bIdleVfxF = SpawnVfx(room, VfxBIdleToIdleF, ref _cachedBIdleToIdleF, casterPos);
-        PlayAnimation(bIdleVfxB);
-        PlayAnimation(bIdleVfxF);
-
-        var particlePos = new Vector2(casterPos.X, casterPos.Y + 70);
-        bIdleParticles = SpawnVfx(room, VfxBIdleToIdleParticles, ref _cachedBIdleToIdleParticles, particlePos);
-        if (bIdleParticles is Node2D particleNode2D)
-        {
-            TriggerParticleVfx(particleNode2D);
-        }
-
-        // 3. 等待 b_idle_to_idle 播放完毕
-        await Task.Delay((int)(DurBIdleToIdle * 1000));
-        if (ChizuruAnimationCoordinator.IsFinishingCancelled) return;
-
-        // 4. 切换到 idle
-        PlaySpineAnimation(casterNode, "idle", loop: true);
-
-        // 5. 清理 VFX
-        QueueFreeVfx(bIdleVfxB);
-        QueueFreeVfx(bIdleVfxF);
-        QueueFreeVfx(bIdleParticles);
+        var actor = ChizuruAnimationCoordinator.For(node);
+        if (actor == null || actor.Current != null) return Task.CompletedTask;
+        var last = actor.Last;
+        return FinishAsync(node, buff, () => actor.Attached && actor.Last == last);
     }
 
-    /// <summary>
-    /// 自buff Skill 收尾：target VFX (200ms延迟) + b_idle_to_idle Spine + VFX
-    /// </summary>
-    public static async Task PlaySelfBuffSkillFinishingAsync(NCreature casterNode)
+    // Attack and offensive skills have the same return. Buffs add the target layers first.
+    internal static async Task FinishAsync(NCreature casterNode, bool buff, Func<bool> current)
     {
         var room = NCombatRoom.Instance;
-        if (room == null) return;
-
+        if (room == null || !current()) return;
         var casterPos = casterNode.GlobalPosition;
-
-        // 1. 播放 b_idle_to_idle Spine
-        PlaySpineAnimation(casterNode, "b_idle_to_idle", loop: false, mixDuration: 0.167f);
-
-        // 2. 延迟 200ms，生成 target_f/b VFX
-        Node? targetFVfx = null;
-        Node? targetBVfx = null;
-        Node? targetGlowVfx = null;
-        Node? targetGlow1Vfx = null;
-
-        await Task.Delay(200);
-        if (ChizuruAnimationCoordinator.IsFinishingCancelled) return;
-
-        targetFVfx = SpawnVfx(room, VfxUniqueBuffTargetF, ref _cachedTargetF, casterPos);
-        targetBVfx = SpawnVfx(room, VfxUniqueBuffTargetB, ref _cachedTargetB, casterPos);
-        PlayAnimation(targetFVfx);
-        PlayAnimation(targetBVfx);
-
-        // target_glow 在 target_f 0.18s 后播放
-        await Task.Delay((int)(TargetGlowDelay * 1000));
-        if (ChizuruAnimationCoordinator.IsFinishingCancelled) return;
-
-        targetGlowVfx = SpawnVfx(room, VfxUniqueBuffTargetGlow, ref _cachedTargetGlow, casterPos);
-        PlayAnimation(targetGlowVfx);
-
-        // target_glow1 在 target_f 0.50s 后播放
-        await Task.Delay((int)((TargetGlow1Delay - TargetGlowDelay) * 1000));
-        if (ChizuruAnimationCoordinator.IsFinishingCancelled) return;
-
-        targetGlow1Vfx = SpawnVfx(room, VfxUniqueBuffTargetGlow1, ref _cachedTargetGlow1, casterPos);
-        PlayAnimation(targetGlow1Vfx);
-
-        // 3. 延迟 50ms，生成 b_idle_to_idle VFX + 粒子
-        Node? bIdleVfxB = null;
-        Node? bIdleVfxF = null;
-        Node? bIdleParticles = null;
-
-        await Task.Delay(50);
-        if (ChizuruAnimationCoordinator.IsFinishingCancelled) return;
-
-        bIdleVfxB = SpawnVfx(room, VfxBIdleToIdleB, ref _cachedBIdleToIdleB, casterPos);
-        bIdleVfxF = SpawnVfx(room, VfxBIdleToIdleF, ref _cachedBIdleToIdleF, casterPos);
-        PlayAnimation(bIdleVfxB);
-        PlayAnimation(bIdleVfxF);
-
-        var particlePos = new Vector2(casterPos.X, casterPos.Y + 70);
-        bIdleParticles = SpawnVfx(room, VfxBIdleToIdleParticles, ref _cachedBIdleToIdleParticles, particlePos);
-        if (bIdleParticles is Node2D particleNode2D)
+        bool Current() => current() && NCombatRoom.Instance == room;
+        Node? targetF = null, targetB = null, glow = null, glow1 = null;
+        Node? back = null, front = null, particles = null;
+        try
         {
-            TriggerParticleVfx(particleNode2D);
+            PlaySpineAnimation(casterNode, "b_idle_to_idle", loop: false, mixDuration: 0.167f);
+            if (buff)
+            {
+                await Task.Delay(200);
+                if (!Current()) return;
+                targetF = SpawnVfx(room, VfxUniqueBuffTargetF, ref _cachedTargetF, casterPos);
+                targetB = SpawnVfx(room, VfxUniqueBuffTargetB, ref _cachedTargetB, casterPos);
+                PlayAnimation(targetF);
+                PlayAnimation(targetB);
+                await Task.Delay((int)(TargetGlowDelay * 1000));
+                if (!Current()) return;
+                glow = SpawnVfx(room, VfxUniqueBuffTargetGlow, ref _cachedTargetGlow, casterPos);
+                PlayAnimation(glow);
+                await Task.Delay((int)((TargetGlow1Delay - TargetGlowDelay) * 1000));
+                if (!Current()) return;
+                glow1 = SpawnVfx(room, VfxUniqueBuffTargetGlow1, ref _cachedTargetGlow1, casterPos);
+                PlayAnimation(glow1);
+            }
+            await Task.Delay(50);
+            if (!Current()) return;
+            back = SpawnVfx(room, VfxBIdleToIdleB, ref _cachedBIdleToIdleB, casterPos);
+            front = SpawnVfx(room, VfxBIdleToIdleF, ref _cachedBIdleToIdleF, casterPos);
+            PlayAnimation(back);
+            PlayAnimation(front);
+            particles = SpawnVfx(room, VfxBIdleToIdleParticles, ref _cachedBIdleToIdleParticles,
+                new Vector2(casterPos.X, casterPos.Y + 70));
+            if (particles is Node2D particleNode) TriggerParticleVfx(particleNode);
+            await Task.Delay((int)(DurBIdleToIdle * 1000));
+            if (Current()) PlaySpineAnimation(casterNode, "idle", loop: true);
         }
-
-        // 4. 等待 b_idle_to_idle 播放完毕
-        await Task.Delay((int)(DurBIdleToIdle * 1000));
-        if (ChizuruAnimationCoordinator.IsFinishingCancelled) return;
-
-        // 5. 切换到 idle
-        PlaySpineAnimation(casterNode, "idle", loop: true);
-
-        // 6. 清理 VFX
-        QueueFreeVfx(targetFVfx);
-        QueueFreeVfx(targetBVfx);
-        QueueFreeVfx(targetGlowVfx);
-        QueueFreeVfx(targetGlow1Vfx);
-        QueueFreeVfx(bIdleVfxB);
-        QueueFreeVfx(bIdleVfxF);
-        QueueFreeVfx(bIdleParticles);
-    }
-
-    /// <summary>
-    /// 攻击收尾：b_idle_to_idle Spine + VFX
-    /// （攻击方法自身已处理 attack_end + 烟雾 + 回原位）
-    /// </summary>
-    public static async Task PlayAttackFinishingAsync(NCreature casterNode)
-    {
-        var room = NCombatRoom.Instance;
-        if (room == null) return;
-
-        var casterPos = casterNode.GlobalPosition;
-
-        // 1. 播放 b_idle_to_idle Spine
-        PlaySpineAnimation(casterNode, "b_idle_to_idle", loop: false, mixDuration: 0.167f);
-
-        // 2. 延迟 50ms，生成 b_idle_to_idle VFX + 粒子
-        Node? bIdleVfxB = null;
-        Node? bIdleVfxF = null;
-        Node? bIdleParticles = null;
-
-        await Task.Delay(50);
-        if (ChizuruAnimationCoordinator.IsFinishingCancelled) return;
-
-        bIdleVfxB = SpawnVfx(room, VfxBIdleToIdleB, ref _cachedBIdleToIdleB, casterPos);
-        bIdleVfxF = SpawnVfx(room, VfxBIdleToIdleF, ref _cachedBIdleToIdleF, casterPos);
-        PlayAnimation(bIdleVfxB);
-        PlayAnimation(bIdleVfxF);
-
-        var particlePos = new Vector2(casterPos.X, casterPos.Y + 70);
-        bIdleParticles = SpawnVfx(room, VfxBIdleToIdleParticles, ref _cachedBIdleToIdleParticles, particlePos);
-        if (bIdleParticles is Node2D particleNode2D)
+        finally
         {
-            TriggerParticleVfx(particleNode2D);
+            QueueFreeVfx(targetF);
+            QueueFreeVfx(targetB);
+            QueueFreeVfx(glow);
+            QueueFreeVfx(glow1);
+            QueueFreeVfx(back);
+            QueueFreeVfx(front);
+            QueueFreeVfx(particles);
         }
-
-        // 3. 等待 b_idle_to_idle 播放完毕
-        await Task.Delay((int)(DurBIdleToIdle * 1000));
-        if (ChizuruAnimationCoordinator.IsFinishingCancelled) return;
-
-        // 4. 切换到 idle
-        PlaySpineAnimation(casterNode, "idle", loop: true);
-
-        // 5. 清理 VFX
-        QueueFreeVfx(bIdleVfxB);
-        QueueFreeVfx(bIdleVfxF);
-        QueueFreeVfx(bIdleParticles);
     }
 
     /// <summary>

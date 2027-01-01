@@ -17,20 +17,13 @@ namespace chizuruCharacter.chizuruCharacterCode.Patches;
 /// </summary>
 public static class ChizuruSkillSequenceManager
 {
-    public static bool IsInSequence => _currentSequence != null;
-    private static readonly object ManagerLock = new();
-    private static SkillSequence? _currentSequence;
+    public static bool IsInSequence => ChizuruAnimationCoordinator.Active.Any(actor => actor.Skill != null);
     private const int SequenceTimeoutMs = 8000;
 
     public static void CancelAndReset()
     {
-        SkillSequence? seq;
-        lock (ManagerLock)
-        {
-            seq = _currentSequence;
-            _currentSequence = null;
-        }
-        seq?.Cancel();
+        foreach (var actor in ChizuruAnimationCoordinator.Active.ToArray())
+            actor.Skill?.Cancel();
     }
 
     /// <summary>
@@ -50,39 +43,27 @@ public static class ChizuruSkillSequenceManager
     /// 否则取消旧序列，创建新序列。
     /// 
     /// 衔接优化：SkillSequence 构造函数会在 BeginSkillAsync() 之后读取
-    /// ChizuruAnimationCoordinator.ConsumeSkipReadyPhase()，确保衔接标志已正确设置。
+    /// 本次动作的 SkipReadyPhase，确保衔接标志已正确设置。
     /// </summary>
     public static async Task TriggerSkillAndWaitAsync(
         NCreature casterNode, Creature? targetCreature, TargetType targetType,
         bool skipFinishing = false)
     {
-        var now = DateTime.Now;
+        var actor = ChizuruAnimationCoordinator.For(casterNode);
+        if (actor == null) return;
         Task waitTask;
-
-        lock (ManagerLock)
+        if (actor.Skill is { } current && (DateTime.Now - current.LastSkillTime).TotalMilliseconds < SequenceTimeoutMs &&
+            IsSameTimelineGroup(current.TargetType, targetType) && current.TryAddHit(out var addedTask))
         {
-            if (_currentSequence != null)
-            {
-                var elapsed = (now - _currentSequence.LastSkillTime).TotalMilliseconds;
-                var sameGroup = IsSameTimelineGroup(_currentSequence.TargetType, targetType);
-                if (elapsed < SequenceTimeoutMs && sameGroup && _currentSequence.TryAddHit(out var addedTask))
-                {
-                    waitTask = addedTask;
-                }
-                else
-                {
-                    _currentSequence.Cancel();
-                    var created = new SkillSequence(casterNode, targetCreature, targetType, skipFinishing);
-                    _currentSequence = created;
-                    waitTask = created.GetHitTask(0);
-                }
-            }
-            else
-            {
-                var created = new SkillSequence(casterNode, targetCreature, targetType, skipFinishing);
-                _currentSequence = created;
-                waitTask = created.GetHitTask(0);
-            }
+            waitTask = addedTask;
+        }
+        else
+        {
+            actor.Skill?.Cancel();
+            var created = new SkillSequence(casterNode, targetCreature, targetType, skipFinishing);
+            actor.Skill = created;
+            waitTask = created.GetHitTask(0);
+            created.Start();
         }
 
         await ChizuruAttackSequenceManager.WaitWithSafetyTimeoutAsync(waitTask, "[ChizuruSkillSequenceManager]");
@@ -139,7 +120,7 @@ public static class ChizuruSkillSequenceManager
         bool SkipFinishing { get; }
     }
 
-    private class SkillSequence : ISkillSequenceState
+    internal sealed class SkillSequence : ISkillSequenceState
     {
         private readonly NCreature _casterNode;
         private Creature? _targetCreature;
@@ -174,8 +155,9 @@ public static class ChizuruSkillSequenceManager
             _skipFinishing = skipFinishing;
             LastSkillTime = DateTime.Now;
             _hitCompletionSources.Add(new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously));
-            _ = PlaySkillSequenceAsync();
         }
+
+        internal void Start() => _ = PlaySkillSequenceAsync();
 
         public bool TryAddHit(out Task hitTask)
         {
@@ -241,26 +223,19 @@ public static class ChizuruSkillSequenceManager
                 CompleteAllPendingLocked();
             }
 
-            lock (ManagerLock)
-            {
-                if (_currentSequence == this)
-                    _currentSequence = null;
-            }
+            if (ChizuruAnimationCoordinator.Find(_casterNode) is { } actor && actor.Skill == this)
+                actor.Skill = null;
         }
 
         private async Task PlaySkillSequenceAsync()
         {
+            ChizuruAnimationCoordinator.ActionHandle? action = null;
             try
             {
-                // 先获取 Skill 锁（可能需要等待攻击动画结束）
-                // BeginSkillAsync() 内部会根据 PreviousAnimationType 设置 skipReadyPhase 标志
-                await ChizuruAnimationCoordinator.BeginSkillAsync();
-
-                // 在获取锁之后读取衔接标志（此时 ConsumeSkipReadyPhase 已被正确设置）
-                if (!_skipReadyPhase)
-                {
-                    _skipReadyPhase = ChizuruAnimationCoordinator.ConsumeSkipReadyPhase();
-                }
+                action = await ChizuruAnimationCoordinator.BeginAsync(_casterNode,
+                    ChizuruAnimationCoordinator.AnimationType.Skill, () => IsCancelled);
+                if (action == null) return;
+                _skipReadyPhase = action.SkipReadyPhase;
 
                 GD.Print($"[ChizuruSkillSequenceManager] PlaySkillSequenceAsync starting... targetType={_targetType}, skipReadyPhase={_skipReadyPhase}");
 
@@ -286,7 +261,7 @@ public static class ChizuruSkillSequenceManager
                 var finishingType = _targetType is TargetType.Self or TargetType.AnyPlayer or TargetType.AnyAlly or TargetType.Osty
                     ? ChizuruAnimationCoordinator.FinishingType.SelfBuffSkill
                     : ChizuruAnimationCoordinator.FinishingType.OffensiveSkill;
-                ChizuruAnimationCoordinator.EndSkill(finishingType, _casterNode);
+                action?.End(IsCancelled ? ChizuruAnimationCoordinator.FinishingType.None : finishingType);
                 EndSequence();
             }
         }
@@ -340,53 +315,25 @@ public static class ChizuruSkillSequenceManager
                 _newHitSignal = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                 tcs = _newHitSignal;
             }
-            if (tcs != null)
+            for (int retry = 0; ; retry++)
             {
-                const int maxRetries = 2;
-                for (int retry = 0; retry <= maxRetries; retry++)
+                try
                 {
-                    try
-                    {
-                        // 事件驱动 + 短超时
-                        // 连续 Skill 时 AddHit 会立即唤醒（零延迟）
-                        return await tcs.Task.WaitAsync(TimeSpan.FromMilliseconds(200), cancellationToken);
-                    }
-                    catch (TimeoutException)
-                    {
-                        // 超时后检查 ActionQueue：如果队列不为空，说明还有卡牌在处理，继续等待
-                        try
-                        {
-                            var actionQueueSet = MegaCrit.Sts2.Core.Runs.RunManager.Instance?.ActionQueueSet;
-                            if (actionQueueSet != null && !actionQueueSet.IsEmpty)
-                            {
-                                // 队列不为空，还有卡牌在处理，重新创建等待信号
-                                lock (_lock)
-                                {
-                                    if (_isCancelled || _endRequested) return false;
-                                    _newHitSignal = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-                                    tcs = _newHitSignal;
-                                }
-                                continue; // 重试
-                            }
-                        }
-                        catch (Exception)
-                        {
-                            // 异常时保守处理
-                        }
-
-                        // 队列为空，没有更多卡牌
-                        return false;
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        return false;
-                    }
+                    return await tcs.Task.WaitAsync(TimeSpan.FromMilliseconds(200), cancellationToken);
                 }
-
-                // 重试次数用完，结束序列
-                return false;
+                catch (TimeoutException)
+                {
+                    // Keep the original signal. A hit can arrive while the timeout is resuming.
+                    lock (_lock)
+                    {
+                        if (_isCancelled || _endRequested || _isClosed) return false;
+                        if (_pendingHits > 0 || _newHitAdded) return true;
+                    }
+                    if (retry >= 2 || !ChizuruAnimationCoordinator.HasQueuedFollowUp(
+                            _casterNode, ChizuruAnimationCoordinator.AnimationType.Skill)) return false;
+                }
+                catch (OperationCanceledException) { return false; }
             }
-            return true;
         }
 
         private void EndSequence()
@@ -413,11 +360,8 @@ public static class ChizuruSkillSequenceManager
                 return;
             }
 
-            lock (ManagerLock)
-            {
-                if (_currentSequence == this)
-                    _currentSequence = null;
-            }
+            if (ChizuruAnimationCoordinator.Find(_casterNode) is { } actor && actor.Skill == this)
+                actor.Skill = null;
         }
     }
 }

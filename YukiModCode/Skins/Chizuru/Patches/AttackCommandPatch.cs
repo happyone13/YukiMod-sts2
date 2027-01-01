@@ -23,15 +23,13 @@ public static class AttackCommandFromCardPatch
 {
     public static void Postfix(AttackCommand __result)
     {
-        if (UxTimeline.UxTimelineActive)
-            return;
-
         if (__result.ModelSource is CardModel card && card.TargetType == TargetType.AllEnemies)
         {
             var attacker = __result.Attacker;
             if (attacker != null && ChizuruSkin.IsActiveFor(attacker))
             {
-                ChizuruGenericAttackPatch.RecordAllEnemiesCard();
+                if (NCombatRoom.Instance?.GetCreatureNode(attacker) is { } node && !UxTimeline.IsPlaying(node) &&
+                    ChizuruAnimationCoordinator.For(node) is { } actor) actor.Data.All = true;
             }
         }
     }
@@ -42,7 +40,7 @@ public static class NCreatureSetAnimationTriggerPatch
 {
     public static bool Prefix(NCreature __instance, string trigger)
     {
-        if (trigger == "Attack" && UxTimeline.UxTimelineActive && __instance.Visuals is ChizuruCreatureVisuals)
+        if (trigger == "Attack" && UxTimeline.IsPlaying(__instance) && __instance.Visuals is ChizuruCreatureVisuals)
         {
             return false;
         }
@@ -62,24 +60,14 @@ public static class AttackCommandExecutePatch
         if (attacker == null || !ChizuruSkin.IsActiveFor(attacker))
             return;
 
-        if (UxTimeline.UxTimelineActive)
-            return;
+        if (NCombatRoom.Instance?.GetCreatureNode(attacker) is not { } node || UxTimeline.IsPlaying(node) ||
+            ChizuruAnimationCoordinator.For(node) is not { } actor) return;
 
-        if (__instance.IsSingleTargeted && __instance.SingleTarget is { } target)
-        {
-            ChizuruGenericAttackPatch.SetCurrentAttackTarget(target);
-        }
-
+        var data = actor.Data;
+        data.SetTarget(__instance.IsSingleTargeted ? __instance.SingleTarget : null);
         int hitCount = (int)Math.Max(0m, decimal.Ceiling(__instance._hitCount));
-        if (__instance.ModelSource is CardModel card && card.TargetType == TargetType.AllEnemies)
-        {
-            ChizuruGenericAttackPatch.RecordAllEnemiesCard();
-            ChizuruGenericAttackPatch.SetAllEnemiesHitCount(hitCount);
-        }
-        else
-        {
-            ChizuruGenericAttackPatch.ClearAllEnemiesAttack();
-            ChizuruGenericAttackPatch.SetExpectedHitCount(hitCount);
-        }
+        data.All = __instance.ModelSource is CardModel { TargetType: TargetType.AllEnemies };
+        data.AreaHits = data.All ? hitCount : 1;
+        data.Hits = data.All ? 0 : hitCount;
     }
 }

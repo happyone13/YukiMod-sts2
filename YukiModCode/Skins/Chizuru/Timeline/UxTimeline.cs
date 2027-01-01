@@ -168,7 +168,10 @@ public static class UxTimeline
         { "chizuru_1060_skill_x_cutin_04_3", 17 },
     };
 
-    public static bool UxTimelineActive { get; internal set; } = false;
+    private static ChizuruAnimationCoordinator.Actor? _owner;
+    public static bool UxTimelineActive => _owner != null;
+    internal static void ResetOwner() => _owner = null;
+    internal static bool IsPlaying(NCreature node) => _owner?.Node == node;
 
     public static async Task PlayUxTimelineAsync(
         NCreature casterNode,
@@ -176,8 +179,11 @@ public static class UxTimeline
         Func<int, Task>? onHit = null,
         int damagePerHit = 0)
     {
-        UxTimelineActive = true;
-        bool attackLockAcquired = false;
+        // The camera and HUD are shared. A concurrent UX falls back through the skin callback.
+        var actor = ChizuruAnimationCoordinator.For(casterNode);
+        if (actor == null || _owner != null) return;
+        _owner = actor;
+        ChizuruAnimationCoordinator.ActionHandle? action = null;
         Tween? restoreTween = null;
 
         ColorRect? blackBackstopGame = null;
@@ -211,13 +217,9 @@ public static class UxTimeline
         try
         {
             // Release any lingering normal sequences before taking exclusive UX control.
-            ChizuruAttackSequenceManager.CancelAndReset();
-            ChizuruAllEnemiesSequenceManager.CancelAndReset();
-            ChizuruSkillSequenceManager.CancelAndReset();
-            ChizuruDefenseSequenceManager.CancelAndReset();
-
-            await ChizuruAnimationCoordinator.BeginAttackAsync();
-            attackLockAcquired = true;
+            actor.CancelSequences();
+            action = await ChizuruAnimationCoordinator.BeginAsync(casterNode, ChizuruAnimationCoordinator.AnimationType.Attack);
+            if (action == null) return;
 
             _timelineStartMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
@@ -536,7 +538,7 @@ public static class UxTimeline
             await WaitUntil(T_Damage1);
             GD.Print($"[UxTimeline] T={ElapsedMs}ms (target={T_Damage1}ms) damage#1");
 
-            if (nScreenShakeCleared && shakeTarget != null && GodotObject.IsInstanceValid(shakeTarget))
+            if (_owner == actor && nScreenShakeCleared && shakeTarget != null && GodotObject.IsInstanceValid(shakeTarget))
             {
                 NGame.Instance?.SetScreenShakeTarget(shakeTarget);
             }
@@ -547,7 +549,7 @@ public static class UxTimeline
                 ShowDamageNumber(damageNumContainer, targetSpine.GlobalPosition + new Vector2(0, -50), damagePerHit);
             ReparentTargetSpine(targetSpine, uxOverlay);
 
-            if (nScreenShakeCleared && shakeTarget != null && GodotObject.IsInstanceValid(shakeTarget))
+            if (_owner == actor && nScreenShakeCleared && shakeTarget != null && GodotObject.IsInstanceValid(shakeTarget))
             {
                 NGame.Instance?.ClearScreenShakeTarget();
             }
@@ -563,7 +565,7 @@ public static class UxTimeline
                 shakeTarget.Position = savedPosition;
             }
 
-            if (nScreenShakeCleared && shakeTarget != null && GodotObject.IsInstanceValid(shakeTarget))
+            if (_owner == actor && nScreenShakeCleared && shakeTarget != null && GodotObject.IsInstanceValid(shakeTarget))
             {
                 NGame.Instance?.SetScreenShakeTarget(shakeTarget);
                 nScreenShakeCleared = false;
@@ -710,12 +712,27 @@ public static class UxTimeline
         }
         finally
         {
+            try { RestoreStage(); }
+            finally
+            {
+                action?.End();
+                if (_owner == actor)
+                {
+                    actor.Data.All = false;
+                    ChizuruCharacterHoverEffect.ClearUxCardPlaying();
+                    _owner = null;
+                }
+            }
+        }
+
+        void RestoreStage()
+        {
             if (restoreTween != null && restoreTween.IsValid())
                 restoreTween.Kill();
 
             if (shakeTarget != null && GodotObject.IsInstanceValid(shakeTarget))
             {
-                ChizuruCameraShake.StopAllShakes();
+                if (_owner == actor) ChizuruCameraShake.StopAllShakes();
                 shakeTarget.Position = savedPosition;
                 shakeTarget.Rotation = 0f;
             }
@@ -775,7 +792,7 @@ public static class UxTimeline
             if (combatUi != null && GodotObject.IsInstanceValid(combatUi))
                 combatUi.Visible = true;
             var globalUiFinally = NRun.Instance?.GlobalUi;
-            if (globalUiFinally != null)
+            if (_owner == actor && globalUiFinally != null)
             {
                 globalUiFinally.TopBar?.AnimShow();
                 globalUiFinally.RelicInventory?.AnimShow();
@@ -783,14 +800,8 @@ public static class UxTimeline
             if (uxOverlay != null && GodotObject.IsInstanceValid(uxOverlay))
                 uxOverlay.QueueFree();
 
-            if (nScreenShakeCleared && shakeTarget != null && GodotObject.IsInstanceValid(shakeTarget))
+            if (_owner == actor && nScreenShakeCleared && shakeTarget != null && GodotObject.IsInstanceValid(shakeTarget))
                 NGame.Instance?.SetScreenShakeTarget(shakeTarget);
-
-            ChizuruGenericAttackPatch.ClearAllEnemiesAttack();
-            ChizuruCharacterHoverEffect.ClearUxCardPlaying();
-            if (attackLockAcquired)
-                ChizuruAnimationCoordinator.EndAttack();
-            UxTimelineActive = false;
         }
     }
 

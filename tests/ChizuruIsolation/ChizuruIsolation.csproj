@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Skin>../../YukiModCode/Skins/Chizuru</Skin>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="cznlib" HintPath="$(CznLibDll)" />
+    <Compile Include="$(Skin)/Services/ChizuruAnimationCoordinator.cs" />
+    <Compile Include="$(Skin)/Patches/AttackCommandPatch.cs" />
+    <Compile Include="$(Skin)/Patches/ChizuruGenericAttackPatch.cs" />
+    <Compile Include="$(Skin)/Patches/ChizuruSkillSequenceManager.cs" />
+    <Compile Include="$(Skin)/Patches/ChizuruDefenseSequenceManager.cs" />
+  </ItemGroup>
+</Project>

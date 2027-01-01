@@ -19,20 +19,18 @@ namespace chizuruCharacter.chizuruCharacterCode.Patches;
 [HarmonyPatch(typeof(CreatureCmd), nameof(CreatureCmd.TriggerAnim))]
 public static class ChizuruTriggerAnimPatch
 {
-    private static Creature? ResolveAttackTarget()
+    private static Creature? ResolveAttackTarget(NCreature actor)
     {
         var room = NCombatRoom.Instance;
         if (room == null) return null;
 
-        var recordedTarget = ChizuruGenericAttackPatch.GetCurrentAttackTarget();
+        var recordedTarget = ChizuruAnimationCoordinator.Find(actor)?.Data.GetTarget();
         if (recordedTarget != null)
             return recordedTarget;
 
         try
         {
-            var playerNode = room.CreatureNodes.FirstOrDefault(c => c.Entity.IsPlayer);
-            var player = playerNode?.Entity;
-            if (player != null)
+            if (actor.Entity is { } player)
             {
                 var selectionProp = player.GetType().GetProperty("Selection");
                 if (selectionProp != null)
@@ -77,19 +75,20 @@ public static class ChizuruTriggerAnimPatch
 
         if (triggerName == "Attack" || triggerName == "AttackSingle" || triggerName == "AttackTriple")
         {
-            if (UxTimeline.UxTimelineActive || YukiReplayVisuals.ShouldSkip(creature))
+            if (UxTimeline.IsPlaying(nCreature) || YukiReplayVisuals.ShouldSkip(creature))
             {
                 __result = Task.CompletedTask;
                 return false;
             }
 
-            if (ChizuruAttackSequenceManager.IsCustomCardHandlingAttack)
+            var data = ChizuruAnimationCoordinator.Find(nCreature)?.Data;
+            if (data is { Custom: true } or { CustomDepth: > 0 })
             {
                 __result = Task.CompletedTask;
                 return false;
             }
 
-            bool isAllEnemies = ChizuruGenericAttackPatch.IsAllEnemiesAttackActive();
+            bool isAllEnemies = data?.All == true;
             if (!isAllEnemies && !creature.IsDead)
             {
                 ChizuruAudioService.TryPlayAttackVoice();
@@ -101,7 +100,7 @@ public static class ChizuruTriggerAnimPatch
             }
             else
             {
-                Creature? targetCreature = ResolveAttackTarget();
+                Creature? targetCreature = ResolveAttackTarget(nCreature);
                 __result = ChizuruAttackSequenceManager.TriggerAttackAndWaitAsync(nCreature, targetCreature);
             }
 
@@ -127,52 +126,46 @@ public static class ChizuruTriggerAnimPatch
 /// </summary>
 public static class ChizuruAttackSequenceManager
 {
-    public static bool IsInSequence => _currentSequence != null;
-    private static readonly object ManagerLock = new();
-    private static AttackSequence? _currentSequence;
+    public static bool IsInSequence => ChizuruAnimationCoordinator.Active.Any(actor => actor.Attack != null);
     private const int HitWaitSafetyTimeoutMs = 4000;
-
-    public static bool IsCustomCardHandlingAttack { get; set; }
+    public static bool IsCustomCardHandlingAttack
+    {
+        get => ChizuruGenericAttackPatch.LocalData.Custom;
+        set => ChizuruGenericAttackPatch.LocalData.Custom = value;
+    }
 
     public static void RequestEndCurrentSequence()
     {
-        AttackSequence? seq;
-        lock (ManagerLock)
-        {
-            seq = _currentSequence;
-        }
-        seq?.RequestEnd();
+        if (ChizuruAnimationCoordinator.LocalNode is { } node)
+            ChizuruAnimationCoordinator.Find(node)?.Attack?.RequestEnd();
     }
 
     public static void CancelAndReset()
     {
-        AttackSequence? seq;
-        lock (ManagerLock)
+        foreach (var actor in ChizuruAnimationCoordinator.Active.ToArray())
         {
-            seq = _currentSequence;
-            _currentSequence = null;
+            actor.Attack?.Cancel();
+            actor.Data.Custom = false;
         }
-        seq?.Cancel();
-        IsCustomCardHandlingAttack = false;
     }
 
     public static async Task TriggerAttackAndWaitAsync(NCreature attackerNode, Creature? target)
     {
+        var actor = ChizuruAnimationCoordinator.For(attackerNode);
+        if (actor == null) return;
         Task waitTask;
-        lock (ManagerLock)
+        if (actor.Attack is { } current && current.TryAddHit(target, out var addedTask))
         {
-            if (_currentSequence != null && _currentSequence.TryAddHit(target, out var addedTask))
-            {
-                waitTask = addedTask;
-            }
-            else
-            {
-                _currentSequence?.Cancel();
-                int expectedHitCount = ChizuruGenericAttackPatch.GetAndClearExpectedHitCount();
-                var created = new AttackSequence(attackerNode, target, expectedHitCount);
-                _currentSequence = created;
-                waitTask = created.GetHitTask(0);
-            }
+            waitTask = addedTask;
+        }
+        else
+        {
+            actor.Attack?.Cancel();
+            int expectedHitCount = actor.Data.TakeHits();
+            var created = new AttackSequence(attackerNode, target, expectedHitCount);
+            actor.Attack = created;
+            waitTask = created.GetHitTask(0);
+            created.Start();
         }
 
         await WaitWithSafetyTimeoutAsync(waitTask, "[ChizuruAttackSequenceManager]");
@@ -216,7 +209,7 @@ public static class ChizuruAttackSequenceManager
         void RequestEnd();
     }
 
-    private sealed class AttackSequence : IAttackSequenceState
+    internal sealed class AttackSequence : IAttackSequenceState
     {
         private readonly NCreature _attackerNode;
         private Creature? _target;
@@ -239,8 +232,9 @@ public static class ChizuruAttackSequenceManager
             _target = target;
             _expectedHitCount = expectedHitCount > 0 ? expectedHitCount : 1;
             _hitCompletionSources.Add(new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously));
-            _ = PlayAttackSequenceAsync();
         }
+
+        internal void Start() => _ = PlayAttackSequenceAsync();
 
         public bool TryAddHit(Creature? target, out Task hitTask)
         {
@@ -309,11 +303,8 @@ public static class ChizuruAttackSequenceManager
                 CompleteAllPendingLocked();
             }
 
-            lock (ManagerLock)
-            {
-                if (_currentSequence == this)
-                    _currentSequence = null;
-            }
+            if (ChizuruAnimationCoordinator.Find(_attackerNode) is { } actor && actor.Attack == this)
+                actor.Attack = null;
         }
 
         private async Task PlayAttackSequenceAsync()
@@ -402,9 +393,8 @@ public static class ChizuruAttackSequenceManager
                 tcs = _newHitSignal;
             }
 
-            const int maxRetries = 2;
             int waitMs = expectMoreFromSameAttack ? 250 : 140;
-            for (int retry = 0; retry <= maxRetries; retry++)
+            for (int retry = 0; ; retry++)
             {
                 try
                 {
@@ -412,32 +402,17 @@ public static class ChizuruAttackSequenceManager
                 }
                 catch (TimeoutException)
                 {
-                    try
+                    // Keep the original signal. A hit can arrive while the timeout is resuming.
+                    lock (_lock)
                     {
-                        var actionQueueSet = MegaCrit.Sts2.Core.Runs.RunManager.Instance?.ActionQueueSet;
-                        if (actionQueueSet != null && !actionQueueSet.IsEmpty)
-                        {
-                            lock (_lock)
-                            {
-                                if (_isCancelled || _endRequested || _isClosed) return false;
-                                if (_pendingHits > 0 || _newHitAdded) return true;
-                                _newHitSignal = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-                                tcs = _newHitSignal;
-                            }
-                            continue;
-                        }
+                        if (_isCancelled || _endRequested || _isClosed) return false;
+                        if (_pendingHits > 0 || _newHitAdded) return true;
                     }
-                    catch { }
-
-                    return false;
+                    if (retry >= 2 || !ChizuruAnimationCoordinator.HasQueuedFollowUp(
+                            _attackerNode, ChizuruAnimationCoordinator.AnimationType.Attack)) return false;
                 }
-                catch (OperationCanceledException)
-                {
-                    return false;
-                }
+                catch (OperationCanceledException) { return false; }
             }
-
-            return false;
         }
 
         private int _endSequenceRetryCount = 0;
@@ -471,11 +446,8 @@ public static class ChizuruAttackSequenceManager
                 return;
             }
 
-            lock (ManagerLock)
-            {
-                if (_currentSequence == this)
-                    _currentSequence = null;
-            }
+            if (ChizuruAnimationCoordinator.Find(_attackerNode) is { } actor && actor.Attack == this)
+                actor.Attack = null;
         }
     }
 }
@@ -489,37 +461,30 @@ public static class ChizuruAttackSequenceManager
 /// </summary>
 public static class ChizuruAllEnemiesSequenceManager
 {
-    public static bool IsInSequence => _currentSequence != null;
-    private static readonly object ManagerLock = new();
-    private static AllEnemiesSequence? _currentSequence;
+    public static bool IsInSequence => ChizuruAnimationCoordinator.Active.Any(actor => actor.Area != null);
 
     public static void CancelAndReset()
     {
-        AllEnemiesSequence? seq;
-        lock (ManagerLock)
-        {
-            seq = _currentSequence;
-            _currentSequence = null;
-        }
-        seq?.Cancel();
+        foreach (var actor in ChizuruAnimationCoordinator.Active.ToArray())
+            actor.Area?.Cancel();
     }
 
     public static async Task TriggerAttackAndWaitAsync(NCreature attackerNode)
     {
+        var actor = ChizuruAnimationCoordinator.For(attackerNode);
+        if (actor == null) return;
         Task waitTask;
-        lock (ManagerLock)
+        if (actor.Area is { } current && current.TryAddHit(out var addedTask))
         {
-            if (_currentSequence != null && _currentSequence.TryAddHit(out var addedTask))
-            {
-                waitTask = addedTask;
-            }
-            else
-            {
-                _currentSequence?.Cancel();
-                var created = new AllEnemiesSequence(attackerNode);
-                _currentSequence = created;
-                waitTask = created.GetHitTask(0);
-            }
+            waitTask = addedTask;
+        }
+        else
+        {
+            actor.Area?.Cancel();
+            var created = new AllEnemiesSequence(attackerNode);
+            actor.Area = created;
+            waitTask = created.GetHitTask(0);
+            created.Start();
         }
 
         await ChizuruAttackSequenceManager.WaitWithSafetyTimeoutAsync(waitTask, "[ChizuruAllEnemiesSequenceManager]");
@@ -535,7 +500,7 @@ public static class ChizuruAllEnemiesSequenceManager
         void CompleteHit(int hitIndex);
     }
 
-    private sealed class AllEnemiesSequence : IAllEnemiesSequenceState
+    internal sealed class AllEnemiesSequence : IAllEnemiesSequenceState
     {
         private readonly NCreature _attackerNode;
         private bool _isCancelled;
@@ -549,8 +514,9 @@ public static class ChizuruAllEnemiesSequenceManager
         {
             _attackerNode = attackerNode;
             _hitCompletionSources.Add(new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously));
-            _ = PlayAttackSequenceAsync();
         }
+
+        internal void Start() => _ = PlayAttackSequenceAsync();
 
         public bool TryAddHit(out Task hitTask)
         {
@@ -601,11 +567,8 @@ public static class ChizuruAllEnemiesSequenceManager
                     _hitCompletionSources[i].TrySetResult();
             }
 
-            lock (ManagerLock)
-            {
-                if (_currentSequence == this)
-                    _currentSequence = null;
-            }
+            if (ChizuruAnimationCoordinator.Find(_attackerNode) is { } actor && actor.Area == this)
+                actor.Area = null;
         }
 
         private async Task PlayAttackSequenceAsync()
@@ -655,11 +618,8 @@ public static class ChizuruAllEnemiesSequenceManager
                     _hitCompletionSources[i].TrySetResult();
             }
 
-            lock (ManagerLock)
-            {
-                if (_currentSequence == this)
-                    _currentSequence = null;
-            }
+            if (ChizuruAnimationCoordinator.Find(_attackerNode) is { } actor && actor.Area == this)
+                actor.Area = null;
         }
     }
 }
@@ -675,83 +635,62 @@ public static class ChizuruAllEnemiesSequenceManager
 [HarmonyPatch(typeof(NCreature), nameof(NCreature.SetAnimationTrigger))]
 public static class ChizuruGenericAttackPatch
 {
-    public static bool IsAllEnemiesAttack => _isAllEnemiesAttack;
-    private static bool _isAllEnemiesAttack;
-
-    public static bool IsAllEnemiesAttackActive() => _isAllEnemiesAttack;
-
-    public static void SetAllEnemiesAttack(bool value)
+    internal sealed class AttackData
     {
-        _isAllEnemiesAttack = value;
+        internal bool All, Custom;
+        internal int CustomDepth;
+        internal int AreaHits = 1, Hits;
+        private Creature? _target;
+        private long _recorded;
+
+        internal int TakeHits()
+        {
+            int count = Hits;
+            Hits = 0;
+            return count;
+        }
+
+        internal void SetTarget(Creature? target)
+        {
+            _target = target;
+            _recorded = System.Environment.TickCount64;
+        }
+
+        internal Creature? GetTarget()
+        {
+            if (System.Environment.TickCount64 - _recorded > 5000 || _target is { IsDead: true } or { IsPlayer: true })
+                _target = null;
+            return _target;
+        }
+
+        internal void Reset()
+        {
+            All = Custom = false;
+            AreaHits = 1;
+            Hits = 0;
+            _target = null;
+        }
     }
 
-    public static void RecordAllEnemiesCard()
-    {
-        _isAllEnemiesAttack = true;
-    }
-
-    public static void ClearAllEnemiesAttack()
-    {
-        _isAllEnemiesAttack = false;
-    }
-
-    public static void SetAllEnemiesHitCount(int hitCount)
-    {
-        _allEnemiesHitCount = hitCount;
-    }
-
-    private static int _allEnemiesHitCount = 1;
-    public static int AllEnemiesHitCount => _allEnemiesHitCount;
-
-    private static int _expectedHitCount = 0;
-
-    public static void SetExpectedHitCount(int hitCount)
-    {
-        _expectedHitCount = hitCount;
-    }
-
-    public static int GetAndClearExpectedHitCount()
-    {
-        var count = _expectedHitCount;
-        _expectedHitCount = 0;
-        return count;
-    }
-
-    private static Creature? _currentAttackTarget;
-    private static DateTime _currentAttackTargetSetTime = DateTime.MinValue;
-    private const int AttackTargetTimeoutMs = 5000;
-
-    public static void SetCurrentAttackTarget(Creature target)
-    {
-        _currentAttackTarget = target;
-        _currentAttackTargetSetTime = DateTime.Now;
-    }
-
+    // Actor-less callers operate on the local player only.
+    private static readonly AttackData Detached = new();
+    internal static AttackData LocalData => ChizuruAnimationCoordinator.LocalNode is { } node
+        ? ChizuruAnimationCoordinator.For(node)?.Data ?? Detached : Detached;
+    public static bool IsAllEnemiesAttack => LocalData.All;
+    public static bool IsAllEnemiesAttackActive() => LocalData.All;
+    public static void SetAllEnemiesAttack(bool value) => LocalData.All = value;
+    public static void RecordAllEnemiesCard() => LocalData.All = true;
+    public static void ClearAllEnemiesAttack() => LocalData.All = false;
+    public static void SetAllEnemiesHitCount(int hitCount) => LocalData.AreaHits = hitCount;
+    public static int AllEnemiesHitCount => LocalData.AreaHits;
+    public static void SetExpectedHitCount(int hitCount) => LocalData.Hits = hitCount;
+    public static int GetAndClearExpectedHitCount() => LocalData.TakeHits();
+    public static void SetCurrentAttackTarget(Creature target) => LocalData.SetTarget(target);
+    public static Creature? GetCurrentAttackTarget() => LocalData.GetTarget();
     public static void ResetTransientState()
     {
-        _isAllEnemiesAttack = false;
-        _allEnemiesHitCount = 1;
-        _expectedHitCount = 0;
-        _currentAttackTarget = null;
-        _currentAttackTargetSetTime = DateTime.MinValue;
-    }
-
-    public static Creature? GetCurrentAttackTarget()
-    {
-        var elapsed = (DateTime.Now - _currentAttackTargetSetTime).TotalMilliseconds;
-        if (elapsed > AttackTargetTimeoutMs)
-        {
-            _currentAttackTarget = null;
-            return null;
-        }
-
-        if (_currentAttackTarget != null && (_currentAttackTarget.IsDead || _currentAttackTarget.IsPlayer))
-        {
-            _currentAttackTarget = null;
-            return null;
-        }
-
-        return _currentAttackTarget;
+        Detached.Reset();
+        foreach (var actor in ChizuruAnimationCoordinator.Active) actor.Data.Reset();
     }
 
     public static bool Prefix(NCreature __instance, string trigger)

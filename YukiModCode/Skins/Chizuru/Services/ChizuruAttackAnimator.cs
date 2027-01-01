@@ -151,15 +151,21 @@ public static class ChizuruAttackAnimator
     {
         if (damages == null || damages.Length == 0) return;
 
-        // 等待任何正在播放的 Skill 动画结束，避免 Spine 动画冲突
-        await ChizuruAnimationCoordinator.BeginAttackAsync();
+        var attackerNode = NCombatRoom.Instance?.GetCreatureNode(attacker);
+        var action = attackerNode == null ? null : await ChizuruAnimationCoordinator.BeginAsync(
+            attackerNode, ChizuruAnimationCoordinator.AnimationType.Attack);
+        if (action == null || attackerNode == null)
+        {
+            foreach (var dmg in damages)
+                await ExecuteDirectDamage(choiceContext, target, dmg, attacker, card);
+            return;
+        }
 
         Node? vfxInstance1 = null;
         Node? vfxInstance2 = null;
         Node? vfxInstanceTarget = null;
         Node? vfxInstanceTargetGlow = null;
         var finishingType = ChizuruAnimationCoordinator.FinishingType.None;
-        NCreature? finishingNode = null;
 
         try
         {
@@ -171,16 +177,7 @@ public static class ChizuruAttackAnimator
                 return;
             }
 
-            var attackerNode = room.GetCreatureNode(attacker);
-            if (attackerNode == null)
-            {
-                foreach (var dmg in damages)
-                    await ExecuteDirectDamage(choiceContext, target, dmg, attacker, card);
-                return;
-            }
-
-            // 解析目标（支持动态目标获取）
-            var resolvedTarget = ResolveAttackTarget(target);
+            var resolvedTarget = ResolveAttackTarget(target, attackerNode.Entity);
             var targetNode = resolvedTarget != null ? room.GetCreatureNode(resolvedTarget) : null;
 
             var spineSprite = GetSpineSprite(attackerNode);
@@ -351,7 +348,6 @@ public static class ChizuruAttackAnimator
             }
 
             finishingType = ChizuruAnimationCoordinator.FinishingType.Attack;
-            finishingNode = attackerNode;
         }
         finally
         {
@@ -359,7 +355,7 @@ public static class ChizuruAttackAnimator
             CleanupVfx(vfxInstance2);
             CleanupVfx(vfxInstanceTarget);
             CleanupVfx(vfxInstanceTargetGlow);
-            ChizuruAnimationCoordinator.EndAttack(finishingType, finishingNode);
+            action.End(finishingType);
         }
     }
 
@@ -386,7 +382,7 @@ public static class ChizuruAttackAnimator
             var actualTarget = target;
             if (target.IsDead)
             {
-                actualTarget = ResolveAttackTarget(null) ?? target;
+                actualTarget = ResolveAttackTarget(null, attacker) ?? target;
                 if (actualTarget.IsDead)
                 {
                     // 没有可用目标，跳过伤害但正常完成
@@ -397,7 +393,9 @@ public static class ChizuruAttackAnimator
 
             // 使用 DamageCmd.Attack 确保所有遗物/Power 加成生效（包括 Patch AttackCommand 的遗物）
             // 设置 IsCustomCardHandlingAttack 防止 TriggerAnimPatch 拦截导致动画重复
-            ChizuruAttackSequenceManager.IsCustomCardHandlingAttack = true;
+            var node = NCombatRoom.Instance?.GetCreatureNode(attacker);
+            var data = node == null ? null : ChizuruAnimationCoordinator.For(node)?.Data;
+            if (data != null) data.CustomDepth++;
             try
             {
                 await DamageCmd.Attack(damage)
@@ -408,7 +406,7 @@ public static class ChizuruAttackAnimator
             }
             finally
             {
-                ChizuruAttackSequenceManager.IsCustomCardHandlingAttack = false;
+                if (data != null) data.CustomDepth--;
             }
 
             tcs.SetResult();
@@ -430,10 +428,11 @@ public static class ChizuruAttackAnimator
         NCreature attackerNode, ChizuruAllEnemiesSequenceManager.IAllEnemiesSequenceState sequenceState)
     {
         // 等待任何正在播放的 Skill 动画结束，避免 Spine 动画冲突
-        await ChizuruAnimationCoordinator.BeginAttackAsync();
+        var action = await ChizuruAnimationCoordinator.BeginAsync(attackerNode,
+            ChizuruAnimationCoordinator.AnimationType.Attack, () => sequenceState.IsCancelled);
+        if (action == null) return;
 
         var finishingType = ChizuruAnimationCoordinator.FinishingType.None;
-        NCreature? finishingNode = null;
 
         try
         {
@@ -523,16 +522,16 @@ public static class ChizuruAttackAnimator
             if (!sequenceState.IsCancelled)
             {
                 finishingType = ChizuruAnimationCoordinator.FinishingType.Attack;
-                finishingNode = attackerNode;
             }
         }
         finally
         {
             // 清除群体攻击标记
-            ChizuruGenericAttackPatch.ClearAllEnemiesAttack();
+            if (action.IsCurrent && ChizuruAnimationCoordinator.Find(attackerNode) is { } actor &&
+                ReferenceEquals(actor.Area, sequenceState)) actor.Data.All = false;
 
             // 标记攻击动画结束（确保 BeginAttackAsync 锁总是释放）
-            ChizuruAnimationCoordinator.EndAttack(finishingType, finishingNode);
+            action.End(finishingType);
         }
     }
 
@@ -676,7 +675,7 @@ public static class ChizuruAttackAnimator
         if (spineSprite == null) return;
 
         // 解析目标（支持动态目标获取）
-        var resolvedTarget = ResolveAttackTarget(target);
+        var resolvedTarget = ResolveAttackTarget(target, attackerNode.Entity);
 
         // 使用原始全局位置作为所有计算的基准，使用原始局部位置复位
         var originalGlobalPos = GetOriginalGlobalPosition(attackerNode);
@@ -912,19 +911,22 @@ public static class ChizuruAttackAnimator
         NCreature attackerNode, Creature? target, ChizuruAttackSequenceManager.IAttackSequenceState sequenceState)
     {
         // 等待任何正在播放的 Skill 动画结束，避免 Spine 动画冲突
-        await ChizuruAnimationCoordinator.BeginAttackAsync();
+        var action = await ChizuruAnimationCoordinator.BeginAsync(attackerNode,
+            ChizuruAnimationCoordinator.AnimationType.Attack, () => sequenceState.IsCancelled);
+        if (action == null) return;
 
         Node? vfxInstance1 = null;
         Node? vfxInstance2 = null;
         Node? vfxInstanceTarget = null;
         Node? vfxInstanceTargetGlow = null;
         var finishingType = ChizuruAnimationCoordinator.FinishingType.None;
-        NCreature? finishingNode = null;
 
+        Node2D? spineSprite = null;
+        Vector2 originalLocalPos = default;
         try
         {
             var room = NCombatRoom.Instance;
-            var spineSprite = GetSpineSprite(attackerNode);
+            spineSprite = GetSpineSprite(attackerNode);
             if (spineSprite == null)
                 return;
 
@@ -932,10 +934,10 @@ public static class ChizuruAttackAnimator
 
             // 使用原始全局位置计算方向，使用原始局部位置复位
             var originalGlobalPos = GetOriginalGlobalPosition(attackerNode);
-            var originalLocalPos = GetOriginalLocalPosition(attackerNode);
+            originalLocalPos = GetOriginalLocalPosition(attackerNode);
 
             // 解析目标（支持动态目标获取）
-            var resolvedTarget = ResolveAttackTarget(target);
+            var resolvedTarget = ResolveAttackTarget(target, attackerNode.Entity);
 
             Vector2 start = originalGlobalPos;
             Vector2 direction;
@@ -1122,15 +1124,17 @@ public static class ChizuruAttackAnimator
             }
 
             finishingType = ChizuruAnimationCoordinator.FinishingType.Attack;
-            finishingNode = attackerNode;
         }
         finally
         {
+            // UG/UX can interrupt mid-dash. Return before handing the model to the next action.
+            if (sequenceState.IsCancelled && action.IsCurrent && spineSprite != null && IsValid(spineSprite))
+                spineSprite.Position = originalLocalPos;
             CleanupVfx(vfxInstance1);
             CleanupVfx(vfxInstance2);
             CleanupVfx(vfxInstanceTarget);
             CleanupVfx(vfxInstanceTargetGlow);
-            ChizuruAnimationCoordinator.EndAttack(finishingType, finishingNode);
+            action.End(finishingType);
         }
     }
 
@@ -1494,7 +1498,7 @@ public static class ChizuruAttackAnimator
     /// 解析攻击目标。优先使用传入的目标，如果为 null 则尝试从游戏状态获取。
     /// 支持动态目标：在攻击序列中每段攻击前调用，可跟踪目标移动或切换目标。
     /// </summary>
-    private static Creature? ResolveAttackTarget(Creature? preferredTarget)
+    private static Creature? ResolveAttackTarget(Creature? preferredTarget, Creature player)
     {
         // 优先使用传入的目标
         if (preferredTarget != null && !preferredTarget.IsDead)
@@ -1503,39 +1507,9 @@ public static class ChizuruAttackAnimator
         var room = NCombatRoom.Instance;
         if (room == null) return null;
 
-        // 尝试获取当前正在执行的 CardModel 的目标
-        // 通过遍历房间中的战斗状态来找到当前攻击目标
+        // The attacker's selection is the only valid fallback in a shared room.
         try
         {
-            // 方法1：尝试从 CombatState 获取当前目标
-            var combatStateType = Type.GetType("MegaCrit.Sts2.Core.Combat.CombatState, MegaCrit.Sts2");
-            if (combatStateType != null)
-            {
-                var instanceProp = combatStateType.GetProperty("Instance", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-                if (instanceProp != null)
-                {
-                    var combatState = instanceProp.GetValue(null);
-                    if (combatState != null)
-                    {
-                        // 尝试获取 CurrentTarget 或 SelectedTarget
-                        var currentTargetProp = combatStateType.GetProperty("CurrentTarget");
-                        if (currentTargetProp != null)
-                        {
-                            var currentTarget = currentTargetProp.GetValue(combatState) as Creature;
-                            if (currentTarget != null && !currentTarget.IsDead && !currentTarget.IsPlayer)
-                                return currentTarget;
-                        }
-                    }
-                }
-            }
-        }
-        catch { }
-
-        // 方法2：获取玩家当前选中的目标（通过 SelectionReticle）
-        try
-        {
-            var playerNode = room.CreatureNodes.FirstOrDefault(c => c.Entity.IsPlayer);
-            var player = playerNode?.Entity;
             if (player != null)
             {
                 var selectionProp = player.GetType().GetProperty("Selection");
@@ -1557,7 +1531,7 @@ public static class ChizuruAttackAnimator
         }
         catch { }
 
-        // 方法3：回退到第一个活着的敌人
+        // 回退到第一个活着的敌人
         var enemyNode = room.CreatureNodes.FirstOrDefault(c => !c.Entity.IsPlayer && !c.Entity.IsDead);
         if (enemyNode != null)
             return enemyNode.Entity;

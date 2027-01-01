@@ -110,12 +110,11 @@ public static class DemonHuntTimeline
         Creature? targetCreature,
         Func<int, Task>? onHit = null)
     {
-        ChizuruAttackSequenceManager.CancelAndReset();
-        ChizuruAllEnemiesSequenceManager.CancelAndReset();
-        ChizuruSkillSequenceManager.CancelAndReset();
-        ChizuruDefenseSequenceManager.CancelAndReset();
-
-        await ChizuruAnimationCoordinator.BeginAttackAsync();
+        var actor = ChizuruAnimationCoordinator.For(casterNode);
+        if (actor == null) return;
+        actor.CancelSequences();
+        var action = await ChizuruAnimationCoordinator.BeginAsync(casterNode, ChizuruAnimationCoordinator.AnimationType.Attack);
+        if (action == null) return;
 
         try
         {
@@ -212,8 +211,8 @@ public static class DemonHuntTimeline
         }
         finally
         {
-            ChizuruGenericAttackPatch.ClearAllEnemiesAttack();
-            ChizuruAnimationCoordinator.EndAttack();
+            if (action.IsCurrent) actor.Data.All = false;
+            action.End();
         }
     }
     

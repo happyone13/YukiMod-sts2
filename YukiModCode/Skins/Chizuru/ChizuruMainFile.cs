@@ -42,12 +42,12 @@ public static class ChizuruMainFile
         // 仅在千鹤皮肤激活时响应战斗生命周期（清理状态、预热 VFX、背身立绘、播放胜利姿态）
         RitsuLibFramework.SubscribeLifecycle<CombatStartingEvent>(evt =>
         {
+            ChizuruAnimationCoordinator.OnCombatEnd();
             var me = LocalContext.GetMe(evt.RunState);
             if (ChizuruSkin.IsActiveFor(me))
             {
                 ChizuruSkin.EnsurePreloaded();
                 ChizuruCharacterHoverEffect.NotifyCombatEnded();
-                ChizuruAnimationCoordinator.OnCombatEnd();
                 ChizuruBattleReady.OnCombatStarting(evt);
             }
         });
@@ -70,14 +70,15 @@ public static class ChizuruMainFile
 
         RitsuLibFramework.SubscribeLifecycle<CreatureDiedEvent>(evt =>
         {
-            if (evt.WasRemovalPrevented || !evt.Creature.IsPlayer || !LocalContext.IsMe(evt.Creature))
+            if (evt.WasRemovalPrevented || !evt.Creature.IsPlayer)
                 return;
-            if (!ChizuruSkin.IsActiveFor(evt.Creature))
+            if (NCombatRoom.Instance?.GetCreatureNode(evt.Creature) is { } node)
+                ChizuruAnimationCoordinator.Find(node)?.Detach();
+            if (!LocalContext.IsMe(evt.Creature) || !ChizuruSkin.IsActiveFor(evt.Creature))
                 return;
 
             ChizuruCharacterHoverEffect.NotifyCombatEnded();
             ChizuruBattleReady.OnCombatEnded();
-            ChizuruAnimationCoordinator.OnCombatEnd();
         });
 
         RitsuLibFramework.SubscribeLifecycle<CombatEndedEvent>(_ =>
@@ -86,8 +87,8 @@ public static class ChizuruMainFile
             {
                 ChizuruCharacterHoverEffect.NotifyCombatEnded();
                 ChizuruBattleReady.OnCombatEnded();
-                ChizuruAnimationCoordinator.OnCombatEnd();
             }
+            ChizuruAnimationCoordinator.OnCombatEnd();
         });
 
         RitsuLibFramework.SubscribeLifecycle<MainMenuReadyEvent>(_ =>
@@ -106,14 +107,14 @@ public static class ChizuruMainFile
         ulong deadline = Time.GetTicksMsec() + 4500;
         void Poll()
         {
-            if (GodotObject.IsInstanceValid(actor) && Time.GetTicksMsec() < deadline &&
-                (ChizuruAnimationCoordinator.IsAttackPlaying || ChizuruAnimationCoordinator.IsSkillPlaying || UxTimeline.UxTimelineActive))
+            if (ChizuruAnimationCoordinator.Live(actor) && Time.GetTicksMsec() < deadline &&
+                ChizuruAnimationCoordinator.IsPlaying(actor))
             {
                 return;
             }
 
             tree.ProcessFrame -= Poll;
-            if (GodotObject.IsInstanceValid(actor) && actor.Entity.IsAlive)
+            if (ChizuruAnimationCoordinator.Live(actor) && NCombatRoom.Instance?.GetCreatureNode(actor.Entity) == actor)
             {
                 actor.SetAnimationTrigger("Victory");
             }

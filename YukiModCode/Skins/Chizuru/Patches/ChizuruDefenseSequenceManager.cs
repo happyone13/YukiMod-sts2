@@ -15,50 +15,32 @@ namespace chizuruCharacter.chizuruCharacterCode.Patches;
 /// </summary>
 public static class ChizuruDefenseSequenceManager
 {
-    public static bool IsInSequence => _currentSequence != null;
-    private static readonly object ManagerLock = new();
-    private static DefenseSequence? _currentSequence;
+    public static bool IsInSequence => ChizuruAnimationCoordinator.Active.Any(actor => actor.Defense != null);
     private const int SequenceTimeoutMs = 8000;
 
     public static void CancelAndReset()
     {
-        DefenseSequence? seq;
-        lock (ManagerLock)
-        {
-            seq = _currentSequence;
-            _currentSequence = null;
-        }
-        seq?.Cancel();
+        foreach (var actor in ChizuruAnimationCoordinator.Active.ToArray())
+            actor.Defense?.Cancel();
     }
 
     public static async Task TriggerDefenseAndWaitAsync(NCreature casterNode)
     {
-        var now = DateTime.Now;
+        var actor = ChizuruAnimationCoordinator.For(casterNode);
+        if (actor == null) return;
         Task waitTask;
-
-        lock (ManagerLock)
+        if (actor.Defense is { } current && (DateTime.Now - current.LastDefenseTime).TotalMilliseconds < SequenceTimeoutMs &&
+            current.TryAddHit(out var addedTask))
         {
-            if (_currentSequence != null)
-            {
-                var elapsed = (now - _currentSequence.LastDefenseTime).TotalMilliseconds;
-                if (elapsed < SequenceTimeoutMs && _currentSequence.TryAddHit(out var addedTask))
-                {
-                    waitTask = addedTask;
-                }
-                else
-                {
-                    _currentSequence.Cancel();
-                    var created = new DefenseSequence(casterNode);
-                    _currentSequence = created;
-                    waitTask = created.GetHitTask(0);
-                }
-            }
-            else
-            {
-                var created = new DefenseSequence(casterNode);
-                _currentSequence = created;
-                waitTask = created.GetHitTask(0);
-            }
+            waitTask = addedTask;
+        }
+        else
+        {
+            actor.Defense?.Cancel();
+            var created = new DefenseSequence(casterNode);
+            actor.Defense = created;
+            waitTask = created.GetHitTask(0);
+            created.Start();
         }
 
         await ChizuruAttackSequenceManager.WaitWithSafetyTimeoutAsync(waitTask, "[ChizuruDefenseSequenceManager]");
@@ -82,7 +64,7 @@ public static class ChizuruDefenseSequenceManager
         void RequestEnd();
     }
 
-    private class DefenseSequence : IDefenseSequenceState
+    internal sealed class DefenseSequence : IDefenseSequenceState
     {
         private readonly NCreature _casterNode;
         private bool _isCancelled;
@@ -105,8 +87,9 @@ public static class ChizuruDefenseSequenceManager
             _casterNode = casterNode;
             LastDefenseTime = DateTime.Now;
             _hitCompletionSources.Add(new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously));
-            _ = PlayDefenseSequenceAsync();
         }
+
+        internal void Start() => _ = PlayDefenseSequenceAsync();
 
         public bool TryAddHit(out Task hitTask)
         {
@@ -172,11 +155,8 @@ public static class ChizuruDefenseSequenceManager
                 CompleteAllPendingLocked();
             }
 
-            lock (ManagerLock)
-            {
-                if (_currentSequence == this)
-                    _currentSequence = null;
-            }
+            if (ChizuruAnimationCoordinator.Find(_casterNode) is { } actor && actor.Defense == this)
+                actor.Defense = null;
         }
 
         private async Task PlayDefenseSequenceAsync()
@@ -287,11 +267,8 @@ public static class ChizuruDefenseSequenceManager
                 return;
             }
 
-            lock (ManagerLock)
-            {
-                if (_currentSequence == this)
-                    _currentSequence = null;
-            }
+            if (ChizuruAnimationCoordinator.Find(_casterNode) is { } actor && actor.Defense == this)
+                actor.Defense = null;
         }
     }
 }

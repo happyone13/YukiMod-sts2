@@ -1,478 +1,231 @@
 using chizuruCharacter.chizuruCharacterCode.Patches;
 using chizuruCharacter.chizuruCharacterCode.Timeline;
 using cznlib.CombatMotion;
+using cznlib.Presentation;
 using Godot;
+using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Nodes.Combat;
+using MegaCrit.Sts2.Core.Nodes.Rooms;
 using MegaCrit.Sts2.Core.Runs;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace chizuruCharacter.chizuruCharacterCode.Services;
 
-/// <summary>
-/// 千鹤角色动画协调器。
-/// 
-/// 统一管理攻击/Skill 动画锁 + 收尾阶段。
-/// 
-/// 核心机制：
-/// - 全局动画锁确保同一时间只有一个动画系统控制 Spine
-/// - 每个时间轴方法只负责"准备→播放→释放锁"，不包含收尾
-/// - 释放锁后，Coordinator 检查是否有卡牌在排队
-/// - 如果没有排队卡牌 → 触发统一收尾
-/// - 如果有排队卡牌 → 跳过收尾，下一张牌直接开始
-/// 
-/// 衔接优化：
-/// - 攻击→Skill 衔接：Skill 跳过准备阶段（PreviousAnimationType == Attack）
-/// - Skill→攻击/Skill 衔接：跳过收尾，由队列检测自动处理
-/// </summary>
+/// <summary>One animation owner per combat node. All transitions run on the Godot main thread.</summary>
 public static class ChizuruAnimationCoordinator
 {
-    /// <summary>
-    /// 当前正在执行的动画类型
-    /// </summary>
-    public enum AnimationType
+    public enum AnimationType { None, Attack, Skill }
+    public enum FinishingType { None, OffensiveSkill, SelfBuffSkill, Attack }
+
+    private const CznChainCards Chain = CznChainCards.Attack | CznChainCards.Skill | CznChainCards.Power;
+    private static readonly Dictionary<NCreature, Actor> Actors = new(ReferenceEqualityComparer.Instance);
+    internal static IEnumerable<Actor> Active => Actors.Values;
+    internal static Actor? Find(NCreature node) => Actors.GetValueOrDefault(node);
+    internal static bool Live(NCreature? node) => node != null && GodotObject.IsInstanceValid(node) &&
+        node.IsInsideTree() && !node.IsQueuedForDeletion() && node.Entity.IsAlive;
+
+    internal static Actor? For(NCreature node)
     {
-        None,
-        Attack,
-        Skill
+        if (!Live(node)) return null;
+        if (Actors.TryGetValue(node, out var actor)) return actor;
+        actor = new Actor(node);
+        Actors.Add(node, actor);
+        node.TreeExiting += actor.Detach;
+        return actor;
     }
 
-    /// <summary>
-    /// 收尾类型
-    /// </summary>
-    public enum FinishingType
+    internal sealed class Actor(NCreature node)
     {
-        None,           // 不需要收尾
-        OffensiveSkill, // 对敌 Skill 收尾（b_idle_to_idle VFX only）
-        SelfBuffSkill,  // 自buff Skill 收尾（target VFX + b_idle_to_idle VFX）
-        Attack          // 攻击收尾（返回原位+烟雾 + b_idle_to_idle VFX）
-    }
+        internal NCreature Node => node;
+        internal readonly CznPresentationLock Gate = new();
+        internal readonly CznAttackSession Finishing = new(Chain);
+        internal ActionHandle? Current;
+        internal ActionHandle? Last;
+        internal AnimationType Previous;
+        internal ChizuruAttackSequenceManager.AttackSequence? Attack;
+        internal ChizuruAllEnemiesSequenceManager.AllEnemiesSequence? Area;
+        internal ChizuruSkillSequenceManager.SkillSequence? Skill;
+        internal ChizuruDefenseSequenceManager.DefenseSequence? Defense;
+        internal readonly ChizuruGenericAttackPatch.AttackData Data = new();
+        internal bool Attached => Find(node) == this && Live(node);
 
-    private static AnimationType _currentAnimation = AnimationType.None;
-    private static TaskCompletionSource? _animationCompletion;
-    private static readonly object _lock = new();
-
-    // 上一个完成的动画类型（由 EndAttack/EndSkill 设置）
-    private static AnimationType _previousAnimationType = AnimationType.None;
-
-    // skipReadyPhase 标志：攻击→Skill 衔接时，Skill 跳过准备阶段
-    private static bool _skipReadyPhase;
-
-    // 统一收尾相关
-    private static FinishingType _pendingFinishingType = FinishingType.None;
-    private static WeakRef? _finishingCasterNodeRef;
-    // One pending return follows the coordinator's single animation lock.
-    private static readonly CznAttackSession Finishing = new(CznChainCards.Attack | CznChainCards.Skill | CznChainCards.Power);
-    private static bool _finishingInProgress;
-    private static bool _finishingCancelled; // 收尾被取消标志
-
-    /// <summary>
-    /// 收尾是否被取消。由 SkillAnimator 的收尾方法在每个 await 点检查。
-    /// 当新动画开始时（BeginAttack/BeginSkill），此标志被设为 true。
-    /// </summary>
-    public static bool IsFinishingCancelled
-    {
-        get { lock (_lock) { return _finishingCancelled; } }
-    }
-
-    /// <summary>
-    /// 上一个完成的动画类型
-    /// </summary>
-    public static AnimationType PreviousAnimationType
-    {
-        get { lock (_lock) { return _previousAnimationType; } }
-    }
-
-    /// <summary>
-    /// 读取并重置 skipReadyPhase 标志。
-    /// 攻击→Skill 衔接时为 true，Skill 应跳过 idle_to_b_idle + ready 阶段。
-    /// </summary>
-    public static bool ConsumeSkipReadyPhase()
-    {
-        lock (_lock)
+        internal void CancelSequences()
         {
-            var val = _skipReadyPhase;
-            _skipReadyPhase = false;
-            return val;
+            Attack?.Cancel();
+            Area?.Cancel();
+            Skill?.Cancel();
+            Defense?.Cancel();
+            Data.Reset();
+        }
+
+        internal void Reset()
+        {
+            Gate.Reset();
+            Finishing.Cancel();
+            Previous = AnimationType.None;
+            var action = Current;
+            Last = Current = null;
+            action?.Release();
+        }
+
+        internal void Detach()
+        {
+            if (Find(node) != this) return;
+            Actors.Remove(node);
+            if (GodotObject.IsInstanceValid(node)) node.TreeExiting -= Detach;
+            Reset();
+            CancelSequences();
         }
     }
 
-    /// <summary>
-    /// 检查本机玩家可续接的牌。实际动画收尾按施法者的 NetId 判断。
-    /// </summary>
-    public static async Task<bool> HasAnyCardInQueueAsync()
+    internal sealed class ActionHandle(Actor actor, AnimationType type, CznActionLease lease)
     {
-        ulong? owner = RunManager.Instance?.NetService?.NetId;
-        bool result = Finishing.CanChain(GetQueuedAction(owner));
-        if (!result)
+        private readonly TaskCompletionSource _done = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal Task Done => _done.Task;
+        internal AnimationType Type => type;
+        internal bool SkipReadyPhase { get; } = type == AnimationType.Skill && actor.Previous == AnimationType.Attack;
+        internal bool IsCurrent => actor.Current == this && lease.IsCurrent && actor.Attached;
+        internal bool IsLatest => actor.Last == this && actor.Attached;
+        internal void Release()
         {
-            // 二次检查：等待 100ms 后再检查一次，覆盖"稍有延迟"的连续出牌场景
-            await Task.Delay(100);
-            result = Finishing.CanChain(GetQueuedAction(owner));
+            lease.Dispose();
+            _done.TrySetResult();
         }
-        return result;
+
+        internal void End(FinishingType finishing = FinishingType.None)
+        {
+            if (actor.Current != this) return;
+            actor.Current = null;
+            actor.Previous = finishing == FinishingType.None ? AnimationType.None : type;
+            Release();
+            if (finishing != FinishingType.None && actor.Attached)
+                _ = FinishAsync(actor, finishing);
+        }
+    }
+
+    internal static async Task<ActionHandle?> BeginAsync(NCreature node, AnimationType type, Func<bool>? cancelled = null)
+    {
+        if (cancelled?.Invoke() == true) return null;
+        var actor = For(node);
+        if (actor == null) return null;
+        while (actor.Current is { } previous)
+        {
+            try { await previous.Done.WaitAsync(TimeSpan.FromSeconds(8)); }
+            catch (TimeoutException)
+            {
+                if (actor.Current != previous)
+                {
+                    if (!actor.Attached) return null;
+                    continue;
+                }
+                if (cancelled?.Invoke() == true) return null;
+                GD.PrintErr("[Chizuru] Animation timed out, releasing this actor only.");
+                actor.Reset();
+            }
+            if (!actor.Attached || cancelled?.Invoke() == true) return null;
+        }
+        if (cancelled?.Invoke() == true) return null;
+        var lease = actor.Gate.TryAcquire(CznPresentationStage.Action);
+        if (lease == null) return null;
+        actor.Finishing.Cancel();
+        return actor.Last = actor.Current = new ActionHandle(actor, type, lease);
+    }
+
+    private static async Task FinishAsync(Actor actor, FinishingType type)
+    {
+        var session = actor.Finishing;
+        int id = session.Begin();
+        bool Current() => session.IsCurrent(id) && actor.Attached;
+        try
+        {
+            await Task.Delay(50);
+            if (!Current()) return;
+            var owner = actor.Node.Entity.Player?.NetId;
+            if (!await session.TryBeginReturnAsync(id, 0.35f, 0.05f, Current,
+                    () => GetQueuedAction(owner), seconds => Task.Delay(TimeSpan.FromSeconds(seconds))) || !Current()) return;
+            actor.Previous = AnimationType.None;
+            await ChizuruSkillAnimator.FinishAsync(actor.Node, type == FinishingType.SelfBuffSkill, Current);
+        }
+        catch (Exception ex) { GD.PrintErr($"[Chizuru] Finish failed: {ex.Message}"); }
+        finally { session.TryFinish(id); }
+    }
+
+    internal static bool HasQueuedFollowUp(NCreature node, AnimationType type)
+    {
+        if (!Live(node)) return false;
+        var next = GetQueuedAction(node.Entity.Player?.NetId);
+        return type == AnimationType.Attack ? next == CznQueuedActionKind.LocalAttack :
+            type == AnimationType.Skill && next == CznQueuedActionKind.LocalSkill;
     }
 
     private static CznQueuedActionKind GetQueuedAction(ulong? owner)
     {
         try
         {
-            var manager = RunManager.Instance;
-            var actionQueueSet = manager?.ActionQueueSet;
-            if (actionQueueSet == null || actionQueueSet.IsEmpty) return CznQueuedActionKind.None;
-
-            return CznCombatQueue.ClassifyReady(actionQueueSet.GetReadyAction(), owner);
+            var queue = RunManager.Instance?.ActionQueueSet;
+            return queue == null || queue.IsEmpty ? CznQueuedActionKind.None : CznCombatQueue.ClassifyReady(queue.GetReadyAction(), owner);
         }
         catch (Exception ex)
         {
-            GD.PrintErr($"[ChizuruAnimationCoordinator] HasAnyCardInQueue error: {ex.Message}");
+            GD.PrintErr($"[Chizuru] Queue read failed: {ex.Message}");
             return CznQueuedActionKind.Unknown;
         }
     }
 
-    /// <summary>
-    /// 检查是否正在播放攻击动画
-    /// </summary>
-    public static bool IsAttackPlaying
-    {
-        get
-        {
-            lock (_lock)
-            {
-                return _currentAnimation == AnimationType.Attack;
-            }
-        }
-    }
+    internal static bool IsPlaying(NCreature node) => Find(node)?.Current != null || UxTimeline.IsPlaying(node);
 
-    /// <summary>
-    /// 检查是否正在播放 Skill 动画
-    /// </summary>
-    public static bool IsSkillPlaying
-    {
-        get
-        {
-            lock (_lock)
-            {
-                return _currentAnimation == AnimationType.Skill;
-            }
-        }
-    }
-
-    /// <summary>
-    /// 等待当前动画播放完毕（如果有）。
-    /// </summary>
-    public static async Task WaitForCurrentAnimationAsync()
-    {
-        Task? waitTask;
-        lock (_lock)
-        {
-            if (_currentAnimation == AnimationType.None || _animationCompletion == null)
-            {
-                return;
-            }
-            waitTask = _animationCompletion.Task;
-        }
-
-        if (waitTask != null)
-        {
-            try
-            {
-                await waitTask;
-            }
-            catch (Exception ex)
-            {
-                GD.PrintErr($"[ChizuruAnimationCoordinator] WaitForCurrentAnimation error: {ex.Message}");
-            }
-        }
-    }
-
-    /// <summary>
-    /// 开始攻击动画。如果当前正在播放 Skill，会等待 Skill 结束。
-    /// 带有 8 秒超时保护。
-    /// </summary>
-    public static async Task BeginAttackAsync()
-    {
-        const int timeoutMs = 8000;
-        var startTime = DateTime.Now;
-
-        while (true)
-        {
-            Task? waitTask = null;
-            lock (_lock)
-            {
-                if (_currentAnimation == AnimationType.None)
-                {
-                    _currentAnimation = AnimationType.Attack;
-                    cznlib.Runtime.CznBenchmarkRuntime.MarkCombatAction();
-                    _animationCompletion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-
-                    // 取消待执行的收尾（新动画开始，不需要收尾了）
-                    CancelPendingFinishing();
-
-                    return;
-                }
-                waitTask = _animationCompletion?.Task;
-            }
-
-            var elapsed = (DateTime.Now - startTime).TotalMilliseconds;
-            if (elapsed > timeoutMs)
-            {
-                GD.PrintErr($"[ChizuruAnimationCoordinator] BeginAttackAsync timeout ({timeoutMs}ms), forcing release");
-                ForceEndAnimation();
-                continue;
-            }
-
-            if (waitTask != null)
-            {
-                try
-                {
-                    await waitTask.WaitAsync(TimeSpan.FromMilliseconds(1000));
-                }
-                catch (TimeoutException)
-                {
-                }
-            }
-            else
-            {
-                await Task.Delay(1);
-            }
-        }
-    }
-
-    /// <summary>
-    /// 开始 Skill 动画。如果当前正在播放攻击，会等待攻击结束。
-    /// 带有 8 秒超时保护。
-    /// 
-    /// 衔接优化：获取锁后检查 PreviousAnimationType == Attack，
-    /// 如果是则设置 skipReadyPhase 标志。
-    /// </summary>
-    public static async Task BeginSkillAsync()
-    {
-        const int timeoutMs = 8000;
-        var startTime = DateTime.Now;
-
-        while (true)
-        {
-            Task? waitTask = null;
-            lock (_lock)
-            {
-                if (_currentAnimation == AnimationType.None)
-                {
-                    _currentAnimation = AnimationType.Skill;
-                    cznlib.Runtime.CznBenchmarkRuntime.MarkCombatAction();
-                    _animationCompletion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-
-                    // 衔接优化：攻击→Skill，设置 skipReadyPhase
-                    if (_previousAnimationType == AnimationType.Attack)
-                    {
-                        _skipReadyPhase = true;
-                    }
-
-                    // 取消待执行的收尾（新动画开始，不需要收尾了）
-                    CancelPendingFinishing();
-
-                    return;
-                }
-                waitTask = _animationCompletion?.Task;
-            }
-
-            var elapsed = (DateTime.Now - startTime).TotalMilliseconds;
-            if (elapsed > timeoutMs)
-            {
-                GD.PrintErr($"[ChizuruAnimationCoordinator] BeginSkillAsync timeout ({timeoutMs}ms), forcing release");
-                ForceEndAnimation();
-                continue;
-            }
-
-            if (waitTask != null)
-            {
-                try
-                {
-                    await waitTask.WaitAsync(TimeSpan.FromMilliseconds(1000));
-                }
-                catch (TimeoutException)
-                {
-                }
-            }
-            else
-            {
-                await Task.Delay(1);
-            }
-        }
-    }
-
-    /// <summary>
-    /// 标记攻击动画已结束，并设置收尾类型。
-    /// 释放锁后自动检查队列并执行收尾。
-    /// </summary>
-    public static void EndAttack(FinishingType finishingType = FinishingType.Attack, NCreature? casterNode = null)
-    {
-        TaskCompletionSource? completionToRelease = null;
-        lock (_lock)
-        {
-            if (_currentAnimation == AnimationType.Attack)
-            {
-                _currentAnimation = AnimationType.None;
-                _previousAnimationType = AnimationType.Attack;
-                completionToRelease = _animationCompletion;
-                _animationCompletion = null;
-            }
-        }
-        completionToRelease?.TrySetResult();
-
-        // 设置收尾类型并启动异步收尾
-        if (finishingType != FinishingType.None && casterNode != null)
-        {
-            _pendingFinishingType = finishingType;
-            _finishingCasterNodeRef = GodotObject.WeakRef(casterNode);
-            _ = TryStartFinishingAsync();
-        }
-    }
-
-    /// <summary>
-    /// 标记 Skill 动画已结束，并设置收尾类型。
-    /// 释放锁后自动检查队列并执行收尾。
-    /// </summary>
-    public static void EndSkill(FinishingType finishingType = FinishingType.OffensiveSkill, NCreature? casterNode = null)
-    {
-        TaskCompletionSource? completionToRelease = null;
-        lock (_lock)
-        {
-            if (_currentAnimation == AnimationType.Skill)
-            {
-                _currentAnimation = AnimationType.None;
-                _previousAnimationType = AnimationType.Skill;
-                completionToRelease = _animationCompletion;
-                _animationCompletion = null;
-            }
-        }
-        completionToRelease?.TrySetResult();
-
-        // 设置收尾类型并启动异步收尾
-        if (finishingType != FinishingType.None && casterNode != null)
-        {
-            _pendingFinishingType = finishingType;
-            _finishingCasterNodeRef = GodotObject.WeakRef(casterNode);
-            _ = TryStartFinishingAsync();
-        }
-    }
-
-    /// <summary>
-    /// 强制结束当前动画（用于异常恢复）。重置所有状态。
-    /// </summary>
-    public static void ForceEndAnimation()
-    {
-        TaskCompletionSource? completionToRelease;
-        lock (_lock)
-        {
-            _currentAnimation = AnimationType.None;
-            _previousAnimationType = AnimationType.None;
-            _skipReadyPhase = false;
-            completionToRelease = _animationCompletion;
-            _animationCompletion = null;
-        }
-        completionToRelease?.TrySetResult();
-        CancelPendingFinishing();
-    }
-
-    /// <summary>
-    /// 战斗结束时的清理工作。
-    /// </summary>
     public static void OnCombatEnd()
     {
+        foreach (var actor in Actors.Values.ToArray()) actor.Detach();
         ChizuruCameraShake.StopAllShakes();
-        ChizuruAttackSequenceManager.CancelAndReset();
-        ChizuruAllEnemiesSequenceManager.CancelAndReset();
-        ChizuruSkillSequenceManager.CancelAndReset();
-        ChizuruDefenseSequenceManager.CancelAndReset();
         ChizuruGenericAttackPatch.ResetTransientState();
-        UxTimeline.UxTimelineActive = false;
-        ForceEndAnimation();
+        UxTimeline.ResetOwner();
         ChizuruAttackAnimator.ClearOriginalPositionCache();
+        _legacy = null;
     }
 
-    // ===== 统一收尾 =====
-
-    private static void CancelPendingFinishing()
+    // Keep the original actor-less API for callers controlling the local skin.
+    internal static NCreature? LocalNode => NCombatRoom.Instance?.CreatureNodes.FirstOrDefault(n =>
+        n.Entity.IsPlayer && LocalContext.IsMe(n.Entity));
+    private static Actor? Local => LocalNode is { } node ? Find(node) : null;
+    private static ActionHandle? _legacy;
+    public static bool IsAttackPlaying => Local?.Current?.Type == AnimationType.Attack;
+    public static bool IsSkillPlaying => Local?.Current?.Type == AnimationType.Skill;
+    public static bool IsFinishingCancelled => Local?.Finishing.CurrentId is null or 0;
+    public static AnimationType PreviousAnimationType => Local?.Previous ?? AnimationType.None;
+    public static Task WaitForCurrentAnimationAsync() => Local?.Current?.Done ?? Task.CompletedTask;
+    public static void ForceEndAnimation() => Local?.Reset();
+    public static async Task<bool> HasAnyCardInQueueAsync()
     {
-        _pendingFinishingType = FinishingType.None;
-        _finishingCasterNodeRef = null;
-        Finishing.Cancel();
-        _finishingCancelled = true; // 标记收尾被取消，正在运行的收尾 Task 会检查此标志
+        var owner = RunManager.Instance?.NetService?.NetId;
+        var chain = new CznAttackSession(Chain);
+        if (chain.CanChain(GetQueuedAction(owner))) return true;
+        await Task.Delay(100);
+        return chain.CanChain(GetQueuedAction(owner));
     }
 
-    private static async Task TryStartFinishingAsync()
+    public static Task BeginAttackAsync() => BeginLocalAsync(AnimationType.Attack);
+    public static Task BeginSkillAsync() => BeginLocalAsync(AnimationType.Skill);
+    private static bool _skipReady;
+    private static async Task BeginLocalAsync(AnimationType type)
     {
-        if (_finishingInProgress) return;
-
-        var finishingType = _pendingFinishingType;
-        var casterNodeRef = _finishingCasterNodeRef;
-
-        if (finishingType == FinishingType.None || casterNodeRef == null) return;
-
-        // 延迟收尾策略：等待 50ms，如果期间有新的 BeginAttack/BeginSkill 则取消收尾
-        _finishingCancelled = false;
-        int id = Finishing.Begin();
-        await Task.Delay(50);
-
-        // A newer EndAttack/EndSkill replaces the weak reference, even for the same actor.
-        bool Current() => Finishing.IsCurrent(id) && ReferenceEquals(_finishingCasterNodeRef, casterNodeRef) &&
-            !_finishingCancelled && _currentAnimation == AnimationType.None &&
-            casterNodeRef.GetRef().AsGodotObject() is NCreature n && GodotObject.IsInstanceValid(n) &&
-            n.IsInsideTree() && !n.IsQueuedForDeletion() && n.Entity.IsAlive;
-        if (!Current())
-        {
-            Finishing.TryFinish(id);
-            return;
-        }
-        var casterNode = (NCreature)casterNodeRef.GetRef().AsGodotObject();
-        var owner = casterNode.Entity.Player?.NetId;
-        if (!await Finishing.TryBeginReturnAsync(id, 0.35f, 0.05f, Current,
-                () => GetQueuedAction(owner), seconds => Task.Delay(TimeSpan.FromSeconds(seconds))))
-        {
-            Finishing.TryFinish(id);
-            return;
-        }
-
-        // 清除待执行标记
-        _pendingFinishingType = FinishingType.None;
-        _finishingCasterNodeRef = null;
-
-        _previousAnimationType = AnimationType.None;
-        _finishingInProgress = true;
-        _finishingCancelled = false;
-        try
-        {
-            await PlayFinishingAsync(finishingType, casterNode);
-        }
-        catch (Exception ex)
-        {
-            GD.PrintErr($"[ChizuruAnimationCoordinator] PlayFinishingAsync error: {ex.Message}");
-        }
-        finally
-        {
-            Finishing.TryFinish(id);
-            _finishingInProgress = false;
-            if (_pendingFinishingType != FinishingType.None)
-                _ = TryStartFinishingAsync();
-        }
+        if (LocalNode is not { } node || await BeginAsync(node, type) is not { } handle) return;
+        _legacy = handle;
+        _skipReady = handle.SkipReadyPhase;
     }
-
-    /// <summary>
-    /// 统一收尾动画。根据 FinishingType 委托给 ChizuruSkillAnimator 的对应方法。
-    /// </summary>
-    private static async Task PlayFinishingAsync(FinishingType finishingType, NCreature casterNode)
+    public static bool ConsumeSkipReadyPhase()
     {
-        GD.Print($"[ChizuruAnimationCoordinator] PlayFinishingAsync: type={finishingType}");
-        switch (finishingType)
-        {
-            case FinishingType.OffensiveSkill:
-                await ChizuruSkillAnimator.PlayOffensiveSkillFinishingAsync(casterNode);
-                break;
-            case FinishingType.SelfBuffSkill:
-                await ChizuruSkillAnimator.PlaySelfBuffSkillFinishingAsync(casterNode);
-                break;
-            case FinishingType.Attack:
-                await ChizuruSkillAnimator.PlayAttackFinishingAsync(casterNode);
-                break;
-        }
+        bool skip = _skipReady && _legacy?.IsCurrent == true;
+        _skipReady = false;
+        return skip;
+    }
+    public static void EndAttack(FinishingType finishingType = FinishingType.Attack, NCreature? casterNode = null)
+    {
+        if (_legacy?.Type == AnimationType.Attack) _legacy.End(casterNode == null ? FinishingType.None : finishingType);
+    }
+    public static void EndSkill(FinishingType finishingType = FinishingType.OffensiveSkill, NCreature? casterNode = null)
+    {
+        if (_legacy?.Type == AnimationType.Skill) _legacy.End(casterNode == null ? FinishingType.None : finishingType);
     }
 }

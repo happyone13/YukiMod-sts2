@@ -208,8 +208,7 @@ internal static class ChizuruCharacterHoverEffect
             if (creatureNode == null) return;
 
             // 如果正在播放攻击/技能动画，不触发 hover 动画（避免打断 Skill Spine）
-            if (ChizuruAnimationCoordinator.IsAttackPlaying || ChizuruAnimationCoordinator.IsSkillPlaying
-                || UxTimeline.UxTimelineActive || IsPlayingAttackOrSkillAnimation(creatureNode))
+            if (ChizuruAnimationCoordinator.IsPlaying(creatureNode) || IsPlayingAttackOrSkillAnimation(creatureNode))
             {
                 return;
             }
@@ -238,10 +237,11 @@ internal static class ChizuruCharacterHoverEffect
         else
         {
             ClearSelectVfx();
+            var creatureNode = GetCreatureNode(card);
+            if (creatureNode == null) return;
 
             // 如果 UX 时间线或攻击/技能动画真正在播放，跳过结束动画
-            if (ChizuruAnimationCoordinator.IsAttackPlaying || ChizuruAnimationCoordinator.IsSkillPlaying
-                || UxTimeline.UxTimelineActive)
+            if (ChizuruAnimationCoordinator.IsPlaying(creatureNode))
             {
                 return;
             }
@@ -251,9 +251,6 @@ internal static class ChizuruCharacterHoverEffect
             {
                 _uxCardPlaying = false;
             }
-
-            var creatureNode = GetCreatureNode(card);
-            if (creatureNode == null) return;
 
             if (IsPlayingAttackOrSkillAnimation(creatureNode))
             {

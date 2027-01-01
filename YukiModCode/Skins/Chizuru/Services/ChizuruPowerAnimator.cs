@@ -81,17 +81,24 @@ public static class ChizuruPowerAnimator
     public static async Task PlayPowerTimelineAsync(NCreature casterNode)
     {
         // 等待任何正在播放的攻击/Skill动画结束，避免 Spine 动画冲突
-        await ChizuruAnimationCoordinator.BeginSkillAsync();
+        var action = await ChizuruAnimationCoordinator.BeginAsync(casterNode, ChizuruAnimationCoordinator.AnimationType.Skill);
+        if (action == null) return;
 
         var room = NCombatRoom.Instance;
         if (room == null)
         {
-            ChizuruAnimationCoordinator.EndSkill();
+            action.End();
             return;
         }
 
         var powerVfxEnabled = ChizuruVfxSettings.IsPowerVfxEnabled;
         var casterPos = casterNode.GlobalPosition;
+        Node? readyF = null;
+        Node? readyB = null;
+        Node? playF = null;
+        Node? playB = null;
+        Node? playInner = null;
+        Color? originalBodyColor = null;
 
         try
         {
@@ -99,13 +106,6 @@ public static class ChizuruPowerAnimator
             _ = ChizuruAudioService.TryPlayPowerVoiceAsync();
 
             PlaySpineAnimation(casterNode, "u3_buff_ready", loop: false);
-
-            Node? readyF = null;
-            Node? readyB = null;
-            Node? playF = null;
-            Node? playB = null;
-            Node? playInner = null;
-            Color? originalBodyColor = null;
 
             if (powerVfxEnabled)
             {
@@ -117,6 +117,7 @@ public static class ChizuruPowerAnimator
 
             // SFX 在 0.29s 后播放
             await Task.Delay((int)(SfxDelay * 1000));
+            if (!action.IsCurrent) return;
             ChizuruAudioService.TryPlaySfx(SfxPowerPath);
 
             // 等待 u3_buff_ready 剩余时间
@@ -124,6 +125,7 @@ public static class ChizuruPowerAnimator
             if (readyRemaining > 0)
             {
                 await Task.Delay((int)(readyRemaining * 1000));
+                if (!action.IsCurrent) return;
             }
 
             // 清理 ready VFX
@@ -131,6 +133,7 @@ public static class ChizuruPowerAnimator
             {
                 QueueFreeVfx(readyF);
                 QueueFreeVfx(readyB);
+                readyF = readyB = null;
             }
 
             // === 阶段 2: u3_buff_play + play VFX + inner VFX + 金黄特效 ===
@@ -145,6 +148,7 @@ public static class ChizuruPowerAnimator
 
                 // 屏幕闪烁在 u3_buff_play 开始 0.20s 后启动（提前到 play_f/b 播放 0.2s 后）
                 await Task.Delay((int)(ScreenFlashDelay * 1000));
+                if (!action.IsCurrent) return;
                 PlayScreenFlash(GoldenScreenFlash);
 
                 // 同步启动人物身体金黄染色（与屏幕闪烁同时）
@@ -155,6 +159,7 @@ public static class ChizuruPowerAnimator
                 if (innerWaitRemaining > 0)
                 {
                     await Task.Delay((int)(innerWaitRemaining * 1000));
+                    if (!action.IsCurrent) return;
                 }
 
                 // inner VFX 在 0.40s 后开始（Y 轴上移 32px）
@@ -164,22 +169,18 @@ public static class ChizuruPowerAnimator
 
                 // 等待 inner VFX 完整播放（0.61s）
                 await Task.Delay((int)(InnerVfxDuration * 1000));
+                if (!action.IsCurrent) return;
 
                 // inner 播放完毕后，金黄特效再持续 0.40s
                 await Task.Delay((int)(GoldenEffectExtraDuration * 1000));
+                if (!action.IsCurrent) return;
 
-                // 清理 play VFX
-                QueueFreeVfx(playF);
-                QueueFreeVfx(playB);
-                QueueFreeVfx(playInner);
-
-                // 恢复人物身体颜色
-                ResetBodyTint(casterNode, originalBodyColor);
             }
             else
             {
                 // VFX 关闭时，只播放 Spine 动画和 SFX，跳过所有 VFX
                 await Task.Delay((int)(U3BuffPlayDuration * 1000));
+                if (!action.IsCurrent) return;
             }
 
             // === 阶段 3: 收尾由 Coordinator 统一管理（b_idle_to_idle + VFX → idle） ===
@@ -188,14 +189,20 @@ public static class ChizuruPowerAnimator
         catch (Exception ex)
         {
             GD.PrintErr($"[chizuruCharacter] Power timeline error: {ex.Message}");
-            // 确保回到安全状态
-            ResetBodyTint(casterNode, null);
         }
         finally
         {
+            QueueFreeVfx(readyF);
+            QueueFreeVfx(readyB);
+            QueueFreeVfx(playF);
+            QueueFreeVfx(playB);
+            QueueFreeVfx(playInner);
+            if (originalBodyColor.HasValue && GodotObject.IsInstanceValid(casterNode) &&
+                (action.IsCurrent || ChizuruAnimationCoordinator.Find(casterNode) == null))
+                ResetBodyTint(casterNode, originalBodyColor);
             // 标记 Power 动画结束（复用 Skill 锁），触发 OffensiveSkill 收尾
             // Power 收尾 = b_idle_to_idle Spine + VFX → idle loop（与对敌 Skill 一样）
-            ChizuruAnimationCoordinator.EndSkill(ChizuruAnimationCoordinator.FinishingType.OffensiveSkill, casterNode);
+            action.End(ChizuruAnimationCoordinator.FinishingType.OffensiveSkill);
         }
     }
 
