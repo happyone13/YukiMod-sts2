@@ -59,6 +59,8 @@ public static class ChizuruAnimationCoordinator
     // 统一收尾相关
     private static FinishingType _pendingFinishingType = FinishingType.None;
     private static WeakRef? _finishingCasterNodeRef;
+    // One pending return follows the coordinator's single animation lock.
+    private static readonly CznAttackSession Finishing = new(CznChainCards.Attack | CznChainCards.Skill | CznChainCards.Power);
     private static bool _finishingInProgress;
     private static bool _finishingCancelled; // 收尾被取消标志
 
@@ -99,31 +101,30 @@ public static class ChizuruAnimationCoordinator
     public static async Task<bool> HasAnyCardInQueueAsync()
     {
         ulong? owner = RunManager.Instance?.NetService?.NetId;
-        bool result = CheckHasCardInQueue(owner);
+        bool result = Finishing.CanChain(GetQueuedAction(owner));
         if (!result)
         {
             // 二次检查：等待 100ms 后再检查一次，覆盖"稍有延迟"的连续出牌场景
             await Task.Delay(100);
-            result = CheckHasCardInQueue(owner);
+            result = Finishing.CanChain(GetQueuedAction(owner));
         }
         return result;
     }
 
-    private static bool CheckHasCardInQueue(ulong? owner)
+    private static CznQueuedActionKind GetQueuedAction(ulong? owner)
     {
         try
         {
             var manager = RunManager.Instance;
             var actionQueueSet = manager?.ActionQueueSet;
-            if (actionQueueSet == null || actionQueueSet.IsEmpty) return false;
+            if (actionQueueSet == null || actionQueueSet.IsEmpty) return CznQueuedActionKind.None;
 
-            return CznCombatQueue.ClassifyReady(actionQueueSet.GetReadyAction(), owner)
-                is CznQueuedActionKind.LocalAttack or CznQueuedActionKind.LocalSkill or CznQueuedActionKind.LocalPower;
+            return CznCombatQueue.ClassifyReady(actionQueueSet.GetReadyAction(), owner);
         }
         catch (Exception ex)
         {
             GD.PrintErr($"[ChizuruAnimationCoordinator] HasAnyCardInQueue error: {ex.Message}");
-            return false;
+            return CznQueuedActionKind.Unknown;
         }
     }
 
@@ -394,6 +395,7 @@ public static class ChizuruAnimationCoordinator
     {
         _pendingFinishingType = FinishingType.None;
         _finishingCasterNodeRef = null;
+        Finishing.Cancel();
         _finishingCancelled = true; // 标记收尾被取消，正在运行的收尾 Task 会检查此标志
     }
 
@@ -408,19 +410,27 @@ public static class ChizuruAnimationCoordinator
 
         // 延迟收尾策略：等待 50ms，如果期间有新的 BeginAttack/BeginSkill 则取消收尾
         _finishingCancelled = false;
+        int id = Finishing.Begin();
         await Task.Delay(50);
 
         // A newer EndAttack/EndSkill replaces the weak reference, even for the same actor.
-        bool Current() => ReferenceEquals(_finishingCasterNodeRef, casterNodeRef) &&
+        bool Current() => Finishing.IsCurrent(id) && ReferenceEquals(_finishingCasterNodeRef, casterNodeRef) &&
             !_finishingCancelled && _currentAnimation == AnimationType.None &&
             casterNodeRef.GetRef().AsGodotObject() is NCreature n && GodotObject.IsInstanceValid(n) &&
             n.IsInsideTree() && !n.IsQueuedForDeletion() && n.Entity.IsAlive;
-        if (!Current()) return;
+        if (!Current())
+        {
+            Finishing.TryFinish(id);
+            return;
+        }
         var casterNode = (NCreature)casterNodeRef.GetRef().AsGodotObject();
         var owner = casterNode.Entity.Player?.NetId;
-        if (!await CznCombatMotion.WaitForReturnAsync(0.35f, 0.05f, Current,
-                () => CheckHasCardInQueue(owner), seconds => Task.Delay(TimeSpan.FromSeconds(seconds))))
+        if (!await Finishing.TryBeginReturnAsync(id, 0.35f, 0.05f, Current,
+                () => GetQueuedAction(owner), seconds => Task.Delay(TimeSpan.FromSeconds(seconds))))
+        {
+            Finishing.TryFinish(id);
             return;
+        }
 
         // 清除待执行标记
         _pendingFinishingType = FinishingType.None;
@@ -439,6 +449,7 @@ public static class ChizuruAnimationCoordinator
         }
         finally
         {
+            Finishing.TryFinish(id);
             _finishingInProgress = false;
             if (_pendingFinishingType != FinishingType.None)
                 _ = TryStartFinishingAsync();

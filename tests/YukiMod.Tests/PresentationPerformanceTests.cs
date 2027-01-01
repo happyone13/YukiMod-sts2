@@ -269,15 +269,16 @@ public sealed class PresentationPerformanceTests : CombatTestSuite
         using var packed = new PackedScene();
         using var template = new Node2D { Scale = new Vector2(1.5f, 2) };
         Assert.Equal(Error.Ok, packed.Pack(template));
-        var pool = typeof(CharacterModel).Assembly.GetType(VfxNamespace + ".OneShotVfxPool", true)!;
+        var pool = AppDomain.CurrentDomain.GetAssemblies().Single(a => a.GetName().Name == "cznlib")
+            .GetType("cznlib.Runtime.CznOneShotVfxPool", true)!;
         object Rent() => pool.GetMethod("Rent", Internal)!.Invoke(null, [parent, "test", packed])!;
         Node2D Root(object lease) => (Node2D)lease.GetType().GetField("Root", Internal)!.GetValue(lease)!;
-        int Generation(object lease) => (int)lease.GetType().GetProperty("Generation", Internal)!.GetValue(lease)!;
-        void Return(object lease, int generation) => lease.GetType().GetMethod("Return", Internal)!.Invoke(lease, [generation]);
+        long Generation(object lease) => (long)lease.GetType().GetProperty("Generation", Internal)!.GetValue(lease)!;
+        void Return(object lease, long generation) => lease.GetType().GetMethod("Return", Internal)!.Invoke(lease, [generation]);
         try
         {
             object first = Rent(), second = Rent(), third = Rent();
-            int old = Generation(first);
+            long old = Generation(first);
             Root(first).Scale = Vector2.One * 10;
             Root(first).Rotation = 1.5f;
             Root(first).Modulate = new Color(1, 1, 1, 0.001f);

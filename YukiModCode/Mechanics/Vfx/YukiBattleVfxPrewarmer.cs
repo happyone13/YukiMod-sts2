@@ -86,7 +86,7 @@ public static class YukiBattleVfxPrewarmer
                     continue;
                 }
 
-                int instanceGeneration = instance.Generation;
+                long instanceGeneration = instance.Generation;
                 try
                 {
                     if (instance.Spines.Count > 0)

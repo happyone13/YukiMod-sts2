@@ -1,4 +1,6 @@
 using System.Runtime.CompilerServices;
+using Godot;
+using YukiMod.YukiModCode.Mechanics.Animation;
 using MegaCrit.Sts2.Core.Models.Monsters;
 using TestTheSpire;
 using Xunit;
@@ -16,6 +18,26 @@ public sealed class AnimationGenerationGuardTests : CombatTestSuite
             .Player<YukiCharacter>()
             .AddEnemy<BigDummy>()
             .WithSeed("yukimod-animation-generation-guards");
+    }
+
+    [Fact]
+    public async Task Room_exit_discards_deferred_victory_without_blocking_the_next_room()
+    {
+        await Play(await AddToHand<DefendYuki>());
+        var actor = Player.Creature;
+        int stale = 0, current = 0;
+        YukiVictoryAnimCoordinator.MarkTeleportStart(actor);
+        YukiVictoryAnimCoordinator.PlayOrDeferVictory(actor, () => stale++);
+        Assert.Equal(0, stale);
+        YukiVictoryAnimCoordinator.MarkTeleportEnd(actor);
+        typeof(YukiVictoryAnimCoordinator).GetMethod("CancelForRoomExit",
+            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.Invoke(null, [actor]);
+        YukiVictoryAnimCoordinator.PlayOrDeferVictory(actor, () => current++);
+        var tree = (SceneTree)Engine.GetMainLoop();
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        Assert.Equal(0, stale);
+        Assert.Equal(1, current);
     }
 
     [Fact]
@@ -48,14 +70,21 @@ public sealed class AnimationGenerationGuardTests : CombatTestSuite
             CountOccurrences(source, "RaiseAboveCombatants(room, attackerNode, session)") >= 3,
             "Every teleport path must raise Yuki above the combatant layer.");
         Assert.True(
-            CountOccurrences(source, "RestoreLayer(attackerNode,") >= 4,
+            CountOccurrences(source, "RestoreLayer(attackerNode,") >= 3,
             "Every normal, completed, vanilla and chained return path must restore the layer snapshot.");
-        Assert.Contains("session.OriginalSiblingIndex = attackerNode.GetIndex()", source);
-        Assert.Contains("attackerNode.ZIndex = session.OriginalZIndex", source);
+        Assert.Equal(3, CountOccurrences(source, "FinishMelee(attacker, requestId"));
+        Assert.Contains("!session.Chain.TryFinish(requestId)", source);
+        Assert.Contains("DisconnectCompletion(session);", source);
+        Assert.Contains("session.Teleported || session.HasOriginalLayer || session.ReadyTeleportedByEvent", source);
+        Assert.DoesNotContain("pendingOrigin != Vector2.Zero", source);
+        Assert.Contains("if (session.RoomId == id) Invalidate();", source);
+        Assert.Contains("session.OriginalZIndex = model.ZIndex;", source);
+        Assert.Contains("session.OriginalZAsRelative = model.ZAsRelative;", source);
+        Assert.Contains("model.ZIndex = session.OriginalZIndex", source);
 
         int victoryReturn = source.IndexOf("TryReturnToOriginForVictory", StringComparison.Ordinal);
-        int invalidateWatchers = source.IndexOf("session.LastRequestId++;", victoryReturn, StringComparison.Ordinal);
-        int restorePosition = source.IndexOf("attackerNode.GlobalPosition = origin;", invalidateWatchers, StringComparison.Ordinal);
+        int invalidateWatchers = source.IndexOf("session.Chain.Cancel();", victoryReturn, StringComparison.Ordinal);
+        int restorePosition = source.IndexOf("GetModelRoot(attackerNode).GlobalPosition = origin;", invalidateWatchers, StringComparison.Ordinal);
         int releaseVictory = source.IndexOf("YukiVictoryAnimCoordinator.MarkTeleportEnd(attacker);", restorePosition, StringComparison.Ordinal);
         Assert.True(victoryReturn >= 0);
         Assert.True(invalidateWatchers > victoryReturn);

@@ -69,11 +69,11 @@ public static class ChaosOneShotVfx
         if (scene == null)
             return;
 
-        OneShotVfxPool.Lease? lease = null;
-        int generation = 0;
+        CznOneShotVfxPool.Lease? lease = null;
+        long generation = 0;
         try
         {
-            lease = OneShotVfxPool.Rent(parent, scenePath, scene);
+            lease = CznOneShotVfxPool.Rent(parent, scenePath, scene);
             generation = lease.Generation;
             lease.Root.GlobalPosition = globalPos;
             lease.Root.Rotation += rotationDelta;
@@ -110,7 +110,7 @@ public static class ChaosOneShotVfx
                     if (--remaining == 0)
                         lease.Return(generation);
                 }
-                lease.Connect(pair.Node, pair.Sprite,
+                lease.Connect(generation, pair.Node, pair.Sprite,
                     Callable.From<GodotObject, GodotObject, GodotObject>((_, _, _) => Complete()));
                 try
                 {
@@ -129,13 +129,13 @@ public static class ChaosOneShotVfx
         }
     }
 
-    internal static OneShotVfxPool.Lease? WarmInstance(string scenePath, Node parent, float warmAlpha)
+    internal static CznOneShotVfxPool.Lease? WarmInstance(string scenePath, Node parent, float warmAlpha)
     {
         var scene = GetOrLoadScene(scenePath);
         if (scene == null)
             return null;
-        var lease = OneShotVfxPool.Rent(parent, scenePath, scene);
-        int generation = lease.Generation;
+        var lease = CznOneShotVfxPool.Rent(parent, scenePath, scene);
+        long generation = lease.Generation;
         try
         {
             lease.Root.Modulate = new Color(1f, 1f, 1f, warmAlpha);

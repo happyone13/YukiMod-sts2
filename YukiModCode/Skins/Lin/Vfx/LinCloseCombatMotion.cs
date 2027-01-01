@@ -11,14 +11,17 @@ internal sealed class LinCloseCombatMotion(LinCreatureVisuals visuals)
 {
     private const double FadeSeconds = 0.08;
     private object? _owner;
-    private int _generation;
+    private readonly CznAttackSession _chain = new();
     private readonly CznCombatMotion _motion = new();
 
     internal async Task<bool> Move(NCombatRoom room, NCreature actor, object owner, Func<bool> isCurrent,
         Vector2 destination, double duration, bool returning = false, bool mirrorX = false)
     {
-        if (!GodotObject.IsInstanceValid(actor) || !actor.Entity.IsAlive ||
-            !ReferenceEquals(actor.Visuals, visuals) || !isCurrent())
+        bool ValidActor() => ReferenceEquals(NCombatRoom.Instance, room) && GodotObject.IsInstanceValid(room) &&
+            room.IsInsideTree() && !room.IsQueuedForDeletion() && GodotObject.IsInstanceValid(actor) &&
+            actor.IsInsideTree() && !actor.IsQueuedForDeletion() && actor.Entity.IsAlive &&
+            ReferenceEquals(actor.Visuals, visuals) && isCurrent();
+        if (!ValidActor())
             return false;
 
         CancelCurrent();
@@ -31,14 +34,13 @@ internal sealed class LinCloseCombatMotion(LinCreatureVisuals visuals)
         LinTrace.Info("motion.start",
             $"actor={actor.Entity.Name} returning={returning} from=({position.X:F1},{position.Y:F1}) " +
             $"to=({destination.X:F1},{destination.Y:F1}) duration_s={duration:F3}");
-        int generation = ++_generation;
+        int generation = _chain.Begin();
         _owner = owner;
         try
         {
             LinSingleAttack.SpawnStepEffect(room, returning ? "target_move" : "player_move",
                 visuals.GlobalPosition, mirrorX);
-            bool Current() => GodotObject.IsInstanceValid(actor) && actor.Entity.IsAlive &&
-                ReferenceEquals(actor.Visuals, visuals) && ReferenceEquals(_owner, owner) && isCurrent();
+            bool Current() => _chain.IsCurrent(generation) && ReferenceEquals(_owner, owner) && ValidActor();
             var arrived = await _motion.BlinkAsync(visuals, visuals.GetCurrentBody(), destination,
                 duration, FadeSeconds, Current,
                 () => LinSingleAttack.SpawnStepEffect(room, returning ? "player_arrive" : "target_arrive",
@@ -51,7 +53,7 @@ internal sealed class LinCloseCombatMotion(LinCreatureVisuals visuals)
         }
         finally
         {
-            if (ReferenceEquals(_owner, owner) && _generation == generation)
+            if (ReferenceEquals(_owner, owner) && _chain.TryFinish(generation))
                 _owner = null;
         }
     }
@@ -64,6 +66,7 @@ internal sealed class LinCloseCombatMotion(LinCreatureVisuals visuals)
 
     internal void CancelCurrent()
     {
+        _chain.Cancel();
         _motion.Cancel();
         _owner = null;
     }

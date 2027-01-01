@@ -31,44 +31,23 @@ public static class YukiVictoryAnimCoordinator
 		}
 	}
 
+	internal static void CancelForRoomExit(Creature creature) => States.Remove(creature);
+
 	public static void MarkTeleportEnd(Creature creature)
 	{
-		if (creature == null)
-		{
-			return;
-		}
+		if (creature == null || !States.TryGetValue(creature, out State? state)) return;
+		state.TeleportActive = false;
+		var pending = state.PendingVictory;
+		state.PendingVictory = null;
+		if (pending == null) return;
 
-		Action? pending = null;
-		try
+		void PlayIfCurrent()
 		{
-			if (States.TryGetValue(creature, out State? s) && s != null)
-			{
-				s.TeleportActive = false;
-				pending = s.PendingVictory;
-				s.PendingVictory = null;
-			}
+			if (States.TryGetValue(creature, out var current) && ReferenceEquals(current, state) && !current.TeleportActive)
+				pending();
 		}
-		catch
-		{
-		}
-
-		if (pending != null)
-		{
-			try
-			{
-				Callable.From(pending).CallDeferred();
-			}
-			catch
-			{
-				try
-				{
-					pending();
-				}
-				catch
-				{
-				}
-			}
-		}
+		try { Callable.From(PlayIfCurrent).CallDeferred(); }
+		catch { PlayIfCurrent(); }
 	}
 
 	public static void PlayOrDeferVictory(Creature creature, Action playVictory)
