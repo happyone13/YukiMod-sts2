@@ -1,26 +1,12 @@
-using HarmonyLib;
 using MegaCrit.Sts2.Core.Animation;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
-using MegaCrit.Sts2.Core.Models;
 using lin.Characters;
 using lin.Vfx;
 
 namespace lin.Patches;
 
-[HarmonyPatch(typeof(CharacterModel), nameof(CharacterModel.GenerateAnimator))]
 internal static class LinAnimatorPatch
 {
-    private static bool Prefix(CharacterModel __instance, MegaSprite controller, ref CreatureAnimator __result)
-    {
-        if (!LinSkin.IsLinCharacter(__instance))
-        {
-            return true;
-        }
-
-        __result = CreateAnimator(controller);
-        return false;
-    }
-
     internal static CreatureAnimator CreateAnimator(MegaSprite controller)
     {
 

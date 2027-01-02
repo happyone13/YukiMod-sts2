@@ -25,8 +25,14 @@ namespace YukiMod.Tests;
 public sealed class SkinStageTests : CombatTestSuite
 {
     private static NCombatRoom? _room;
-    protected override void ConfigureBattle(CombatTestBattleBuilder battle) => battle
-        .Player<YukiCharacter>().AddEnemy<BigDummy>().WithSeed("skin-stage");
+    // The test runner discovers suites before starting a run. For an isolated skin-order
+    // run select Lin here, via the same registry entry point as the character picker.
+    private static bool CheckLin => System.Environment.GetEnvironmentVariable("CZN_TEST_LIN") == "1";
+    protected override void ConfigureBattle(CombatTestBattleBuilder battle)
+    {
+        if (CheckLin) YukiSkinRegistry.SetSelectedSkin("lin", persist: false);
+        battle.Player<YukiCharacter>().AddEnemy<BigDummy>().WithSeed("skin-stage");
+    }
 
     private static bool RoomInstance(ref NCombatRoom? __result)
     {
@@ -59,8 +65,8 @@ public sealed class SkinStageTests : CombatTestSuite
     [InlineData("Fast")]
     [InlineData("Instant")]
     [InlineData("DirectU3")]
-    public Task Default_attacks_play_once_and_restore_after_U2_and_U3(string mode) =>
-        RunStage("default", "combo", mode);
+    public Task Equipped_skin_attacks_and_recovery(string mode) =>
+        RunStage(CheckLin ? "lin" : "default", "combo", mode);
 
     [Theory]
     [InlineData("chizuru", "ux", "busy")]
@@ -117,8 +123,15 @@ public sealed class SkinStageTests : CombatTestSuite
             prefs.FastMode = mode == "instant" ? FastModeType.Instant : FastModeType.Normal;
             YukiModSharedSettings.SetCombatEffectsEnabled(true, persist: false);
             YukiModSharedSettings.SetVoiceVolume(0, persist: false);
-            var actor = CreateCreature(Player.Creature, skin?.VisualsPath ?? ((YukiCharacter)Player.Character).CustomVisualsPath!, 310);
-            var enemy = CreateCreature(EnemyAt(0), ((YukiCharacter)Player.Character).CustomVisualsPath!, 965);
+            var selected = ((YukiCharacter)Player.Character).CustomVisualsPath!;
+            if (kind == "combo" && CheckLin)
+            {
+                GD.Print($"[LinOrder] active={YukiSkinRegistry.ActiveSkin.Id} path={selected}");
+                Assert.Equal("lin", YukiSkinRegistry.ActiveSkin.Id);
+                Assert.Equal("res://YukiMod/skins/lin/scenes/characters/lin_character.tscn", selected);
+            }
+            var actor = CreateCreature(Player.Creature, skin?.VisualsPath ?? selected, 310);
+            var enemy = CreateCreature(EnemyAt(0), selected, 965);
             harmony.Patch(AccessTools.PropertyGetter(typeof(NCombatRoom), "Instance"),
                 prefix: new HarmonyMethod(typeof(SkinStageTests), nameof(RoomInstance)));
             Assert.Same(room, NCombatRoom.Instance);
@@ -129,7 +142,8 @@ public sealed class SkinStageTests : CombatTestSuite
                 prefs.FastMode = mode == "DirectU3" ? FastModeType.Fast : Enum.Parse<FastModeType>(mode);
                 harmony.Patch(AccessTools.Method(typeof(Cmd), nameof(Cmd.CustomScaledWait)),
                     prefix: new HarmonyMethod(typeof(SkinStageTests), nameof(WaitOnSceneClock)));
-                await RunCombo(actor, tree, mode);
+                if (CheckLin) await RunLinCombo(actor, tree, mode);
+                else await RunCombo(actor, tree, mode);
                 return;
             }
             var play = kind == "ux" ? skin!.PlayUxAsync : skin!.PlayUgAsync;
@@ -146,6 +160,16 @@ public sealed class SkinStageTests : CombatTestSuite
             if (mode == "busy") Assert.NotNull(blocker);
             using var occupied = mode == "borrowed" ? CznCinematicVisual.TryBorrow(enemy.Visuals, scene) : null;
             if (mode == "borrowed") Assert.NotNull(occupied);
+            if (measure && System.Environment.GetEnvironmentVariable("CZN_TRACE_SPAWNS") == "1")
+            {
+                var assembly = typeof(StrikeYuki).Assembly;
+                var spawn = skinId == "lin"
+                    ? AccessTools.Method(assembly.GetType("lin.Vfx.LinSingleAttack"), "Spawn")
+                    : AccessTools.Method(assembly.GetType("chizuruCharacter.chizuruCharacterCode.Services.ChizuruSkillAnimator"),
+                        "SpawnVfx", [typeof(Node), typeof(string), typeof(PackedScene).MakeByRefType(), typeof(Vector2), typeof(Vector2)]);
+                harmony.Patch(spawn, prefix: new HarmonyMethod(typeof(SkinStageTests), nameof(BeforeSpawn)),
+                    postfix: new HarmonyMethod(typeof(SkinStageTests), nameof(AfterSpawn)));
+            }
             using var sample = measure
                 ? new StageSample(tree, skinId, kind) : null;
             var playback = play(Player.Creature, [EnemyAt(0)], cinematic =>
@@ -153,6 +177,7 @@ public sealed class SkinStageTests : CombatTestSuite
                 hits.Add(cinematic);
                 return Task.CompletedTask;
             });
+            sample?.MarkStart();
             if (mode == "leave")
             {
                 await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
@@ -201,10 +226,16 @@ public sealed class SkinStageTests : CombatTestSuite
             NCreature CreateCreature(Creature entity, string path, float x)
             {
                 var node = GD.Load<PackedScene>("res://scenes/combat/creature.tscn").Instantiate<NCreature>();
-                var visuals = RitsuGodotNodeFactories.CreateFromScenePath<NCreatureVisuals>(path);
+                // Creature.CreateVisuals returns null in TestMode. Use the model factories for
+                // equipped skins. Cinematic tests also need to load non-equipped skins explicitly.
+                var visuals = kind == "combo"
+                    ? entity.Player?.Character.CreateVisuals() ?? entity.Monster!.CreateVisuals()
+                    : RitsuGodotNodeFactories.CreateFromScenePath<NCreatureVisuals>(path);
                 AccessTools.Property(typeof(NCreature), "Entity").SetValue(node, entity);
                 AccessTools.Property(typeof(NCreature), "Visuals").SetValue(node, visuals);
                 scene.AddChild(node);
+                // TestMode does not create the normal hover UI.
+                node.Hitbox.MouseFilter = Control.MouseFilterEnum.Ignore;
                 node.Position = new Vector2(x, 650);
                 ((List<NCreature>)AccessTools.Field(typeof(NCombatRoom), "_creatureNodes").GetValue(room)!).Add(node);
                 return node;
@@ -231,8 +262,80 @@ public sealed class SkinStageTests : CombatTestSuite
         }
     }
 
+    private async Task RunLinCombo(NCreature actor, SceneTree tree, string mode)
+    {
+        var clips = new (string Trigger, string Clip)[]
+        {
+            ("Enter", "enter_play"), ("Idle", "idle"), ("Attack", "attack_ready"),
+            ("LinSinglePlay1", "attack_play1"), ("LinSinglePlay2", "attack_play2"),
+            ("LinSingleRecover", "attack_end"), ("LinDefensePlay", "defense_play"),
+            ("LinU1Play", "u1_attack_play"), ("LinU2Play", "u2_defense_play"),
+            ("LinU3Play", "u3_attack_play"), ("LinUgAttack", "ug_attack_1"),
+            ("LinUxAttack1", "ux_attack_1"), ("LinUxAttack5", "ux_attack_5"),
+            ("Hit", "hit"), ("Cast", "buff_ready"), ("Victory", "victory_ready"), ("Idle", "idle")
+        };
+        var body = actor.Visuals.SpineBody!;
+        var missing = new List<string>();
+        foreach (var (trigger, clip) in clips)
+        {
+            bool exists = body.HasAnimation(clip);
+            actor.SetAnimationTrigger(trigger);
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            using var track = actor.SpineAnimation.GetCurrentTrack();
+            string? current = track?.GetAnimationName();
+            float elapsed = track?.GetTrackTime() ?? 0;
+            if (!exists || current != clip || elapsed <= 0)
+                missing.Add($"{trigger} expected={clip} exists={exists} actual={current} time={elapsed:F3}");
+            if (mode == "Normal" && trigger is "Enter" or "LinSinglePlay1" or "Victory" &&
+                DisplayServer.GetName() != "headless" &&
+                System.Environment.GetEnvironmentVariable("CZN_TEST_SHOTS") is { Length: > 0 } folder)
+            {
+                await tree.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+                using var frame = tree.Root.GetTexture().GetImage();
+                frame.Resize(960, 540);
+                Assert.Equal(Error.Ok, frame.SavePng(Path.Combine(folder, $"lin-{trigger}.png")));
+            }
+        }
+
+        var targets = new List<string>();
+        void Sample()
+        {
+            var clip = actor.SpineAnimation.GetCurrentAnimationName();
+            if (clip != null && targets.LastOrDefault() != clip) targets.Add(clip);
+        }
+        tree.ProcessFrame += Sample;
+        try
+        {
+            var enemy = EnemyAt(0);
+            int before = enemy.CurrentHp;
+            await PlayerCmd.SetEnergy(4m, Player);
+            await Play(await AddToHand<StrikeYuki>(), enemy);
+            if (mode == "DirectU3")
+                await Play(await AddToHand<Yue>(), enemy);
+            await tree.ToSignal(tree.CreateTimer(1.2), SceneTreeTimer.SignalName.Timeout);
+            await Play(await AddToHand<DefendYuki>());
+            await tree.ToSignal(tree.CreateTimer(1.2), SceneTreeTimer.SignalName.Timeout);
+            GD.Print($"[LinOrder] cards={string.Join(',', targets)} damage={before - enemy.CurrentHp} missing={missing.Count}");
+            Assert.Empty(missing);
+            Assert.Equal(mode == "DirectU3" ? 18 : 6, before - enemy.CurrentHp);
+            if (SaveManager.Instance.PrefsSave.FastMode == FastModeType.Instant)
+            {
+                Assert.DoesNotContain(targets, clip => clip.StartsWith("attack_play", StringComparison.Ordinal));
+                return;
+            }
+            Assert.Contains(targets, clip => clip.StartsWith("attack_play", StringComparison.Ordinal));
+            Assert.Contains("defense_play", targets);
+            if (mode == "DirectU3") Assert.Contains("u3_attack_play", targets);
+        }
+        finally { tree.ProcessFrame -= Sample; }
+    }
+
     private async Task RunCombo(NCreature actor, SceneTree tree, string mode)
     {
+        actor.SetAnimationTrigger("Idle");
+        await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        Assert.Equal("b_idle", actor.SpineAnimation.GetCurrentAnimationName());
         var strike = await AddToHand<StrikeYuki>();
         strike.BaseReplayCount = 1;
         var draw = await AddToHand<BaDao>();
@@ -282,6 +385,13 @@ public sealed class SkinStageTests : CombatTestSuite
         finally { tree.ProcessFrame -= Sample; }
     }
 
+    private static void BeforeSpawn(out ulong __state) => __state = Time.GetTicksUsec();
+    private static void AfterSpawn(string path, ulong __state)
+    {
+        double ms = (Time.GetTicksUsec() - __state) / 1000.0;
+        if (ms > 4) GD.Print(FormattableString.Invariant($"[StageSpawn] {Path.GetFileName(path)} {ms:F2}ms"));
+    }
+
     // Local frame data for the rendered fixture only. PNG readback invalidates frame timings.
     private sealed class StageSample : IDisposable
     {
@@ -290,7 +400,11 @@ public sealed class SkinStageTests : CombatTestSuite
         private readonly string _name;
         private readonly int _nodes;
         private readonly double _vram;
+        private readonly ulong _started;
         private ulong _last;
+        private double _startup, _max, _peakAt;
+
+        public void MarkStart() => _startup = (Time.GetTicksUsec() - _started) / 1000.0;
 
         public StageSample(SceneTree tree, string skin, string kind)
         {
@@ -298,7 +412,7 @@ public sealed class SkinStageTests : CombatTestSuite
             _tree = tree;
             _nodes = tree.GetNodeCount();
             _vram = VramMb();
-            _last = Time.GetTicksUsec();
+            _started = _last = Time.GetTicksUsec();
             _tree.ProcessFrame += Measure;
         }
 
@@ -308,6 +422,11 @@ public sealed class SkinStageTests : CombatTestSuite
         {
             ulong now = Time.GetTicksUsec();
             double elapsed = (now - _last) / 1000.0;
+            if (elapsed > _max)
+            {
+                _max = elapsed;
+                _peakAt = (_last - _started) / 1000.0;
+            }
             _last = now;
             _frames.RecordComboFrame(elapsed);
             _frames.RecordFirstCinematicFrame(elapsed);
@@ -317,7 +436,7 @@ public sealed class SkinStageTests : CombatTestSuite
         {
             _tree.ProcessFrame -= Measure;
             var s = _frames.Snapshot();
-            GD.Print(FormattableString.Invariant($"[SkinStage] {_name} frames={s.ComboFrames} p99_ms={s.ComboP99Ms:F2} max_ms={s.FirstCinematicMaxMs:F2} nodes={_nodes}->{_tree.GetNodeCount()} vram_mb={_vram:F1}->{VramMb():F1}"));
+            GD.Print(FormattableString.Invariant($"[SkinStage] {_name} frames={s.ComboFrames} p99_ms={s.ComboP99Ms:F2} max_ms={s.FirstCinematicMaxMs:F2} peak_at_ms={_peakAt:F1} startup_ms={_startup:F2} nodes={_nodes}->{_tree.GetNodeCount()} vram_mb={_vram:F1}->{VramMb():F1}"));
         }
     }
 }

@@ -360,10 +360,15 @@ internal static class LinPresentationWarmup
         }
     }
 
-    internal static T? Get<T>(string path) where T : Resource
+    // The map loader may already own a threaded request. Leave those paths with that loader.
+    internal static cznlib.Warmup.CznScenePrewarmer.Playback Prefetch(IEnumerable<string> paths) =>
+        new(paths.Where(path => !Ready.ContainsKey(path) && !Loading.Contains(path)));
+
+    internal static T? Get<T>(string path, cznlib.Warmup.CznScenePrewarmer.Playback? playback = null) where T : Resource
     {
         if (Ready.TryGetValue(path, out var cached) && cached is T ready)
             return ready;
+        if (playback?.Get<T>(path) is { } staged) return staged;
         if (!Loading.Contains(path) && !ResourceLoader.Exists(path))
             return null;
 

@@ -3,6 +3,7 @@ using Godot;
 using MegaCrit.Sts2.Core.Animation;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
 using MegaCrit.Sts2.Core.Entities.Characters;
+using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Nodes.Combat;
 using STS2RitsuLib.Scaffolding.Characters;
 using STS2RitsuLib.Scaffolding.Godot;
@@ -85,6 +86,11 @@ public class YukiMod : ModCharacterTemplate<YukiModCardPool, YukiModRelicPool, Y
         "vfx/vfx_bloody_impact",
         "vfx/vfx_rock_shatter"
     ];
+
+    // Other skins can repatch CharacterModel.GenerateAnimator after RitsuLib and bypass
+    // its factory. Keep the virtual dispatch local to Yuki and use the same skin hook.
+    public override CreatureAnimator GenerateAnimator(MegaSprite controller, Creature creature) =>
+        SetupCustomCreatureAnimator(controller) ?? base.GenerateAnimator(controller, creature);
 
     protected override CreatureAnimator? SetupCustomCreatureAnimator(MegaSprite controller)
     {

@@ -307,3 +307,13 @@ Yuki 近战瞬移攻击的统一口径是：
 快速模式下，普通打击的收尾可能被拔刀接管。接下来迷惑一击进入 U3 时，若复用了上次普通攻击选中的 `attack_play2`，就会出现 `u3_attack_ready` 接普通挥刀。`MeleeSession.ActiveVariantProfile` 将播放动画和配套前后层特效绑定到同一攻击配置。切进带起跳的配置时要走一次自己的准备动作，保留最初的归位点。瞬间模式直接跳过默认友纪攻击演出，旧动作只可在原房间归位。外部皮肤的自定义处理保持优先。
 
 `SkinStageTests` 在合成战斗容器内打出重放打击、拔刀和迷惑一击。普通和快速模式检查实际 Spine 轨道与回位，另测快速打击直连 U3。瞬间模式要求伤害正常且模型不前移。测试时用场景计时器恢复 TestTheSpire 原本跳过的 `Cmd.CustomScaledWait` 时间，保留原战斗逻辑和角色动画补丁。
+
+## v0.3.9 战斗小人和工坊皮肤同载
+
+在游戏 0.115、RitsuLib 0.6.26 中，友纪先于 `Chaos_XC_fool02` 或 `Chaos_XC_defect07` 0.1.0 加载时，凛场景和 Spine 动画都存在，但 `NCreature` 拿到了原版 7 个通用触发器。原版待机 `idle_loop` 在凛身上不存在。即使打击扣血，模型也可能没有任何活动轨道。工坊友纪 0.2.3 同样可复现，临时可把友纪放在两个皮肤之后。
+
+友纪现通过本类虚方法调用 `SetupCustomCreatureAnimator`，保留 `YukiSkinDefinition.CreateAnimator` 注册和默认动作序列。移除凛对 `CharacterModel.GenerateAnimator` 的全局前缀。无需修改其他模组、角色或存档。
+
+复查时在隔离进程设置 `CZN_TEST_LIN=1`，只运行 `--sts2-test-filter=Equipped_skin`。测试发现阶段通过注册表选择凛，避免绕过局内换肤锁。按加载日志确认实际顺序。普通、快速、瞬间和快速直连各查 17 次触发、当前轨道及其时间。打击接防御应扣 6 点血，打击接月再防御应扣 18 点并播 `u3_attack_play`。瞬间模式只跳过出牌演出。去掉环境变量重启后，同一过滤器验证默认友纪。
+
+凛的地图预热继续负责常驻资源。UG/UX 开场通过 `CznScenePrewarmer.Playback` 提前排入尚未加载的资源，UX 在 `CUTIN` 拍取图。关闭预热时恢复开场取图。千鹤 UG 在前两次挥击期间请求第三段特效。保留命中时刻、贴图缺失处理和演出中断清理。

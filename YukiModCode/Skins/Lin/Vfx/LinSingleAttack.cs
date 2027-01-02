@@ -629,10 +629,11 @@ internal sealed class LinSingleAttack
 
     internal static Node2D? Spawn(CanvasItem parent, string path, Vector2 position, float lifetime,
         float scale = 1, float rotation = 0, bool startSpine = false, int zIndex = 0,
-        Action<Node2D>? configure = null, bool mirrorX = false, bool parentLocal = false)
+        Action<Node2D>? configure = null, bool mirrorX = false, bool parentLocal = false,
+        cznlib.Warmup.CznScenePrewarmer.Playback? playback = null)
     {
         long started = Stopwatch.GetTimestamp();
-        if (LinPresentationWarmup.Get<PackedScene>(path) is not { } scene)
+        if (LinPresentationWarmup.Get<PackedScene>(path, playback) is not { } scene)
         {
             LinTrace.Info("vfx.missing", $"path={path}");
             LinPerformanceDiagnostics.Event("vfx.missing", $"path={path}");

@@ -1,3 +1,4 @@
+using cznlib.Warmup;
 using chizuruCharacter.chizuruCharacterCode.Patches;
 using chizuruCharacter.chizuruCharacterCode.Services;
 using chizuruCharacter.chizuruCharacterCode.Settings;
@@ -143,6 +144,12 @@ public static class DemonHuntTimeline
             var vfxEnabled = ChizuruVfxSettings.IsSingleAttackVfxEnabled;
             var sfxEnabled = ChizuruVfxSettings.IsSfxEnabled;
             
+            // Only this attack needs the heavy third strike. Load it during the first two swings.
+            using var preload = vfxEnabled && _cachedStrongAttack == null
+                ? new CznScenePrewarmer.Playback([VfxStrongAttack, VfxStrongAttackTargetF,
+                    VfxStrongAttackParticles, VfxStrongAttackTargetB, VfxStrongAttackTargetGlow])
+                : null;
+
             // ===== 1. attack_ready + 冲锋烟雾 =====
             ChizuruSkillAnimator.PlaySpineAnimation(casterNode, "attack_ready", loop: false);
             PlayRandomAttackVoice();
@@ -187,7 +194,7 @@ public static class DemonHuntTimeline
             
             // ===== 6. 第三段攻击：u4_all_attack_play =====
             var targetPos3 = GetTargetPositionDynamic(room, targetCreature);
-            await PlayStrongAttackPhaseAsync(room, casterNode, spineSprite, targetPos3, targetCreature, Current, onHit);
+            await PlayStrongAttackPhaseAsync(room, casterNode, spineSprite, targetPos3, targetCreature, Current, preload, onHit);
             if (!Current()) return;
             
             // ===== 7. 返回原位 =====
@@ -309,6 +316,7 @@ public static class DemonHuntTimeline
         Vector2 targetPos,
         Creature? targetCreature,
         Func<bool> current,
+        CznScenePrewarmer.Playback? preload,
         Func<int, Task>? onHit = null)
     {
         var currentPos = spineSprite.GlobalPosition;
@@ -325,6 +333,7 @@ public static class DemonHuntTimeline
             if (vfxEnabled)
             {
                 // 自身 VFX 特效
+                _cachedStrongAttack ??= preload?.Get<PackedScene>(VfxStrongAttack);
                 strongAttackVfx = ChizuruSkillAnimator.SpawnVfx(room, VfxStrongAttack, ref _cachedStrongAttack, currentPos);
                 if (strongAttackVfx != null)
                 {
@@ -332,6 +341,7 @@ public static class DemonHuntTimeline
                 }
 
                 // 粒子特效
+                _cachedStrongAttackParticles ??= preload?.Get<PackedScene>(VfxStrongAttackParticles);
                 particles = ChizuruSkillAnimator.SpawnVfx(room, VfxStrongAttackParticles, ref _cachedStrongAttackParticles, currentPos);
                 if (particles != null)
                 {
@@ -349,8 +359,11 @@ public static class DemonHuntTimeline
             // 目标 VFX 特效
             if (vfxEnabled && targetCreature != null)
             {
+                _cachedStrongAttackTargetB ??= preload?.Get<PackedScene>(VfxStrongAttackTargetB);
                 targetB = ChizuruSkillAnimator.SpawnVfx(room, VfxStrongAttackTargetB, ref _cachedStrongAttackTargetB, targetPos);
+                _cachedStrongAttackTargetF ??= preload?.Get<PackedScene>(VfxStrongAttackTargetF);
                 targetF = ChizuruSkillAnimator.SpawnVfx(room, VfxStrongAttackTargetF, ref _cachedStrongAttackTargetF, targetPos);
+                _cachedStrongAttackTargetGlow ??= preload?.Get<PackedScene>(VfxStrongAttackTargetGlow);
                 targetGlow = ChizuruSkillAnimator.SpawnVfx(room, VfxStrongAttackTargetGlow, ref _cachedStrongAttackTargetGlow, targetPos);
 
                 if (targetB != null) ChizuruSkillAnimator.PlayAnimation(targetB);

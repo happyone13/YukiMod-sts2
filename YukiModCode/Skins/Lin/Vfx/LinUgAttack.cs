@@ -79,6 +79,7 @@ internal sealed class LinUgAttack
     private bool _started;
     private bool _reachedDamage;
     private bool _restored;
+    private cznlib.Warmup.CznScenePrewarmer.Playback? _preload;
     private Task _recoveryTask = Task.CompletedTask;
 
     internal Task RecoveryTask => _recoveryTask;
@@ -190,6 +191,9 @@ internal sealed class LinUgAttack
         if (_stageReservation == null) return;
         try
         {
+            _preload = LinPresentationWarmup.Prefetch(_timeline.RootEvents.Concat(_timeline.BodyEvents)
+                .Where(beat => beat.Type == "EFFECT").Select(beat => beat.String("file_name"))
+                .Where(name => !string.IsNullOrWhiteSpace(name)).Select(SceneFor));
             BeginRenderLayers();
             if (_promotedVisuals.Count != 2)
             {
@@ -587,7 +591,7 @@ internal sealed class LinUgAttack
             spawnScale *= zoom;
         }
         var spawned = LinSingleAttack.Spawn(parent, SceneFor(name), position, (float)lifetime,
-            spawnScale, rotation, zIndex: zIndex, parentLocal: stage != null,
+            spawnScale, rotation, zIndex: zIndex, parentLocal: stage != null, playback: _preload,
             configure: node =>
             {
                 var modulate = node.Modulate;
@@ -828,6 +832,7 @@ internal sealed class LinUgAttack
         _restored = true;
         using var reservation = _stageReservation;
         _stageReservation = null;
+        _preload?.Dispose();
         HideStandby();
         if (GodotObject.IsInstanceValid(room) && room.IsInsideTree() && !room.IsQueuedForDeletion())
         {

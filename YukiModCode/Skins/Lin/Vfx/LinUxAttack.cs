@@ -38,6 +38,7 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
     private ColorRect? _matte;
     private Sprite2D? _cutin;
     private Texture2D[] _sheets = [];
+    private cznlib.Warmup.CznScenePrewarmer.Playback? _preload;
     private Motion<Vector2>? _pan;
     private Motion<float>? _zoom;
     private Motion<float>? _background;
@@ -106,12 +107,7 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
             try
             {
                 var source = LinUxTimeline.Source.Value;
-                var sheets = source.Sheets.Select(path => LinPresentationWarmup.Get<Texture2D>(path)
-                    ?? throw new InvalidDataException($"Missing UX cut-in sheet: {path}")).ToArray();
-                ux = new LinUxAttack(room, actor, visuals, enemies, source)
-                {
-                    _sheets = sheets
-                };
+                ux = new LinUxAttack(room, actor, visuals, enemies, source);
                 visuals.UxAttack = ux;
                 LinPerformanceDiagnostics.MarkOperation("attack.ux.bind");
                 LinTrace.Info("attack.ux.bind",
@@ -177,9 +173,6 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
 
             var source = LinUxTimeline.Source.Value;
             var ux = new LinUxAttack(room, actor, visuals, enemies, source);
-            // An early cast may still need its cut-in sheets before the shot clock starts.
-            ux._sheets = source.Sheets.Select(path => LinPresentationWarmup.Get<Texture2D>(path)
-                ?? throw new InvalidDataException($"Missing UX cut-in sheet: {path}")).ToArray();
             Attacks.Remove(command);
             Attacks.Add(command, ux);
             LinPerformanceDiagnostics.MarkOperation("attack.ux.bind");
@@ -246,6 +239,13 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
                 Restore();
                 return;
             }
+            foreach (var sheet in timeline.Sheets)
+                if (!ResourceLoader.Exists(sheet))
+                    throw new InvalidDataException($"Missing UX cut-in sheet: {sheet}");
+            if (cznlib.Warmup.CznWarmup.Enabled)
+                _preload = LinPresentationWarmup.Prefetch(UpcomingAssets());
+            else
+                LoadSheets();
             LinAttackCooldowns.MarkUxStarted();
             visuals.RestoreAttackPosition(recover: false);
             LinSingleAttack.ResetVisualAppearance(visuals);
@@ -289,6 +289,23 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
                 $"actor={actor.Entity.Name} message={error.Message.Replace('"', '\'')}");
             Entry.Logger.Warn($"Lin UX opening failed: {error.Message}");
             Restore();
+        }
+    }
+
+    private void LoadSheets()
+    {
+        _sheets = timeline.Sheets.Select(path => LinPresentationWarmup.Get<Texture2D>(path, _preload)
+            ?? throw new InvalidDataException($"Missing UX cut-in sheet: {path}")).ToArray();
+    }
+
+    private IEnumerable<string> UpcomingAssets()
+    {
+        // The first effects start at 355 ms. The cut-in sheets are only needed at 3036 ms.
+        foreach (var beat in timeline.Beats)
+        {
+            if (beat.Type == "CUTIN")
+                foreach (var sheet in timeline.Sheets) yield return sheet;
+            if (beat.Type == "EFFECT" && EffectPath(beat) is { } path) yield return path;
         }
     }
 
@@ -377,6 +394,7 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
                 actor.SetAnimationTrigger("Idle");
                 break;
             case "CUTIN":
+                if (_sheets.Length == 0) LoadSheets();
                 _stage!.ProcessMode = _screen!.ProcessMode = Node.ProcessModeEnum.Disabled;
                 _cutinClock = 0;
                 _cutin!.Show();
@@ -544,7 +562,7 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
             float size = (float)beat.Number("scale", 1);
             float lifetime = (float)Math.Max(0.1, (beat.EndMs - beat.StartMs) / 1000 + 0.10);
             var effect = LinSingleAttack.Spawn(screen ? _screen! : _stage!, path, offset, lifetime, size,
-                rotation: (float)-beat.Number("rotation"), zIndex: z, parentLocal: true);
+                rotation: (float)-beat.Number("rotation"), zIndex: z, parentLocal: true, playback: _preload);
             if (effect != null)
             {
                 if (beat.Guid == timeline.Finale.Flash.Guid)
@@ -604,6 +622,8 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
         }
         finally
         {
+            _preload?.Dispose();
+            _sheets = [];
             _stageReservation?.Dispose();
             _damageReady.TrySetResult();
         }
