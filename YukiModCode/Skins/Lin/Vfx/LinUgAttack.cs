@@ -75,7 +75,9 @@ internal sealed class LinUgAttack
     private UgTint _targetTintFrom = UgTint.None;
     private UgTint _targetTintTo = UgTint.None;
     private int _cancelled;
+    private IDisposable? _stageReservation;
     private bool _started;
+    private bool _reachedDamage;
     private bool _restored;
     private Task _recoveryTask = Task.CompletedTask;
 
@@ -117,6 +119,8 @@ internal sealed class LinUgAttack
         LinUgAttack? ug = null;
         await CznCinematicSession.PlayCustomCombatAsync(room, async beat =>
         {
+            using var reservation = CznCinematicSession.TryReserveStage(room);
+            if (reservation == null) return;
             try
             {
                 visuals.RestoreAttackPosition(recover: false);
@@ -125,8 +129,9 @@ internal sealed class LinUgAttack
                     () => GodotObject.IsInstanceValid(visuals) && visuals.IsInsideTree() && ReferenceEquals(visuals.UgAttack, ug));
                 visuals.UgAttack = ug;
 
-                await ug.Begin();
+                await ug.Begin(reservation);
                 await ug.WaitForMergedDamageBeat();
+                if (!ug._reachedDamage || !ug.IsCurrent) return;
 
                 using (LinAttackDamagePacingPatch.BeginCardUgScope())
                 {
@@ -176,12 +181,27 @@ internal sealed class LinUgAttack
         GodotObject.IsInstanceValid(visuals) && visuals.IsInsideTree() &&
         GodotObject.IsInstanceValid(actor) && actor.Entity.IsAlive && isCurrent();
 
-    internal async Task Begin()
+    internal async Task Begin(IDisposable? reservation = null)
     {
         if (_started || !IsCurrent)
             return;
 
-        BeginRenderLayers();
+        _stageReservation = reservation ?? CznCinematicSession.TryReserveStage(room);
+        if (_stageReservation == null) return;
+        try
+        {
+            BeginRenderLayers();
+            if (_promotedVisuals.Count != 2)
+            {
+                RestoreSceneState();
+                return;
+            }
+        }
+        catch
+        {
+            RestoreSceneState();
+            throw;
+        }
         _started = true;
         _startMsec = Time.GetTicksMsec();
         LinAttackCooldowns.MarkUgStarted();
@@ -248,7 +268,7 @@ internal sealed class LinUgAttack
         {
             LinTrace.Info("attack.ug.error",
                 $"actor={actor.Entity.Name} message={error.Message.Replace('"', '\'')}");
-            Entry.Logger.Warn($"Lin UG timeline failed: {error.GetType().Name}: {error.Message}");
+            Entry.Logger.Warn($"Lin UG timeline failed: {error}");
         }
         finally
         {
@@ -293,6 +313,7 @@ internal sealed class LinUgAttack
                     targetNode.SetAnimationTrigger("Hit");
                 break;
             case "DAMAGE" when timelineEvent.Guid == _timeline.FinalDamageGuid:
+                _reachedDamage = true;
                 _damageBeat.TrySetResult();
                 break;
             case "EFFECT":
@@ -425,8 +446,10 @@ internal sealed class LinUgAttack
             _battleMatte.Visible = bodyElapsed >= 0 && backgroundOpacity < 1f;
         }
 
-        if (room.GetCreatureNode(target)?.Visuals is { } targetVisuals && GodotObject.IsInstanceValid(targetVisuals))
+        // Do not tint a replacement model or a model moved by a death handler.
+        if (_promotedVisuals.Count == 2 && _promotedVisuals[1].Borrowed.IsOnStage)
         {
+            var targetVisuals = _promotedVisuals[1].Visual;
             float targetProgress = (float)EvaluateBlend(0, 1, _targetStartMs, _targetDurationMs, elapsed);
             var targetTint = UgTint.Lerp(_targetTintFrom, _targetTintTo, targetProgress);
             float targetOpacity = Mathf.Lerp((float)_targetOpacityFrom, (float)_targetOpacityTo, targetProgress);
@@ -473,7 +496,8 @@ internal sealed class LinUgAttack
         if (ourType is "SELF" or "ALL")
         {
             var source = _promotedVisuals.Find(item => item.Visual == visuals);
-            visuals.Visible = timelineEvent.Opacity() > 0 && source is { OriginalVisible: true };
+            if (source != null && source.Borrowed.IsOnStage)
+                visuals.Visible = timelineEvent.Opacity() > 0 && source.OriginalVisible;
         }
         string targetType = timelineEvent.String("for_target_type");
         if (targetType is not ("TARGET" or "ALL"))
@@ -676,8 +700,16 @@ internal sealed class LinUgAttack
         _foregroundCanvas.AddChild(layerRoot);
         layerRoot.GlobalTransform = originalParent.GetGlobalTransformWithCanvas();
         var moves = _timeline.BodyEvents.Where(item => item.Type == "MOVE" && item.String(selector) == subject).ToArray();
-        _promotedVisuals.Add(new PromotedVisual(visual, originalParent, layerRoot, visual.Transform, visual.Visible, moves));
-        visual.Reparent(layerRoot, false);
+        bool visible = visual.Visible;
+        var local = visual.Transform;
+        var borrowed = CznCinematicVisual.TryBorrow(visual, layerRoot);
+        if (borrowed == null)
+        {
+            layerRoot.QueueFree();
+            return;
+        }
+        _promotedVisuals.Add(new PromotedVisual(visual, originalParent, layerRoot, local, visible, borrowed, moves));
+        visual.Transform = local;
     }
 
     private void SyncPromotedVisuals(double elapsed, Vector2 center, float units)
@@ -687,9 +719,7 @@ internal sealed class LinUgAttack
         var toScene = sceneCanvas.AffineInverse();
         foreach (var promoted in _promotedVisuals)
         {
-            if (!GodotObject.IsInstanceValid(promoted.Visual) ||
-                !GodotObject.IsInstanceValid(promoted.OriginalParent) ||
-                promoted.Visual.GetParent() != promoted.Root)
+            if (!promoted.Borrowed.IsOnStage || !promoted.Borrowed.HasHome)
                 continue;
 
             var parent = promoted.OriginalParent.GetGlobalTransformWithCanvas();
@@ -722,16 +752,7 @@ internal sealed class LinUgAttack
     private void RestoreRenderLayers()
     {
         foreach (var promoted in _promotedVisuals)
-        {
-            if (GodotObject.IsInstanceValid(promoted.Visual) &&
-                GodotObject.IsInstanceValid(promoted.OriginalParent) &&
-                promoted.Visual.GetParent() == promoted.Root)
-            {
-                promoted.Visual.Reparent(promoted.OriginalParent, false);
-                promoted.Visual.Transform = promoted.OriginalLocal;
-                promoted.Visual.Visible = promoted.OriginalVisible;
-            }
-        }
+            promoted.Borrowed.Dispose();
         _promotedVisuals.Clear();
 
         if (_screenCanvas != null && GodotObject.IsInstanceValid(_screenCanvas))
@@ -803,20 +824,17 @@ internal sealed class LinUgAttack
 
     private void RestoreSceneState()
     {
-        HideStandby();
-        if (_restored)
-            return;
+        if (_restored || _stageReservation == null) return;
         _restored = true;
-        if (GodotObject.IsInstanceValid(room) && room.IsInsideTree() &&
-            ReferenceEquals(NCombatRoom.Instance, room))
+        using var reservation = _stageReservation;
+        _stageReservation = null;
+        HideStandby();
+        if (GodotObject.IsInstanceValid(room) && room.IsInsideTree() && !room.IsQueuedForDeletion())
         {
             room.SceneContainer.Position = _scenePosition;
             room.SceneContainer.Scale = _sceneScale;
             if (_backgroundNode != null && GodotObject.IsInstanceValid(_backgroundNode))
                 _backgroundNode.Modulate = _backgroundModulate;
-            if (room.GetCreatureNode(target)?.Visuals is { } targetVisuals &&
-                GodotObject.IsInstanceValid(targetVisuals))
-                targetVisuals.Modulate = _targetModulate;
         }
         foreach (var effect in _effects)
         {
@@ -1014,7 +1032,7 @@ internal sealed class LinUgAttack
     private sealed record CameraZoomTrack(double StartMs, double EndMs, float From, float To, BezierCurve Curve);
     private sealed record AnchoredEffect(Node2D Node, Node2D Stage, Node2D Anchor, Vector2 Offset, float Scale);
     private sealed record PromotedVisual(Node2D Visual, CanvasItem OriginalParent, Node2D Root,
-        Transform2D OriginalLocal, bool OriginalVisible, LinTimelineEvent[] Moves);
+        Transform2D OriginalLocal, bool OriginalVisible, CznCinematicVisual Borrowed, LinTimelineEvent[] Moves);
     internal readonly record struct UgTint(Color Color, float Strength)
     {
         internal static UgTint None => new(Colors.White, 0);

@@ -100,7 +100,6 @@ public static class ChizuruSkillAnimator
 
     private static PackedScene? _cachedBIdleToIdleB;
     private static PackedScene? _cachedBIdleToIdleF;
-    private static PackedScene? _cachedIdleToBIdleParticles;
     private static PackedScene? _cachedBIdleToIdleParticles;
 
     // u1_attack 粒子特效缓存
@@ -132,7 +131,6 @@ public static class ChizuruSkillAnimator
         _cachedShieldF2 = null;
         _cachedBIdleToIdleB = null;
         _cachedBIdleToIdleF = null;
-        _cachedIdleToBIdleParticles = null;
         _cachedBIdleToIdleParticles = null;
         _cachedU1AttackPlayPati1 = null;
         _cachedU1AttackPlayPati2 = null;
@@ -208,10 +206,6 @@ public static class ChizuruSkillAnimator
             Node? readyGlow = null;
             Node? playF = null;
             Node? playGlow = null;
-            Node? targetF = null;
-            Node? targetB = null;
-            Node? targetGlow = null;
-            Node? targetGlow1 = null;
 
             if (selfBuffVfxEnabled)
             {
@@ -1631,7 +1625,7 @@ public static class ChizuruSkillAnimator
             var durationProp = animation.GetType().GetProperty("Duration");
             if (durationProp == null) return 0f;
 
-            return (float)durationProp.GetValue(animation);
+            return durationProp.GetValue(animation) is float duration ? duration : 0f;
         }
         catch (Exception ex)
         {

@@ -45,6 +45,7 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
     private readonly List<Beat> _shakes = [];
     private double _clock;
     private double _cutinClock;
+    private IDisposable? _stageReservation;
     private bool _begun;
     private bool _cancelled;
     private bool _damageFinished;
@@ -100,6 +101,8 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
         LinUxAttack? ux = null;
         await CznCinematicSession.PlayCustomCombatAsync(room, async beat =>
         {
+            using var reservation = CznCinematicSession.TryReserveStage(room);
+            if (reservation == null) return;
             try
             {
                 var source = LinUxTimeline.Source.Value;
@@ -114,8 +117,9 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
                 LinTrace.Info("attack.ux.bind",
                     $"source=card enemies={enemies.Length} duration_ms={source.DurationMs:F1}");
 
-                ux.Begin();
+                ux.Begin(reservation);
                 await ux.WaitForDamage();
+                if (!ux.IsCurrent) return;
 
                 using (LinAttackDamagePacingPatch.BeginCardUxScope(ux))
                 {
@@ -228,7 +232,7 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
     private bool IsCurrent => !_cancelled && GodotObject.IsInstanceValid(room) && room.IsInsideTree() &&
         ReferenceEquals(room, NCombatRoom.Instance) && GodotObject.IsInstanceValid(actor) && actor.Entity.IsAlive;
 
-    private void Begin()
+    private void Begin(IDisposable? reservation = null)
     {
         if (_begun || _cancelled)
             return;
@@ -237,7 +241,7 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
             $"actor={actor.Entity.Name} enemies={enemies.Length}");
         try
         {
-            if (!IsCurrent)
+            if (!IsCurrent || (_stageReservation = reservation ?? CznCinematicSession.TryReserveStage(room)) == null)
             {
                 Restore();
                 return;
@@ -587,15 +591,22 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
     {
         if (_cancelled) return;
         _cancelled = true;
-        LinTrace.Info("attack.ux.restore",
-            $"actor={actor.Entity.Name} clock_ms={_clock:F1} damage_finished={_damageFinished}");
-        RestoreSubjects();
-        if (GodotObject.IsInstanceValid(actor) && actor.IsInsideTree() && actor.Entity.IsAlive &&
-            actor.SpineAnimation.GetCurrentAnimationName()?.StartsWith("ux_attack_", StringComparison.Ordinal) == true)
-            actor.SetAnimationTrigger("Idle");
-        foreach (var layer in _layers)
-            if (GodotObject.IsInstanceValid(layer)) layer.QueueFree();
-        _damageReady.TrySetResult();
+        try
+        {
+            LinTrace.Info("attack.ux.restore",
+                $"clock_ms={_clock:F1} damage_finished={_damageFinished}");
+            RestoreSubjects();
+            if (GodotObject.IsInstanceValid(actor) && actor.IsInsideTree() && actor.Entity.IsAlive &&
+                actor.SpineAnimation.GetCurrentAnimationName()?.StartsWith("ux_attack_", StringComparison.Ordinal) == true)
+                actor.SetAnimationTrigger("Idle");
+            foreach (var layer in _layers)
+                if (GodotObject.IsInstanceValid(layer)) layer.QueueFree();
+        }
+        finally
+        {
+            _stageReservation?.Dispose();
+            _damageReady.TrySetResult();
+        }
     }
 
     private void RestoreSubjects()
@@ -645,9 +656,7 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
         private Motion<float>? _opacity;
         private Motion<Color>? _tint;
         private readonly Node2D _visual;
-        private readonly Node _parent;
-        private readonly int _index;
-        private readonly Transform2D _original;
+        private readonly CznCinematicVisual _borrowed;
         private readonly Color _originalColor;
 
         internal Subject(NCreature node, Node2D stage, float spread, float formationScale)
@@ -656,9 +665,6 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
             Spread = spread;
             FormationScale = formationScale;
             _visual = node.Visuals;
-            _parent = _visual.GetParent();
-            _index = _visual.GetIndex();
-            _original = _visual.Transform;
             _originalColor = _visual.Modulate;
             var anchor = node.Visuals.VfxSpawnPosition.GetGlobalTransformWithCanvas().Origin;
             var toStage = stage.GetGlobalTransformWithCanvas().AffineInverse();
@@ -667,7 +673,8 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
             LastHitPosition = anchor;
             Root = new Node2D { Transform = Home };
             stage.AddChild(Root);
-            _visual.Reparent(Root, false);
+            _borrowed = CznCinematicVisual.TryBorrow(_visual, Root)
+                ?? throw new InvalidOperationException("Lin UX model already borrowed or detached.");
             _visual.Transform = Transform2D.Identity;
         }
 
@@ -688,7 +695,7 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
 
         internal void Apply(double ms, Transform2D? track = null)
         {
-            if (!GodotObject.IsInstanceValid(_visual) || _visual.GetParent() != Root) return;
+            if (!_borrowed.IsOnStage) return;
             var pose = Sample(ms);
             float size = Size?.Sample(ms) ?? 1;
             if (track is { } sampled)
@@ -704,18 +711,9 @@ internal sealed class LinUxAttack(NCombatRoom room, NCreature actor, LinCreature
             Root.Modulate = color;
             _visual.Modulate = Colors.White;
             LastHitPosition = Root.GetGlobalTransformWithCanvas() * HitOffset;
-            if (!GodotObject.IsInstanceValid(_parent) || _parent.IsQueuedForDeletion()) Root.Hide();
+            if (!_borrowed.HasHome) Root.Hide();
         }
 
-        internal void Restore()
-        {
-            if (!GodotObject.IsInstanceValid(_visual) || !GodotObject.IsInstanceValid(_parent) ||
-                _parent.IsQueuedForDeletion() || _visual.GetParent() != Root)
-                return;
-            _visual.Reparent(_parent, false);
-            _parent.MoveChild(_visual, Math.Min(_index, _parent.GetChildCount() - 1));
-            _visual.Transform = _original;
-            _visual.Modulate = _originalColor;
-        }
+        internal void Restore() => _borrowed.Dispose();
     }
 }

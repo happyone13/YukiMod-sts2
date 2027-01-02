@@ -116,18 +116,19 @@ public static class DemonHuntTimeline
         var action = await ChizuruAnimationCoordinator.BeginAsync(casterNode, ChizuruAnimationCoordinator.AnimationType.Attack);
         if (action == null) return;
 
+        Node2D? spineSprite = null;
+        Vector2 originalLocalPos = default;
+        var room = NCombatRoom.Instance;
+        bool Current() => action.IsCurrent && room != null && NCombatRoom.Instance == room &&
+            GodotObject.IsInstanceValid(room) && room.IsInsideTree() && !room.IsQueuedForDeletion() &&
+            spineSprite != null && GodotObject.IsInstanceValid(spineSprite) && spineSprite.IsInsideTree();
         try
         {
-            var room = NCombatRoom.Instance;
-            if (room == null)
-                return;
-
-            var spineSprite = GetSpineSprite(casterNode);
-            if (spineSprite == null)
-                return;
-
+            if (room == null || !action.IsCurrent) return;
+            spineSprite = GetSpineSprite(casterNode);
+            if (spineSprite == null) return;
+            originalLocalPos = spineSprite.Position;
             var originalGlobalPos = spineSprite.GlobalPosition;
-            var originalLocalPos = spineSprite.Position;
             var casterPos = originalGlobalPos;
             
             // 获取初始目标位置（用于计算冲锋方向）
@@ -147,9 +148,8 @@ public static class DemonHuntTimeline
             PlayRandomAttackVoice();
             if (vfxEnabled) PlaySmokeVfx(room, spineSprite, VfxSmokeB, ref _cachedSmokeB, 0f);
             await Task.Delay((int)AttackReadyDelay);
+            if (!Current()) return;
 
-            if (!GodotObject.IsInstanceValid(spineSprite))
-                return;
             
             // ===== 2. 后撤蓄力 =====
             using var tween = spineSprite.CreateTween();
@@ -166,23 +166,29 @@ public static class DemonHuntTimeline
                 .SetEase(Tween.EaseType.In);
             
             await ChizuruAttackAnimator.WaitForTweenWithTimeoutAsync(spineSprite, tween, 600);
+            if (!Current()) return;
             
             // ===== 4. 第一段攻击：attack_play1 (0.35s) =====
             // 动态获取目标位置（支持目标移动）
             var targetPos1 = GetTargetPositionDynamic(room, targetCreature);
-            await PlayAttack01PhaseAsync(room, casterNode, spineSprite, targetPos1);
+            await PlayAttackPhaseAsync(room, casterNode, spineSprite, targetPos1, first: true);
+            if (!Current()) return;
             
             if (onHit != null) await onHit(1);
+            if (!Current()) return;
             
             // ===== 5. 第二段攻击：attack_play2 (0.35s) =====
             var targetPos2 = GetTargetPositionDynamic(room, targetCreature);
-            await PlayAttack02PhaseAsync(room, casterNode, spineSprite, targetPos2);
+            await PlayAttackPhaseAsync(room, casterNode, spineSprite, targetPos2, first: false);
+            if (!Current()) return;
             
             if (onHit != null) await onHit(2);
+            if (!Current()) return;
             
             // ===== 6. 第三段攻击：u4_all_attack_play =====
             var targetPos3 = GetTargetPositionDynamic(room, targetCreature);
-            await PlayStrongAttackPhaseAsync(room, casterNode, spineSprite, targetPos3, targetCreature, onHit);
+            await PlayStrongAttackPhaseAsync(room, casterNode, spineSprite, targetPos3, targetCreature, Current, onHit);
+            if (!Current()) return;
             
             // ===== 7. 返回原位 =====
             ChizuruSkillAnimator.PlaySpineAnimation(casterNode, "attack_end", loop: false);
@@ -194,12 +200,14 @@ public static class DemonHuntTimeline
                 spineSprite.Position = originalLocalPos;
             
             await Task.Delay((int)ReturnDelay1);
+            if (!Current()) return;
             
             // f1 烟雾
             if (vfxEnabled && GodotObject.IsInstanceValid(spineSprite))
                 PlaySmokeVfx(room, spineSprite, VfxSmokeF, ref _cachedSmokeF, 260f, originalGlobalPos.Y);
             
             await Task.Delay((int)ReturnDelay2);
+            if (!Current()) return;
             
             // ===== 8. b_idle =====
             if (GodotObject.IsInstanceValid(spineSprite))
@@ -211,6 +219,8 @@ public static class DemonHuntTimeline
         }
         finally
         {
+            if (action.IsCurrent && GodotObject.IsInstanceValid(spineSprite) && spineSprite!.IsInsideTree())
+                spineSprite.Position = originalLocalPos;
             if (action.IsCurrent) actor.Data.All = false;
             action.End();
         }
@@ -251,116 +261,44 @@ public static class DemonHuntTimeline
         return targetNode.GlobalPosition;
     }
     
-    /// <summary>
-    /// 播放第一段攻击：attack_play1
-    /// </summary>
-    private static async Task PlayAttack01PhaseAsync(
-        NCombatRoom room,
-        NCreature casterNode,
-        Node2D spineSprite,
-        Vector2 targetPos)
+    private static async Task PlayAttackPhaseAsync(
+        NCombatRoom room, NCreature casterNode, Node2D spineSprite, Vector2 targetPos, bool first)
     {
         var currentPos = spineSprite.GlobalPosition;
-        var vfxEnabled = ChizuruVfxSettings.IsSingleAttackVfxEnabled;
-        var sfxEnabled = ChizuruVfxSettings.IsSfxEnabled;
-        
-        // Spine 动画
-        ChizuruSkillAnimator.PlaySpineAnimation(casterNode, "attack_play1", loop: false);
-        
-        // VFX 特效（动画：animations/attack1）
-        Node? vfx = null;
-        Node? particles = null;
-        if (vfxEnabled)
+        ChizuruSkillAnimator.PlaySpineAnimation(casterNode, first ? "attack_play1" : "attack_play2", loop: false);
+        Node? vfx = null, particles = null, targetVfx = null, targetGlowVfx = null;
+        try
         {
-            vfx = ChizuruSkillAnimator.SpawnVfx(room, VfxAttack01, ref _cachedAttack01, currentPos);
-            if (vfx != null)
+            if (ChizuruVfxSettings.IsSingleAttackVfxEnabled)
             {
-                ChizuruSkillAnimator.PlayAnimation(vfx, "animations/attack1");
+                vfx = first
+                    ? ChizuruSkillAnimator.SpawnVfx(room, VfxAttack01, ref _cachedAttack01, currentPos)
+                    : ChizuruSkillAnimator.SpawnVfx(room, VfxAttack02, ref _cachedAttack02, currentPos);
+                if (vfx != null) ChizuruSkillAnimator.PlayAnimation(vfx, first ? "animations/attack1" : "animations/attack2");
+                particles = first
+                    ? ChizuruSkillAnimator.SpawnVfx(room, VfxAttack01Particles, ref _cachedAttack01Particles, currentPos)
+                    : ChizuruSkillAnimator.SpawnVfx(room, VfxAttack02Particles, ref _cachedAttack02Particles, currentPos);
+                if (particles != null) TriggerParticleVfx(particles);
+                if (targetPos != Vector2.Zero)
+                {
+                    targetVfx = ChizuruSkillAnimator.SpawnVfx(room, VfxAttackTarget, ref _cachedAttackTarget, targetPos);
+                    targetGlowVfx = ChizuruSkillAnimator.SpawnVfx(room, VfxAttackTargetGlow, ref _cachedAttackTargetGlow, targetPos);
+                    if (targetVfx != null) ChizuruSkillAnimator.PlayAnimation(targetVfx, "animations/attack_target");
+                    if (targetGlowVfx != null) ChizuruSkillAnimator.PlayAnimation(targetGlowVfx, "animations/attack_target_glow");
+                }
             }
-            
-            // 粒子特效
-            particles = ChizuruSkillAnimator.SpawnVfx(room, VfxAttack01Particles, ref _cachedAttack01Particles, currentPos);
-            if (particles != null)
-            {
-                TriggerParticleVfx(particles);
-            }
-            
-            // 目标打击特效
-            if (targetPos != Vector2.Zero)
-            {
-                var targetVfx = ChizuruSkillAnimator.SpawnVfx(room, VfxAttackTarget, ref _cachedAttackTarget, targetPos);
-                var targetGlowVfx = ChizuruSkillAnimator.SpawnVfx(room, VfxAttackTargetGlow, ref _cachedAttackTargetGlow, targetPos);
-                if (targetVfx != null) ChizuruSkillAnimator.PlayAnimation(targetVfx, "animations/attack_target");
-                if (targetGlowVfx != null) ChizuruSkillAnimator.PlayAnimation(targetGlowVfx, "animations/attack_target_glow");
-            }
+            if (ChizuruVfxSettings.IsSfxEnabled) ChizuruAudioService.TryPlaySfx(first ? SfxAttackPlay1 : SfxAttackPlay2);
+            await Task.Delay((int)(AttackPlayDuration * 1000));
         }
-        
-        // 音效
-        if (sfxEnabled) ChizuruAudioService.TryPlaySfx(SfxAttackPlay1);
-        
-        // 等待动画完成（加快节奏）
-        await Task.Delay((int)(AttackPlayDuration * 1000));
-        
-        // 清理
-        if (vfx != null) ChizuruSkillAnimator.QueueFreeVfx(vfx);
-        if (particles != null) ChizuruSkillAnimator.QueueFreeVfx(particles);
-    }
-    
-    /// <summary>
-    /// 播放第二段攻击：attack_play2
-    /// </summary>
-    private static async Task PlayAttack02PhaseAsync(
-        NCombatRoom room,
-        NCreature casterNode,
-        Node2D spineSprite,
-        Vector2 targetPos)
-    {
-        var currentPos = spineSprite.GlobalPosition;
-        var vfxEnabled = ChizuruVfxSettings.IsSingleAttackVfxEnabled;
-        var sfxEnabled = ChizuruVfxSettings.IsSfxEnabled;
-        
-        // Spine 动画
-        ChizuruSkillAnimator.PlaySpineAnimation(casterNode, "attack_play2", loop: false);
-        
-        // VFX 特效（动画：animations/attack2）
-        Node? vfx = null;
-        Node? particles = null;
-        if (vfxEnabled)
+        finally
         {
-            vfx = ChizuruSkillAnimator.SpawnVfx(room, VfxAttack02, ref _cachedAttack02, currentPos);
-            if (vfx != null)
-            {
-                ChizuruSkillAnimator.PlayAnimation(vfx, "animations/attack2");
-            }
-            
-            // 粒子特效
-            particles = ChizuruSkillAnimator.SpawnVfx(room, VfxAttack02Particles, ref _cachedAttack02Particles, currentPos);
-            if (particles != null)
-            {
-                TriggerParticleVfx(particles);
-            }
-            
-            // 目标打击特效
-            if (targetPos != Vector2.Zero)
-            {
-                var targetVfx = ChizuruSkillAnimator.SpawnVfx(room, VfxAttackTarget, ref _cachedAttackTarget, targetPos);
-                var targetGlowVfx = ChizuruSkillAnimator.SpawnVfx(room, VfxAttackTargetGlow, ref _cachedAttackTargetGlow, targetPos);
-                if (targetVfx != null) ChizuruSkillAnimator.PlayAnimation(targetVfx, "animations/attack_target");
-                if (targetGlowVfx != null) ChizuruSkillAnimator.PlayAnimation(targetGlowVfx, "animations/attack_target_glow");
-            }
+            ChizuruSkillAnimator.QueueFreeVfx(targetVfx);
+            ChizuruSkillAnimator.QueueFreeVfx(targetGlowVfx);
+            ChizuruSkillAnimator.QueueFreeVfx(vfx);
+            ChizuruSkillAnimator.QueueFreeVfx(particles);
         }
-        
-        // 音效
-        if (sfxEnabled) ChizuruAudioService.TryPlaySfx(SfxAttackPlay2);
-        
-        // 等待动画完成（加快节奏）
-        await Task.Delay((int)(AttackPlayDuration * 1000));
-        
-        // 清理
-        if (vfx != null) ChizuruSkillAnimator.QueueFreeVfx(vfx);
-        if (particles != null) ChizuruSkillAnimator.QueueFreeVfx(particles);
     }
-    
+
     /// <summary>
     /// 播放 U4 强攻击阶段（第三段）
     /// </summary>
@@ -370,6 +308,7 @@ public static class DemonHuntTimeline
         Node2D spineSprite,
         Vector2 targetPos,
         Creature? targetCreature,
+        Func<bool> current,
         Func<int, Task>? onHit = null)
     {
         var currentPos = spineSprite.GlobalPosition;
@@ -379,53 +318,61 @@ public static class DemonHuntTimeline
         // Spine 动画：只播放 u4_all_attack_play
         ChizuruSkillAnimator.PlaySpineAnimation(casterNode, "u4_all_attack_play", loop: false);
         
-        Node? strongAttackVfx = null;
-        Node? particles = null;
+        Node? strongAttackVfx = null, particles = null, targetB = null, targetF = null, targetGlow = null;
         
-        if (vfxEnabled)
+        try
         {
-            // 自身 VFX 特效
-            strongAttackVfx = ChizuruSkillAnimator.SpawnVfx(room, VfxStrongAttack, ref _cachedStrongAttack, currentPos);
-            if (strongAttackVfx != null)
+            if (vfxEnabled)
             {
-                ChizuruSkillAnimator.PlayAnimation(strongAttackVfx);
+                // 自身 VFX 特效
+                strongAttackVfx = ChizuruSkillAnimator.SpawnVfx(room, VfxStrongAttack, ref _cachedStrongAttack, currentPos);
+                if (strongAttackVfx != null)
+                {
+                    ChizuruSkillAnimator.PlayAnimation(strongAttackVfx);
+                }
+
+                // 粒子特效
+                particles = ChizuruSkillAnimator.SpawnVfx(room, VfxStrongAttackParticles, ref _cachedStrongAttackParticles, currentPos);
+                if (particles != null)
+                {
+                    TriggerParticleVfx(particles);
+                }
             }
-            
-            // 粒子特效
-            particles = ChizuruSkillAnimator.SpawnVfx(room, VfxStrongAttackParticles, ref _cachedStrongAttackParticles, currentPos);
-            if (particles != null)
+
+            // 音效
+            if (sfxEnabled) ChizuruAudioService.TryPlaySfx(SfxStrongAttack);
+
+            // 等待后显示目标特效 + 触发伤害
+            await Task.Delay((int)(StrongAttackTargetDelay * 1000));
+
+            if (!current()) return;
+            // 目标 VFX 特效
+            if (vfxEnabled && targetCreature != null)
             {
-                TriggerParticleVfx(particles);
+                targetB = ChizuruSkillAnimator.SpawnVfx(room, VfxStrongAttackTargetB, ref _cachedStrongAttackTargetB, targetPos);
+                targetF = ChizuruSkillAnimator.SpawnVfx(room, VfxStrongAttackTargetF, ref _cachedStrongAttackTargetF, targetPos);
+                targetGlow = ChizuruSkillAnimator.SpawnVfx(room, VfxStrongAttackTargetGlow, ref _cachedStrongAttackTargetGlow, targetPos);
+
+                if (targetB != null) ChizuruSkillAnimator.PlayAnimation(targetB);
+                if (targetF != null) ChizuruSkillAnimator.PlayAnimation(targetF);
+                if (targetGlow != null) ChizuruSkillAnimator.PlayAnimation(targetGlow);
             }
+
+            // 在目标特效出现的时刻触发伤害（攻击命中时机）
+            if (onHit != null) await onHit(3);
+
+            // 等待动画完成
+            await Task.Delay((int)((StrongAttackDuration - StrongAttackTargetDelay) * 1000));
+
         }
-        
-        // 音效
-        if (sfxEnabled) ChizuruAudioService.TryPlaySfx(SfxStrongAttack);
-        
-        // 等待后显示目标特效 + 触发伤害
-        await Task.Delay((int)(StrongAttackTargetDelay * 1000));
-        
-        // 目标 VFX 特效
-        if (vfxEnabled && targetCreature != null)
+        finally
         {
-            var targetB = ChizuruSkillAnimator.SpawnVfx(room, VfxStrongAttackTargetB, ref _cachedStrongAttackTargetB, targetPos);
-            var targetF = ChizuruSkillAnimator.SpawnVfx(room, VfxStrongAttackTargetF, ref _cachedStrongAttackTargetF, targetPos);
-            var targetGlow = ChizuruSkillAnimator.SpawnVfx(room, VfxStrongAttackTargetGlow, ref _cachedStrongAttackTargetGlow, targetPos);
-            
-            if (targetB != null) ChizuruSkillAnimator.PlayAnimation(targetB);
-            if (targetF != null) ChizuruSkillAnimator.PlayAnimation(targetF);
-            if (targetGlow != null) ChizuruSkillAnimator.PlayAnimation(targetGlow);
+            ChizuruSkillAnimator.QueueFreeVfx(strongAttackVfx);
+            ChizuruSkillAnimator.QueueFreeVfx(particles);
+            ChizuruSkillAnimator.QueueFreeVfx(targetB);
+            ChizuruSkillAnimator.QueueFreeVfx(targetF);
+            ChizuruSkillAnimator.QueueFreeVfx(targetGlow);
         }
-        
-        // 在目标特效出现的时刻触发伤害（攻击命中时机）
-        if (onHit != null) await onHit(3);
-        
-        // 等待动画完成
-        await Task.Delay((int)((StrongAttackDuration - StrongAttackTargetDelay) * 1000));
-        
-        // 清理
-        if (strongAttackVfx != null) ChizuruSkillAnimator.QueueFreeVfx(strongAttackVfx);
-        if (particles != null) ChizuruSkillAnimator.QueueFreeVfx(particles);
     }
     
     /// <summary>

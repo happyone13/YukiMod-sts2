@@ -291,10 +291,8 @@ internal static class ChizuruSkin
         await CznCinematicSession.PlayCustomCombatAsync(room, beat =>
         {
             EnsurePreloaded();
-            ChizuruBattleReady.HideForCinematic();
-            // Resolve all targets at the sixth beat, after the camera returns.
-            return UxTimeline.PlayUxTimelineAsync(actor, primaryTarget,
-                hitNum => hitNum == 6 ? beat() : Task.CompletedTask, damagePerHit: 0);
+            // Only the final beat settles the card. No temporary reparenting at visual-only beats.
+            return UxTimeline.PlayCardTimelineAsync(actor, primaryTarget, beat);
         }, onHit, message => ChizuruMainFile.Logger.Warn($"[ChizuruSkin] UX {message}"));
     }
 

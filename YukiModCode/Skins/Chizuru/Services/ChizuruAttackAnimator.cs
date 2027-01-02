@@ -391,6 +391,14 @@ public static class ChizuruAttackAnimator
                 }
             }
 
+            // The public animation-only overload allows callers without a card source.
+            if (card == null)
+            {
+                await ExecuteDirectDamage(choiceContext, actualTarget, damage, attacker, null);
+                tcs.SetResult();
+                return;
+            }
+
             // 使用 DamageCmd.Attack 确保所有遗物/Power 加成生效（包括 Patch AttackCommand 的遗物）
             // 设置 IsCustomCardHandlingAttack 防止 TriggerAnimPatch 拦截导致动画重复
             var node = NCombatRoom.Instance?.GetCreatureNode(attacker);
