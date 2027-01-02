@@ -2,6 +2,7 @@ using cznlib.Presentation;
 using cznlib.Runtime;
 using Godot;
 using HarmonyLib;
+using MegaCrit.Sts2.Core.Commands;
 using MegaCrit.Sts2.Core.Entities.Creatures;
 using MegaCrit.Sts2.Core.Models.Monsters;
 using MegaCrit.Sts2.Core.Nodes.Combat;
@@ -14,6 +15,7 @@ using Xunit;
 using YukiMod.YukiModCode.Cards;
 using YukiMod.YukiModCode.Mechanics.Skins;
 using YukiMod.YukiModCode.Mechanics.Settings;
+using YukiMod.YukiModCode.Mechanics.Animation;
 using YukiCharacter = YukiMod.YukiModCode.Character.YukiMod;
 
 namespace YukiMod.Tests;
@@ -34,6 +36,32 @@ public sealed class SkinStageTests : CombatTestSuite
 
     private static bool SkipFixture(NCombatRoom __instance) => __instance != _room;
 
+    // Cmd.CustomScaledWait returns synchronously in NonInteractiveMode. Drive the authored
+    // delays from the scene clock so the production return waiter can observe a successor.
+    private static bool WaitOnSceneClock(float fastSeconds, float standardSeconds,
+        CancellationToken cancellationToken, ref Task __result)
+    {
+        var speed = SaveManager.Instance.PrefsSave.FastMode;
+        if (speed == FastModeType.Instant || _room == null) return true;
+        var seconds = speed == FastModeType.Fast ? fastSeconds : standardSeconds;
+        __result = Delay(seconds).WaitAsync(cancellationToken);
+        return false;
+
+        static async Task Delay(float seconds)
+        {
+            var tree = (SceneTree)Engine.GetMainLoop();
+            await tree.ToSignal(tree.CreateTimer(seconds, processAlways: false), SceneTreeTimer.SignalName.Timeout);
+        }
+    }
+
+    [Theory]
+    [InlineData("Normal")]
+    [InlineData("Fast")]
+    [InlineData("Instant")]
+    [InlineData("DirectU3")]
+    public Task Default_attacks_play_once_and_restore_after_U2_and_U3(string mode) =>
+        RunStage("default", "combo", mode);
+
     [Theory]
     [InlineData("chizuru", "ux", "busy")]
     [InlineData("lin", "ux", "busy")]
@@ -51,12 +79,13 @@ public sealed class SkinStageTests : CombatTestSuite
     [InlineData("chizuru", "ug", "play")]
     [InlineData("lin", "ux", "play")]
     [InlineData("lin", "ug", "play")]
-    public async Task Skin_cinematic_releases_the_camera_and_models(string skinId, string kind, string mode)
+    public Task Skin_cinematic_releases_the_camera_and_models(string skinId, string kind, string mode) =>
+        RunStage(skinId, kind, mode);
+
+    private async Task RunStage(string skinId, string kind, string mode)
     {
         await Play(await AddToHand<DefendYuki>());
-        var skin = Assert.Single(YukiSkinRegistry.Skins, s => s.Id == skinId);
-        var play = kind == "ux" ? skin.PlayUxAsync : skin.PlayUgAsync;
-        Assert.NotNull(play);
+        var skin = kind == "combo" ? null : Assert.Single(YukiSkinRegistry.Skins, s => s.Id == skinId);
         var tree = (SceneTree)Engine.GetMainLoop();
         var prefs = SaveManager.Instance.PrefsSave;
         var speed = prefs.FastMode;
@@ -80,6 +109,7 @@ public sealed class SkinStageTests : CombatTestSuite
             room.AddChild(scene);
             room.AddChild(layer);
             room.AddChild(ui);
+            AccessTools.Property(typeof(NCombatRoom), "Ui").SetValue(room, new NCombatUi());
             AccessTools.Property(typeof(NCombatRoom), "BackCombatVfxContainer").SetValue(room, back);
             AccessTools.Property(typeof(NCombatRoom), "SceneContainer").SetValue(room, scene);
             AccessTools.Property(typeof(NCombatRoom), "CombatVfxContainer").SetValue(room, layer);
@@ -87,13 +117,23 @@ public sealed class SkinStageTests : CombatTestSuite
             prefs.FastMode = mode == "instant" ? FastModeType.Instant : FastModeType.Normal;
             YukiModSharedSettings.SetCombatEffectsEnabled(true, persist: false);
             YukiModSharedSettings.SetVoiceVolume(0, persist: false);
-            var actor = CreateCreature(Player.Creature, skin.VisualsPath!, 310);
+            var actor = CreateCreature(Player.Creature, skin?.VisualsPath ?? ((YukiCharacter)Player.Character).CustomVisualsPath!, 310);
             var enemy = CreateCreature(EnemyAt(0), ((YukiCharacter)Player.Character).CustomVisualsPath!, 965);
             harmony.Patch(AccessTools.PropertyGetter(typeof(NCombatRoom), "Instance"),
                 prefix: new HarmonyMethod(typeof(SkinStageTests), nameof(RoomInstance)));
             Assert.Same(room, NCombatRoom.Instance);
             Assert.Same(actor, room.GetCreatureNode(Player.Creature));
             Assert.True(actor.HasSpineAnimation);
+            if (kind == "combo")
+            {
+                prefs.FastMode = mode == "DirectU3" ? FastModeType.Fast : Enum.Parse<FastModeType>(mode);
+                harmony.Patch(AccessTools.Method(typeof(Cmd), nameof(Cmd.CustomScaledWait)),
+                    prefix: new HarmonyMethod(typeof(SkinStageTests), nameof(WaitOnSceneClock)));
+                await RunCombo(actor, tree, mode);
+                return;
+            }
+            var play = kind == "ux" ? skin!.PlayUxAsync : skin!.PlayUgAsync;
+            Assert.NotNull(play);
             var actorParent = actor.Visuals.GetParent();
             var actorIndex = actor.Visuals.GetIndex();
             var scenePose = scene.GetTransform();
@@ -178,6 +218,7 @@ public sealed class SkinStageTests : CombatTestSuite
             _room = room;
             // State displays entered before the synthetic room became Instance. Exit symmetrically.
             harmony.Unpatch(AccessTools.PropertyGetter(typeof(NCombatRoom), "Instance"), HarmonyPatchType.Prefix, harmony.Id);
+            room.Ui?.Free();
             room.Free();
             _room = null;
             harmony.UnpatchAll(harmony.Id);
@@ -188,6 +229,57 @@ public sealed class SkinStageTests : CombatTestSuite
             double vram = Performance.GetMonitor(Performance.Monitor.RenderVideoMemUsed) / 1048576.0;
             GD.Print(FormattableString.Invariant($"[SkinStage] {skinId}/{kind} room_removed nodes={beforeRoom}->{tree.GetNodeCount()} vram_mb={vram:F1}"));
         }
+    }
+
+    private async Task RunCombo(NCreature actor, SceneTree tree, string mode)
+    {
+        var strike = await AddToHand<StrikeYuki>();
+        strike.BaseReplayCount = 1;
+        var draw = await AddToHand<BaDao>();
+        var jump = await AddToHand<MiHuoYiJi>();
+        await PlayerCmd.SetEnergy(4m, Player);
+        var model = (Node2D)AccessTools.Method(typeof(YukiMeleeTeleportAttackPatch), "GetModelRoot")
+            .Invoke(null, [actor])!;
+        var home = model.GlobalPosition;
+        float maxX = home.X;
+        var clips = new List<string>();
+        void Sample()
+        {
+            var clip = actor.SpineAnimation.GetCurrentAnimationName();
+            if (clip != null && clips.LastOrDefault() != clip) clips.Add(clip);
+            maxX = Math.Max(maxX, model.GlobalPosition.X);
+        }
+        tree.ProcessFrame += Sample;
+        try
+        {
+            var target = EnemyAt(0);
+            YukiModCard[] cards = mode == "DirectU3" ? [strike, jump] : [strike, draw, jump];
+            foreach (var card in cards)
+            {
+                int before = target.CurrentHp;
+                await Play(card, target);
+                Assert.True(target.CurrentHp < before);
+            }
+            var deadline = Time.GetTicksMsec() + 3000;
+            do
+            {
+                await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            } while (!model.GlobalPosition.IsEqualApprox(home) && Time.GetTicksMsec() < deadline);
+            GD.Print($"[ComboStage] {mode} home={home} maxX={maxX} end={model.GlobalPosition} clips={string.Join(',', clips)}");
+            Assert.True(model.GlobalPosition.IsEqualApprox(home));
+            if (mode == "Instant")
+            {
+                Assert.Equal(home.X, maxX);
+                Assert.DoesNotContain(clips, clip => clip.Contains("attack", StringComparison.Ordinal));
+                return;
+            }
+            Assert.True(maxX > home.X + 100);
+            Assert.Single(clips, clip => clip.StartsWith("attack_play", StringComparison.Ordinal));
+            if (mode != "DirectU3") Assert.Single(clips, clip => clip == "u2_attack_play");
+            Assert.Single(clips, clip => clip == "u3_attack_ready");
+            Assert.Single(clips, clip => clip == "u3_attack_play");
+        }
+        finally { tree.ProcessFrame -= Sample; }
     }
 
     // Local frame data for the rendered fixture only. PNG readback invalidates frame timings.

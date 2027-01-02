@@ -68,6 +68,7 @@ public static class YukiMeleeTeleportAttackPatch
 		public Vector2 LatestTargetCenter;
 		public bool HasPlannedTeleport;
 		public Vector2 PlannedTeleportGlobalPos;
+		public string? ActiveVariantProfile;
 		public string ActivePlayAnim = "";
 		public string ActiveAttackPlayB = "";
 		public string ActiveAttackPlayF = "";
@@ -105,7 +106,9 @@ public static class YukiMeleeTeleportAttackPatch
 		yield return U2PlayTargetF2;
 	}
 
-	public static bool TryReturnToOriginForVictory(Creature attacker)
+	public static bool TryReturnToOriginForVictory(Creature attacker) => TryRestoreOrigin(attacker);
+
+	private static bool TryRestoreOrigin(Creature attacker)
 	{
 		if (attacker == null)
 		{
@@ -117,7 +120,8 @@ public static class YukiMeleeTeleportAttackPatch
 			if (!Sessions.TryGetValue(attacker, out MeleeSession? session) ||
 			    session == null ||
 			    !session.HasOrigin ||
-			    !TryGetRoomAndNode(attacker, out _, out NCreature attackerNode))
+			    !TryGetRoomAndNode(attacker, out var room, out NCreature attackerNode) ||
+			    session.RoomId != room.GetInstanceId())
 			{
 				return false;
 			}
@@ -193,6 +197,13 @@ public static class YukiMeleeTeleportAttackPatch
 				return true;
 			}
 
+			if (SaveManager.Instance.PrefsSave.FastMode == FastModeType.Instant)
+			{
+				TryRestoreOrigin(creature);
+				__result = Task.CompletedTask;
+				return false;
+			}
+
 			if (!ShouldUseYukiMeleeVisuals(creature))
 			{
 				WarnOnce($"visuals:{RuntimeHelpers.GetHashCode(creature)}", $"[{YukiModInfo.ModId}] MeleeTeleport fallback: attacker does not use Yuki melee visuals attacker={creature}");
@@ -256,6 +267,12 @@ public static class YukiMeleeTeleportAttackPatch
 			return RunWithTeleportProxyGuard(() => CreatureCmd.TriggerAnim(creature, triggerName, waitTime));
 		}
 
+		if (SaveManager.Instance.PrefsSave.FastMode == FastModeType.Instant)
+		{
+			TryRestoreOrigin(creature);
+			return Task.CompletedTask;
+		}
+
 		if (!ShouldUseYukiMeleeVisuals(creature))
 		{
 			WarnOnce($"visuals:{RuntimeHelpers.GetHashCode(creature)}", $"[{YukiModInfo.ModId}] MeleeTeleport fallback: attacker does not use Yuki melee visuals attacker={creature}");
@@ -270,7 +287,6 @@ public static class YukiMeleeTeleportAttackPatch
 		try
 		{
 			MeleeSession session = Sessions.GetOrCreateValue(creature);
-			session.Profile = profile;
 			if (!session.Logged)
 			{
 				session.Logged = true;
@@ -595,6 +611,9 @@ public static class YukiMeleeTeleportAttackPatch
 			}
 
 			MeleeSession session = TrackRoom(attacker, room);
+			// U3 must run its own ready/jump once even when a preceding swing is still at the target.
+			if (session.Profile?.Id != profile.Id && !string.IsNullOrEmpty(profile.ReadyTeleportEvent))
+				session.Teleported = false;
 			session.Profile = profile;
 			int requestId = BeginRequest(session);
 			YukiVictoryAnimCoordinator.MarkTeleportStart(attacker);
@@ -1130,6 +1149,7 @@ public static class YukiMeleeTeleportAttackPatch
 		session.PlannedTeleportGlobalPos = Vector2.Zero;
 		session.ReadyTeleportedByEvent = false;
 		session.StepPlayerMovePlayed = false;
+		session.ActiveVariantProfile = null;
 		session.ActivePlayAnim = "";
 		session.ActiveAttackPlayB = "";
 		session.ActiveAttackPlayF = "";
@@ -1408,7 +1428,8 @@ public static class YukiMeleeTeleportAttackPatch
 
 	private static void InitializePlayVariant(NCreature attackerNode, ChaosTeleportAttackProfile profile, MeleeSession session)
 	{
-		if (!string.IsNullOrWhiteSpace(session.ActivePlayAnim))
+		// A chained card can switch profiles before the previous return clears the variant.
+		if (session.ActiveVariantProfile == profile.Id && !string.IsNullOrWhiteSpace(session.ActivePlayAnim))
 		{
 			return;
 		}
@@ -1432,6 +1453,7 @@ public static class YukiMeleeTeleportAttackPatch
 			}
 		}
 
+		session.ActiveVariantProfile = profile.Id;
 		session.ActivePlayAnim = useAlt ? alt : primary;
 		if (useAlt)
 		{
