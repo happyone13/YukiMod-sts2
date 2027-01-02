@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
-using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -31,7 +29,6 @@ using YukiMod.YukiModCode.Mechanics.Vfx;
 
 namespace YukiMod.YukiModCode.Mechanics.Animation;
 
-[HarmonyPatch]
 public static class YukiMeleeTeleportAttackPatch
 {
 	private const string U2AttackId = "u2_attack";
@@ -46,8 +43,6 @@ public static class YukiMeleeTeleportAttackPatch
 	private const string U2PlayTargetF2 = "res://YukiMod/ArtWorks/modspine/tscn_point/effect_scenes/yuki/yuki_u2_attack_play_target_f2.tscn";
 	private static readonly HashSet<string> Warned = new HashSet<string>(StringComparer.Ordinal);
 	private static readonly Random Rng = new Random();
-	private static readonly AsyncLocal<MegaCrit.Sts2.Core.Commands.Builders.AttackCommand?> CurrentAttackCommand = new();
-	private static readonly AsyncLocal<int> AttackCommandDepth = new();
 	private static readonly AsyncLocal<bool> InTeleportProxy = new();
 
 	private sealed class MeleeSession
@@ -95,9 +90,6 @@ public static class YukiMeleeTeleportAttackPatch
 	}
 
 	private static readonly ConditionalWeakTable<Creature, FootAnchorCache> TargetFootCache = new();
-	private static FieldInfo? StateMachineThisField;
-	private static readonly MethodInfo? TriggerAnimMethod = AccessTools.Method(typeof(CreatureCmd), nameof(CreatureCmd.TriggerAnim), new[] { typeof(Creature), typeof(string), typeof(float) });
-	private static readonly MethodInfo? ProxyMethod = AccessTools.Method(typeof(YukiMeleeTeleportAttackPatch), nameof(TriggerAnimProxy));
 
 	public static IEnumerable<string> GetPreloadScenePaths()
 	{
@@ -151,86 +143,13 @@ public static class YukiMeleeTeleportAttackPatch
 		}
 	}
 
-	private static MethodBase? TargetMethod()
-	{
-		MethodInfo? execute = AccessTools.Method(typeof(AttackCommand), nameof(AttackCommand.Execute));
-		if (execute == null)
-		{
-			return null;
-		}
+	// Harmony discovers Transpiler by name. Only the nested TriggerAnim patch should install.
+	[HarmonyPrepare]
+	private static bool Prepare() => false;
 
-		AsyncStateMachineAttribute? attr = execute.GetCustomAttribute<AsyncStateMachineAttribute>();
-		if (attr?.StateMachineType == null)
-		{
-			return null;
-		}
-
-		StateMachineThisField = attr.StateMachineType
-			.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-			.FirstOrDefault(f => f.FieldType == typeof(AttackCommand));
-
-		return AccessTools.Method(attr.StateMachineType, "MoveNext");
-	}
-
-	[HarmonyTranspiler]
-	public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-	{
-		if (TriggerAnimMethod == null || ProxyMethod == null || StateMachineThisField == null)
-		{
-			return instructions;
-		}
-
-		List<CodeInstruction> list = instructions.ToList();
-		for (int i = 0; i < list.Count; i++)
-		{
-			if (!list[i].Calls(TriggerAnimMethod))
-			{
-				continue;
-			}
-
-			list.Insert(i, new CodeInstruction(OpCodes.Ldarg_0));
-			list.Insert(i + 1, new CodeInstruction(OpCodes.Ldfld, StateMachineThisField));
-			i += 2;
-			list[i] = new CodeInstruction(OpCodes.Call, ProxyMethod);
-		}
-		return list;
-	}
-
-	[HarmonyPatch(typeof(MegaCrit.Sts2.Core.Commands.Builders.AttackCommand), nameof(MegaCrit.Sts2.Core.Commands.Builders.AttackCommand.Execute))]
-	private static class AttackCommandExecuteContextPatch
-	{
-		public static void Prefix(MegaCrit.Sts2.Core.Commands.Builders.AttackCommand __instance)
-		{
-			int d = AttackCommandDepth.Value;
-			AttackCommandDepth.Value = d + 1;
-			if (d == 0)
-			{
-				CurrentAttackCommand.Value = __instance;
-			}
-		}
-
-		public static void Postfix(ref Task<MegaCrit.Sts2.Core.Commands.Builders.AttackCommand> __result)
-		{
-			__result = Wrap(__result);
-		}
-
-		private static async Task<MegaCrit.Sts2.Core.Commands.Builders.AttackCommand> Wrap(Task<MegaCrit.Sts2.Core.Commands.Builders.AttackCommand> inner)
-		{
-			try
-			{
-				return await inner.ConfigureAwait(false);
-			}
-			finally
-			{
-				int d = AttackCommandDepth.Value - 1;
-				AttackCommandDepth.Value = d < 0 ? 0 : d;
-				if (AttackCommandDepth.Value == 0)
-				{
-					CurrentAttackCommand.Value = null;
-				}
-			}
-		}
-	}
+	// Retain the public entry point for callers compiled against the old patch. On 0.115
+	// Execute has no TriggerAnim call. cznlib now captures the command at the async boundary.
+	public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) => instructions;
 
 	[HarmonyPatch(typeof(CreatureCmd), nameof(CreatureCmd.TriggerAnim), new[] { typeof(Creature), typeof(string), typeof(float) })]
 	private static class CreatureCmdTriggerAnimPatch
@@ -252,7 +171,7 @@ public static class YukiMeleeTeleportAttackPatch
 				return true;
 			}
 
-			MegaCrit.Sts2.Core.Commands.Builders.AttackCommand? command = CurrentAttackCommand.Value;
+			AttackCommand? command = CznAttackContext.CurrentCardAttackFor(creature);
 			if (command == null)
 			{
 				return true;
@@ -310,11 +229,6 @@ public static class YukiMeleeTeleportAttackPatch
 	{
 		if (IsAttackTrigger(triggerName) && YukiReplayVisuals.ShouldSkip(creature))
 			return Task.CompletedTask;
-
-		if (TriggerAnimMethod == null)
-		{
-			return Task.CompletedTask;
-		}
 
 		if (command == null || creature == null || triggerName == null)
 		{
@@ -390,14 +304,10 @@ public static class YukiMeleeTeleportAttackPatch
 				return CreatureCmd.TriggerAnim(attacker, "Attack", waitTime);
 			}
 
-			Creature? target = TryGetPrimaryTarget(command);
+			Creature? target = command.SingleTarget;
 			if (target == null || !target.IsAlive)
 			{
-				List<Creature> targets = GetAliveTargets(command);
-				if (targets.Count > 0)
-				{
-					target = targets[0];
-				}
+				target = GetAliveTargets(command).FirstOrDefault();
 			}
 
 			if (target == null)
@@ -619,31 +529,6 @@ public static class YukiMeleeTeleportAttackPatch
 				return Vector2.Zero;
 			}
 		}
-	}
-
-	private static Creature? TryGetPrimaryTarget(AttackCommand command)
-	{
-		try
-		{
-			var t = command.GetType();
-			var p = t.GetProperty("Target", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-			if (p?.GetValue(command) is Creature pc && pc.IsAlive)
-			{
-				return pc;
-			}
-			var f = t.GetField("Target", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-			        ?? t.GetField("_target", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-			        ?? t.GetField("target", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-			if (f?.GetValue(command) is Creature fc && fc.IsAlive)
-			{
-				return fc;
-			}
-		}
-		catch
-		{
-		}
-
-		return null;
 	}
 
 	private static Task TryRunMeleeTeleportAttack(Creature attacker, string triggerName, float waitTime, AttackCommand command, CardModel card, ChaosTeleportAttackProfile profile)
@@ -1900,6 +1785,9 @@ public static class YukiMeleeTeleportAttackPatch
 	{
 		try
 		{
+			if (command.SingleTarget is { } single)
+				return single.IsAlive ? [single] : [];
+
 			var method = AccessTools.Method(command.GetType(), "GetPossibleTargets");
 			if (method == null)
 			{

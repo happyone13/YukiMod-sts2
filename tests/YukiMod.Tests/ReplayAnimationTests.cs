@@ -1,3 +1,6 @@
+using cznlib.Presentation;
+using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+using YukiMod.YukiModCode.Mechanics.Animation;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands;
@@ -22,6 +25,44 @@ public sealed class ReplayAnimationTests : CombatTestSuite
         .Player<YukiCharacter>().AddEnemy<BigDummy>().WithSeed("yuki-replay-animation");
 
     [Fact]
+    public async Task All_direct_attack_models_expose_the_exact_command_at_the_animation_trigger()
+    {
+        await Play(await AddToHand<DefendYuki>());
+        var models = typeof(DefendYuki).Assembly.GetTypes()
+            .Where(t => !t.IsAbstract && (typeof(YukiModCard).IsAssignableFrom(t) || typeof(YukiModTokenCard).IsAssignableFrom(t)))
+            .Select(t => ModelDb.GetById<CardModel>(ModelDb.GetId(t)))
+            .Where(card => card.Type == CardType.Attack).ToArray();
+        Assert.Equal(42, models.Length);
+        using var probe = new ReplayProbe(Player.Creature);
+        var context = new ThrowingPlayerChoiceContext();
+        foreach (var model in models)
+        {
+            var card = Combat.CreateCard(model, Player);
+            if (card is YanHuiFan) continue; // The replayed child owns the attack. Covered below.
+            var expected = card switch
+            {
+                BaDao or YueYing => ChaosTeleportAttackProfiles.U2Attack,
+                MiHuoYiJi => ChaosTeleportAttackProfiles.U3Attack,
+                _ => ChaosTeleportAttackProfiles.Default
+            };
+            Assert.Equal(expected.Id, ChaosTeleportAttackProfiles.Resolve(card)?.Id);
+            // Isolate routing from the card's own costs, choices, hit count and cinematics.
+            var attack = DamageCmd.Attack(1m).FromCard(card, null);
+            if (card.TargetType == TargetType.AllEnemies)
+                attack.TargetingAllOpponents(Combat);
+            else
+            {
+                Assert.Equal(TargetType.AnyEnemy, card.TargetType);
+                attack.Targeting(EnemyAt(0));
+            }
+            await attack.Execute(context);
+            Assert.Same(attack, probe.AttackTriggers.LastOrDefault());
+            Assert.Null(CznAttackContext.CurrentCardAttackFor(Player.Creature));
+        }
+        Assert.Equal(41, probe.AttackTriggers.Count);
+    }
+
+    [Fact]
     public async Task Replays_keep_all_damage_and_replaying_the_card_again_starts_a_new_animation()
     {
         var card = await AddToHand<StrikeYuki>();
@@ -38,6 +79,8 @@ public sealed class ReplayAnimationTests : CombatTestSuite
         Assert.Equal(hpBefore - 6m * damage, (decimal)EnemyAt(0).CurrentHp);
         Assert.Equal(new[] { false, true, true, false, true, true }, probe.Plays.Select(p => p.Skip).ToArray());
         Assert.Equal(new[] { true, false, false, true, false, false }, probe.AttackerAnimations.ToArray());
+        Assert.Equal(2, probe.AttackTriggers.Count);
+        Assert.All(probe.AttackTriggers, command => Assert.Same(card, command?.ModelSource));
         Assert.Equal(8, probe.ReplayHitCallbacks.Count);
         Assert.All(probe.ReplayHitCallbacks, cinematic => Assert.False(cinematic));
         Assert.False(YukiReplayVisuals.ShouldSkip(Player.Creature));
@@ -55,6 +98,8 @@ public sealed class ReplayAnimationTests : CombatTestSuite
         Assert.Equal(new[] { false, true }, probe.Plays.Where(p => p.Card == parent).Select(p => p.Skip).ToArray());
         var children = probe.Plays.Where(p => p.Card != parent).ToArray();
         Assert.Equal(2, children.Length);
+        Assert.Equal(2, probe.AttackTriggers.Count);
+        Assert.All(probe.AttackTriggers, command => Assert.IsType<StrikeYuki>(command?.ModelSource));
         Assert.All(children, child => Assert.False(child.Skip));
         Assert.False(YukiReplayVisuals.ShouldSkip(Player.Creature));
     }
@@ -65,6 +110,7 @@ public sealed class ReplayAnimationTests : CombatTestSuite
         private readonly Creature _owner;
         private readonly Harmony _harmony = new("YukiMod.Tests.ReplayVisualProbe");
         public List<(CardModel Card, bool Skip)> Plays { get; } = [];
+        public List<AttackCommand?> AttackTriggers { get; } = [];
         public List<bool> AttackerAnimations { get; } = [];
         public List<bool> ReplayHitCallbacks { get; } = [];
 
@@ -74,6 +120,9 @@ public sealed class ReplayAnimationTests : CombatTestSuite
             _active = this;
             _harmony.Patch(AccessTools.Method(typeof(Hook), nameof(Hook.BeforeCardPlayed), [typeof(CombatState), typeof(CardPlay)]),
                 postfix: new HarmonyMethod(typeof(ReplayProbe), nameof(AfterBeforeCardPlayed)));
+            _harmony.Patch(AccessTools.Method(typeof(CreatureCmd), nameof(CreatureCmd.TriggerAnim),
+                [typeof(Creature), typeof(string), typeof(float)]),
+                prefix: new HarmonyMethod(typeof(ReplayProbe), nameof(CountTrigger)) { priority = Priority.First });
             _harmony.Patch(AccessTools.Method(typeof(AttackCommand), nameof(AttackCommand.Execute)),
                 prefix: new HarmonyMethod(typeof(ReplayProbe), nameof(BeforeAttack)) { priority = Priority.Last });
         }
@@ -99,6 +148,12 @@ public sealed class ReplayAnimationTests : CombatTestSuite
             }
             await YukiUgPresentation.PlayAsync(_owner, [], Hit);
             await YukiUxPresentation.PlayAsync(_owner, [], Hit);
+        }
+
+        private static void CountTrigger(Creature creature, string triggerName)
+        {
+            if (_active is { } probe && creature == probe._owner && triggerName == "Attack")
+                probe.AttackTriggers.Add(CznAttackContext.CurrentCardAttackFor(creature));
         }
 
         private static void BeforeAttack(AttackCommand __instance)

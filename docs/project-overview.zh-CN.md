@@ -103,7 +103,8 @@
 
 - Windows 下默认依赖本机 `Slay the Spire 2` 安装目录
 - Windows 下 `GodotPath` 固定指向 `E:\SOFT\godot\Godot_v4.5.1-stable_mono_win64/Godot_v4.5.1-stable_mono_win64.exe`
-- 此分支只构建 `115`（v0.115.0），要求同级 `../cznlib/cznlib.csproj`。运行时分别安装 `cznlib` 1.6.5（含 `CznLib.SpineCSharp.dll` 和资源包）及 `STS2-RitsuLib` 0.6.26。
+- 此分支只构建 `115`（v0.115.0），要求同级 `../cznlib/cznlib.csproj`。运行时分别安装 `cznlib` 1.6.6（含 `CznLib.SpineCSharp.dll` 和资源包）及 `STS2-RitsuLib` 0.6.26。
+- 0.3.6 起，默认瞬移与 U2 在 `TriggerAnim` 通过 `CznAttackContext.CurrentCardAttackFor` 读取当前攻击者的命令。取消角色层的攻击深度计数和状态机改写。保留凛、千鹤的动作委托和同卡自动重放只播首段的规则。
 - 0.3.5 起，友纪、凛、千鹤的语音及特效都在播放时调用 `CznAudioMix.GameSfx`，按原版总音量和音效滑块的平方曲线调节，保留共享角色音量。默认语音、UG/UX、进场和胜利分别校准。公共反馈由前置读游戏滑块，角色只传自身倍率。
 - 0.3.4 为默认友纪启用前置演出伤害数字。U2 第一段前景目标特效成功且仍在等待命中时，才确认当前单体攻击并去除重复的原版命中与火花。第二段保持表现用途。凛保留 UX 拆分数字，千鹤保留专用镜头。幽暗遭遇的震屏使用前置 `CznCameraShake.PlayImpactAsync`，延时期间切房会取消。
 - 0.3.3 为默认友纪、凛、千鹤启用 `CznDamageFeedback.All`，共用玩家受击、双方盾受击和破盾。玩家破盾后仍掉血时两种反馈可同时播放。凛的内置反馈使用皮肤音效音量。敌方无盾命中保留各自攻击演出，外部皮肤默认不接管。

@@ -257,6 +257,12 @@ Yuki 近战瞬移攻击的统一口径是：
 
 资源加载预热之后，Yuki 的高频瞬移/攻击 VFX 还会在 `NCombatRoom._Ready` 后做分帧深度预热：逐个实例化场景，在真实 `CombatVfxContainer` 中以 `0.001` 透明度播放可用的 `animation / eff_b / eff_f`，提交两帧后释放，再让出一帧处理下一个场景。任务必须同时校验房间实例、generation、特效设置和容器有效性；新战斗开始或设置关闭后，上一任务不可继续操作场景树。
 
+### 9.1 嵌套攻击与目标归属
+
+0.115.0 的 `AttackCommand.Execute` 委托 `ExecuteInternal` 触发动画。原先在外层状态机搜 `TriggerAnim` 无法命中。备用补丁只保存最外层攻击，在包装任务的 `finally` 中减少 `AsyncLocal` 深度也无法恢复调用方。双木桩测试复现了内层拔刀读取外层打击命令，实际扣血仍正确。
+
+0.3.6 在 `CreatureCmd.TriggerAnim` 按出手者向 cznlib 查询本次卡牌攻击。`SingleTarget` 指向单体目标，群体攻击继续使用存活目标集合。无匹配命令时交回原版。`AttackRoutingTests` 验证嵌套、跨帧、换敌和退出后的清理。`ReplayAnimationTests` 验证所有直接攻击的触发入口，燕回反由实际复放的子牌负责。
+
 ## 10. 后续规则
 
 以后凡是涉及以下主题，先读这份文档再动手：
